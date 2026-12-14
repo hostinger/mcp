@@ -4,6 +4,23 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v10.6.3 — 2026-12-14
+
+### Operations
+
+- Added `ecommerce_taxes_list-tax-region-countries` — List tax region countries
+- Added `ecommerce_taxes_update-tax-region` — Update a tax region
+- Added `ecommerce_taxes_list-tax-regions` — List tax regions
+- Added `ecommerce_taxes_create-tax-region` — Create a tax region
+- Added `ecommerce_taxes_set-tax-region-rate` — Set a tax region rate
+
+### Also in this release
+
+- Documentation: `README.md`
+- Bundled agent skills: `skills/headless/VERSION`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v10.6.2 — 2026-12-14
 
 ### Operations

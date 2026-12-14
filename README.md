@@ -106,14 +106,14 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (511 total)
+- `hostinger-api-mcp` — unified server over every operation (516 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-ai-router-mcp` — 12 operations for ai-router
 - `hostinger-billing-mcp` — 12 operations for billing
 - `hostinger-dns-mcp` — 12 operations for dns
 - `hostinger-domains-mcp` — 49 operations for domains
-- `hostinger-ecommerce-mcp` — 38 operations for ecommerce
+- `hostinger-ecommerce-mcp` — 43 operations for ecommerce
 - `hostinger-feedback-mcp` — 2 operations for feedback
 - `hostinger-gpu-mcp` — 12 operations for gpu
 - `hostinger-horizons-mcp` — 11 operations for horizons
@@ -2139,6 +2139,57 @@ plus its default currency. Useful to verify prerequisites before building a stor
 
 - **Method**: `GET`
 - **Path**: `/api/ecommerce/v1/stores/{store_id}/metadata`
+
+#### ecommerce_taxes_list-tax-region-countries
+
+List the countries a tax region can contain, each with the province codes to send for it. For a
+country with a non-empty `provinces` list send the province codes the region covers; otherwise send
+`provinces: []`. The list does not exclude countries another region already covers.
+
+- **Method**: `GET`
+- **Path**: `/api/ecommerce/v1/stores/{store_id}/tax-regions/countries`
+
+#### ecommerce_taxes_update-tax-region
+
+Rename a tax region and replace its countries. `countries` replaces the saved list: a country or
+province left out is removed from the region and its shoppers stop paying tax until another region
+covers it. Read the region first and send its full list with the change applied. The region's tax
+rate is kept. Errors return the upstream code in `message`, as `[Ecommerce:<code>] <reason>`.
+
+- **Method**: `PATCH`
+- **Path**: `/api/ecommerce/v1/stores/{store_id}/tax-regions/{tax_region_id}`
+
+#### ecommerce_taxes_list-tax-regions
+
+List all of the store's tax regions. A tax region is a named group of countries, or of provinces
+such as `us-ca`, that share one tax rate; a shopper is taxed by the region covering their billing
+country, and shoppers outside every region pay no tax. Each region returns its countries and
+`tax_rates` (empty when no rate is set). A country or province belongs to at most one region.
+
+- **Method**: `GET`
+- **Path**: `/api/ecommerce/v1/stores/{store_id}/tax-regions`
+
+#### ecommerce_taxes_create-tax-region
+
+Create a tax region for countries no other region of the store covers, with codes from the tax
+region countries list. The region charges no tax until its rate is set. 400: a country not allowed
+in tax regions (tax_region_country_not_allowed), or a country or province already in another region.
+Errors return the upstream code in `message`, as `[Ecommerce:<code>] <reason>`.
+
+- **Method**: `POST`
+- **Path**: `/api/ecommerce/v1/stores/{store_id}/tax-regions`
+
+#### ecommerce_taxes_set-tax-region-rate
+
+Set the rate shoppers from a tax region pay. A region has one rate: this creates it when the region
+has none and otherwise replaces its code and rate. Open checkouts pick up the new rate when their
+items, address, discounts or shipping change; placed orders keep their tax. To stop charging tax in
+a region, delete it. 409 tax_region_has_multiple_tax_rates: the region already has more than one
+rate; delete and recreate it. Errors return the upstream code in `message`, as `[Ecommerce:<code>]
+<reason>`.
+
+- **Method**: `PUT`
+- **Path**: `/api/ecommerce/v1/stores/{store_id}/tax-regions/{tax_region_id}/tax-rate`
 
 #### ecommerce_product-variants_update-in-batch
 

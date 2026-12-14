@@ -7102,6 +7102,233 @@ const tools: OpenApiTool[] = [
     "group": "ecommerce"
   },
   {
+    "name": "ecommerce_taxes_list-tax-region-countries",
+    "title": "List tax region countries",
+    "annotations": {
+      "title": "List tax region countries",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "List the countries a tax region can contain, each with the province codes to send for it. For a\ncountry with a non-empty `provinces` list send the province codes the region covers; otherwise send\n`provinces: []`. The list does not exclude countries another region already covers.",
+    "method": "GET",
+    "path": "/api/ecommerce/v1/stores/{store_id}/tax-regions/countries",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "description": "ID of the store owned by your account."
+        }
+      },
+      "required": [
+        "store_id"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ecommerce"
+  },
+  {
+    "name": "ecommerce_taxes_update-tax-region",
+    "title": "Update a tax region",
+    "annotations": {
+      "title": "Update a tax region",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true
+    },
+    "description": "Rename a tax region and replace its countries. `countries` replaces the saved list: a country or\nprovince left out is removed from the region and its shoppers stop paying tax until another region\ncovers it. Read the region first and send its full list with the change applied. The region's tax\nrate is kept. Errors return the upstream code in `message`, as `[Ecommerce:<code>] <reason>`.",
+    "method": "PATCH",
+    "path": "/api/ecommerce/v1/stores/{store_id}/tax-regions/{tax_region_id}",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "description": "ID of the store owned by your account."
+        },
+        "tax_region_id": {
+          "type": "string",
+          "description": "Tax region ID from the tax regions list."
+        },
+        "name": {
+          "type": "string",
+          "description": "The region name the store owner sees. Omit to keep it.",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "countries": {
+          "type": "array",
+          "description": "The full country list for the region. It replaces the saved list, so include every country to keep.",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "description": "countries parameter"
+          }
+        }
+      },
+      "required": [
+        "store_id",
+        "tax_region_id",
+        "countries"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ecommerce",
+    "bodyParameters": [
+      "name",
+      "countries"
+    ]
+  },
+  {
+    "name": "ecommerce_taxes_list-tax-regions",
+    "title": "List tax regions",
+    "annotations": {
+      "title": "List tax regions",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "List all of the store's tax regions. A tax region is a named group of countries, or of provinces\nsuch as `us-ca`, that share one tax rate; a shopper is taxed by the region covering their billing\ncountry, and shoppers outside every region pay no tax. Each region returns its countries and\n`tax_rates` (empty when no rate is set). A country or province belongs to at most one region.",
+    "method": "GET",
+    "path": "/api/ecommerce/v1/stores/{store_id}/tax-regions",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "description": "ID of the store owned by your account."
+        }
+      },
+      "required": [
+        "store_id"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ecommerce"
+  },
+  {
+    "name": "ecommerce_taxes_create-tax-region",
+    "title": "Create a tax region",
+    "annotations": {
+      "title": "Create a tax region",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Create a tax region for countries no other region of the store covers, with codes from the tax\nregion countries list. The region charges no tax until its rate is set. 400: a country not allowed\nin tax regions (tax_region_country_not_allowed), or a country or province already in another region.\nErrors return the upstream code in `message`, as `[Ecommerce:<code>] <reason>`.",
+    "method": "POST",
+    "path": "/api/ecommerce/v1/stores/{store_id}/tax-regions",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "description": "ID of the store owned by your account."
+        },
+        "name": {
+          "type": "string",
+          "description": "The region name the store owner sees.",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "countries": {
+          "type": "array",
+          "description": "The countries in the region, each once. A country or province can be in only one region of the store.",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "description": "countries parameter"
+          }
+        }
+      },
+      "required": [
+        "store_id",
+        "name",
+        "countries"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ecommerce",
+    "bodyParameters": [
+      "name",
+      "countries"
+    ]
+  },
+  {
+    "name": "ecommerce_taxes_set-tax-region-rate",
+    "title": "Set a tax region rate",
+    "annotations": {
+      "title": "Set a tax region rate",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true
+    },
+    "description": "Set the rate shoppers from a tax region pay. A region has one rate: this creates it when the region\nhas none and otherwise replaces its code and rate. Open checkouts pick up the new rate when their\nitems, address, discounts or shipping change; placed orders keep their tax. To stop charging tax in\na region, delete it. 409 tax_region_has_multiple_tax_rates: the region already has more than one\nrate; delete and recreate it. Errors return the upstream code in `message`, as `[Ecommerce:<code>]\n<reason>`.",
+    "method": "PUT",
+    "path": "/api/ecommerce/v1/stores/{store_id}/tax-regions/{tax_region_id}/tax-rate",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "description": "ID of the store owned by your account."
+        },
+        "tax_region_id": {
+          "type": "string",
+          "description": "Tax region ID from the tax regions list."
+        },
+        "code": {
+          "type": "string",
+          "description": "The tax name shown to shoppers, such as VAT or GST.",
+          "minLength": 1,
+          "maxLength": 50
+        },
+        "rate": {
+          "type": "number",
+          "description": "The rate as a percentage with at most 3 decimal places; 21 means 21%.",
+          "format": "float",
+          "minimum": 0.001,
+          "maximum": 100
+        },
+        "is_applied_to_shipping": {
+          "type": "boolean",
+          "description": "Whether the rate is also charged on shipping. Omit to keep the current value (false for a new rate)."
+        }
+      },
+      "required": [
+        "store_id",
+        "tax_region_id",
+        "code",
+        "rate"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ecommerce",
+    "bodyParameters": [
+      "code",
+      "rate",
+      "is_applied_to_shipping"
+    ]
+  },
+  {
     "name": "ecommerce_product-variants_update-in-batch",
     "title": "Update product variants in batch",
     "annotations": {

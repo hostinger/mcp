@@ -3819,6 +3819,123 @@ plus its default currency. Useful to verify prerequisites before building a stor
   };
 
   /**
+   * List the countries a tax region can contain, each with the province codes to send for it. For a
+country with a non-empty `provinces` list send the province codes the region covers; otherwise send
+`provinces: []`. The list does not exclude countries another region already covers.
+   */
+  "ecommerce_taxes_list-tax-region-countries": {
+    params: {
+      /**
+       * ID of the store owned by your account.
+       */
+      store_id: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Rename a tax region and replace its countries. `countries` replaces the saved list: a country or
+province left out is removed from the region and its shoppers stop paying tax until another region
+covers it. Read the region first and send its full list with the change applied. The region's tax
+rate is kept. Errors return the upstream code in `message`, as `[Ecommerce:<code>] <reason>`.
+   */
+  "ecommerce_taxes_update-tax-region": {
+    params: {
+      /**
+       * ID of the store owned by your account.
+       */
+      store_id: string;
+      /**
+       * Tax region ID from the tax regions list.
+       */
+      tax_region_id: string;
+      /**
+       * The region name the store owner sees. Omit to keep it.
+       */
+      name?: string;
+      /**
+       * The full country list for the region. It replaces the saved list, so include every country to keep.
+       */
+      countries: array;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * List all of the store's tax regions. A tax region is a named group of countries, or of provinces
+such as `us-ca`, that share one tax rate; a shopper is taxed by the region covering their billing
+country, and shoppers outside every region pay no tax. Each region returns its countries and
+`tax_rates` (empty when no rate is set). A country or province belongs to at most one region.
+   */
+  "ecommerce_taxes_list-tax-regions": {
+    params: {
+      /**
+       * ID of the store owned by your account.
+       */
+      store_id: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Create a tax region for countries no other region of the store covers, with codes from the tax
+region countries list. The region charges no tax until its rate is set. 400: a country not allowed
+in tax regions (tax_region_country_not_allowed), or a country or province already in another region.
+Errors return the upstream code in `message`, as `[Ecommerce:<code>] <reason>`.
+   */
+  "ecommerce_taxes_create-tax-region": {
+    params: {
+      /**
+       * ID of the store owned by your account.
+       */
+      store_id: string;
+      /**
+       * The region name the store owner sees.
+       */
+      name: string;
+      /**
+       * The countries in the region, each once. A country or province can be in only one region of the store.
+       */
+      countries: array;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Set the rate shoppers from a tax region pay. A region has one rate: this creates it when the region
+has none and otherwise replaces its code and rate. Open checkouts pick up the new rate when their
+items, address, discounts or shipping change; placed orders keep their tax. To stop charging tax in
+a region, delete it. 409 tax_region_has_multiple_tax_rates: the region already has more than one
+rate; delete and recreate it. Errors return the upstream code in `message`, as `[Ecommerce:<code>]
+<reason>`.
+   */
+  "ecommerce_taxes_set-tax-region-rate": {
+    params: {
+      /**
+       * ID of the store owned by your account.
+       */
+      store_id: string;
+      /**
+       * Tax region ID from the tax regions list.
+       */
+      tax_region_id: string;
+      /**
+       * The tax name shown to shoppers, such as VAT or GST.
+       */
+      code: string;
+      /**
+       * The rate as a percentage with at most 3 decimal places; 21 means 21%.
+       */
+      rate: number;
+      /**
+       * Whether the rate is also charged on shipping. Omit to keep the current value (false for a new rate).
+       */
+      is_applied_to_shipping?: boolean;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Update up to 100 existing variants in place by id — title, SKU, inventory, stock tracking
 and prices. Variants omitted from the request are left untouched. Prices replace the variant's
 existing prices in full. Returns the updated variants.
