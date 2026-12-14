@@ -3518,6 +3518,20 @@ in `message`, as `[Ecommerce:<code>] <reason>`.
   };
 
   /**
+   * Disable the test payment method so shoppers can no longer place orders without paying. The owner
+can enable it again in the store admin. 404 when the store has no test payment method.
+   */
+  "ecommerce_payments_disable-test-method": {
+    params: {
+      /**
+       * ID of the store owned by your account.
+       */
+      store_id: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Enable a manual payment method so the store can accept orders without an online payment provider.
    */
   "ecommerce_payments_enable-manual-method": {

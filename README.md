@@ -106,14 +106,14 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (539 total)
+- `hostinger-api-mcp` — unified server over every operation (540 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-ai-router-mcp` — 12 operations for ai-router
 - `hostinger-billing-mcp` — 12 operations for billing
 - `hostinger-dns-mcp` — 12 operations for dns
 - `hostinger-domains-mcp` — 49 operations for domains
-- `hostinger-ecommerce-mcp` — 66 operations for ecommerce
+- `hostinger-ecommerce-mcp` — 67 operations for ecommerce
 - `hostinger-feedback-mcp` — 2 operations for feedback
 - `hostinger-gpu-mcp` — 12 operations for gpu
 - `hostinger-horizons-mcp` — 11 operations for horizons
@@ -2051,6 +2051,14 @@ in `message`, as `[Ecommerce:<code>] <reason>`.
 
 - **Method**: `PUT`
 - **Path**: `/api/ecommerce/v1/stores/{store_id}/orders/{order_id}/tracking`
+
+#### ecommerce_payments_disable-test-method
+
+Disable the test payment method so shoppers can no longer place orders without paying. The owner
+can enable it again in the store admin. 404 when the store has no test payment method.
+
+- **Method**: `DELETE`
+- **Path**: `/api/ecommerce/v1/stores/{store_id}/payment-methods/test`
 
 #### ecommerce_payments_enable-manual-method
 

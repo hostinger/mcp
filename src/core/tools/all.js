@@ -6390,6 +6390,37 @@ export default [
     ]
   },
   {
+    "name": "ecommerce_payments_disable-test-method",
+    "title": "Disable test payment method",
+    "annotations": {
+      "title": "Disable test payment method",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true
+    },
+    "description": "Disable the test payment method so shoppers can no longer place orders without paying. The owner\ncan enable it again in the store admin. 404 when the store has no test payment method.",
+    "method": "DELETE",
+    "path": "/api/ecommerce/v1/stores/{store_id}/payment-methods/test",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "description": "ID of the store owned by your account."
+        }
+      },
+      "required": [
+        "store_id"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ecommerce"
+  },
+  {
     "name": "ecommerce_payments_enable-manual-method",
     "title": "Enable manual payment method",
     "annotations": {
