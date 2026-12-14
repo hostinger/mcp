@@ -106,7 +106,7 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (542 total)
+- `hostinger-api-mcp` — unified server over every operation (543 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-ai-router-mcp` — 12 operations for ai-router
@@ -117,7 +117,7 @@ This package installs the following MCP server commands:
 - `hostinger-feedback-mcp` — 2 operations for feedback
 - `hostinger-gpu-mcp` — 12 operations for gpu
 - `hostinger-horizons-mcp` — 11 operations for horizons
-- `hostinger-hosting-mcp` — 73 operations for hosting
+- `hostinger-hosting-mcp` — 74 operations for hosting
 - `hostinger-mail-mcp` — 39 operations for mail
 - `hostinger-managed-apps-mcp` — 43 operations for managed-apps
 - `hostinger-reach-mcp` — 75 operations for reach
@@ -3068,7 +3068,14 @@ Remove a parked (alias) domain or a subdomain from a website. Pass its name as h
 
 #### hosting_websites_trigger-event
 
-Tell Hostinger that something happened on this website, so Hostinger services such as hPanel can react to it. `event.name` picks the event and decides which `event.params` it takes. The call changes nothing on the website.
+Tell Hostinger that something happened on this website, so Hostinger services such as hPanel can react to it. `event.name` picks the event and decides which `event.params` it takes. The call changes nothing on the website. Returns `{ id }`: when `id` is not null, a Hostinger service can answer the event, and hosting_websites_get-event-answers reads the answers with it.
+
+- **Method**: `custom`
+- **Path**: `custom`
+
+#### hosting_websites_get-event-answers
+
+Read what Hostinger services such as hPanel answered to an event sent with hosting_websites_trigger-event. Pass the `id` that call returned as `eventId`; an event that returned no `id` cannot be answered. Returns `{ answers: [{ type }] }`: an empty list means nothing has answered, and `confirmed` means hPanel acted on the event (for `headless_onboarding.building.finished`, the user's hPanel tab is showing the success page). With `waitSeconds` the call waits up to that long and returns at the first answer, or with an empty list when the time is up. Answers can be read for 10 minutes after the event, by the website's owner only; after that, and for anyone else, the id is not found.
 
 - **Method**: `custom`
 - **Path**: `custom`

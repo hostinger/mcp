@@ -362,6 +362,8 @@ class MCPServer {
         return await this.handleHostingWebsitesStartSetup(params);
       case 'hosting_websites_trigger-event':
         return await this.handleHostingTriggerWebsiteEvent(params);
+      case 'hosting_websites_get-event-answers':
+        return await this.handleHostingWebsitesGetEventAnswers(params);
       case 'agency-hosting_deploy-node-static-website':
         return await this.handleNodeStaticDeploy(params);
       case 'agency-hosting_deploy-php-application':
@@ -731,6 +733,12 @@ class MCPServer {
     return this.executeApiCall(tool, params);
   }
 
+  // The id of a website event: hosting_websites_trigger-event returns it and
+  // hosting_websites_get-event-answers takes it.
+  private isWebsiteEventId(value: unknown): value is string {
+    return typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+  }
+
   // A v2 write queues a job and answers with its job_id. Wait for the job so the tool can report how it ended:
   // return the job once it succeeds, throw its error when it fails. The limit covers the p95 of the slowest
   // queued operations (about 16 s); a job still running past it comes back unfinished, and the caller hands
@@ -1073,14 +1081,14 @@ class MCPServer {
   };
 
   private async hosting_deploy_callWordpress(kind: string, params: Record<string, any>): Promise<any> {
-    return this.executeApiCall({ name: 'wordpress_' + kind, method: 'POST', path: this.hosting_deploy_wordpressEndpoints[kind] } as any, params);
+    return this.executeApiCall({ method: 'POST', path: this.hosting_deploy_wordpressEndpoints[kind] }, params);
   }
 
   // The folder of the document root WordPress is installed in ('' for the root, e.g. 'cms' on a headless
   // site), from the installation directory wordpress_installations_list reports (public_html or '' for the root,
   // public_html/<folder> or a bare <folder> otherwise). Absolute paths and .. segments are refused.
   private async hosting_deploy_wordpressDirectory(username: string, domain: string): Promise<string> {
-    const response = await this.executeApiCall({ name: 'wordpress_installations_list', method: 'GET', path: '/api/hosting/v1/wordpress/installations' } as any, { username, domain, ownership: 'all' });
+    const response = await this.executeApiCall({ method: 'GET', path: '/api/hosting/v1/wordpress/installations' }, { username, domain, ownership: 'all' });
     const list = Array.isArray(response) ? response : (response && Array.isArray(response.data) ? response.data : []);
     const installations = list.filter((installation: any) => typeof installation.domain === 'string' && installation.domain.toLowerCase() === domain.toLowerCase());
     if (installations.length === 0) {
@@ -1990,51 +1998,75 @@ class MCPServer {
     return this.callOperation('hosting_websites_create', forwarded);
   }
 
-  private async handleHostingTriggerWebsiteEvent(params: Record<string, unknown>): Promise<unknown> {
+  // An agent reads the result, so only the event's id reaches it, and only when it is one.
+  private async handleHostingTriggerWebsiteEvent(params: Record<string, unknown>): Promise<{ id: string | null }> {
     const { username, domain, event } = params;
-    const baseUrl = this.baseUrl.endsWith("/") ? this.baseUrl : `${this.baseUrl}/`;
-    const url = new URL(`api/hosting/v1/accounts/${encodeURIComponent(String(username))}/websites/${encodeURIComponent(String(domain))}/events/trigger`, baseUrl).toString();
+    const response = await this.executeApiCall(
+      { method: 'POST', path: '/api/hosting/v1/accounts/{username}/websites/{domain}/events/trigger' },
+      { username, domain, event },
+    );
+    return { id: response && this.isWebsiteEventId(response.id) ? response.id : null };
+  }
 
+  // The answer types this server knows. An agent reads the result, so nothing else the API sends
+  // reaches it: an unknown type or an extra field could carry text for the agent to act on.
+  private hosting_websitesGetEventAnswers_types = ['confirmed'];
+
+  private async hosting_websitesGetEventAnswers_read(event: Record<string, unknown>, timeout: number): Promise<{ type: string }[]> {
+    const response = await this.executeApiCall(
+      { method: 'GET', path: '/api/hosting/v1/accounts/{username}/websites/{domain}/events/{uuid}/answers' },
+      event,
+      { timeout },
+    );
+    const answers: unknown[] = response && Array.isArray(response.answers) ? response.answers : [];
+    return answers
+      .filter((answer): answer is { type: string } =>
+        typeof answer === 'object' && answer !== null && 'type' in answer
+        && typeof answer.type === 'string' && this.hosting_websitesGetEventAnswers_types.includes(answer.type))
+      .map((answer) => ({ type: answer.type }));
+  }
+
+  // While waiting, a rate limit, a server error or no response (status 0) is "no answer yet".
+  // Anything else stays an error however long the wait.
+  private async hosting_websitesGetEventAnswers_readOrNone(event: Record<string, unknown>, timeout: number): Promise<{ type: string }[]> {
     try {
-      const bearerToken = await this.getAuthToken();
-
-      const config: AxiosRequestConfig = {
-        method: 'post',
-        url,
-        headers: {
-          ...this.headers,
-          'Authorization': `Bearer ${bearerToken}`,
-          'Content-Type': 'application/json'
-        },
-        data: { event },
-        timeout: 60000, // 60s
-        validateStatus: function (status: number): boolean {
-          return status < 500;
-        }
-      };
-
-      const response = await axios(config);
-
-      if (response.status < 200 || response.status >= 300) {
-        throw new ApiExecutionError(response.status, response.data);
-      }
-
-      return response.data;
-
+      return await this.hosting_websitesGetEventAnswers_read(event, timeout);
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : String(error);
-      this.log('error', `Failed to trigger website event: ${errorMessage}`);
-
-      if (axios.isAxiosError(error)) {
-        const responseData = error.response?.data;
-        const responseStatus = error.response?.status;
-        this.log('error', 'API Error Details:', {
-          status: responseStatus,
-          data: typeof responseData === 'object' ? JSON.stringify(responseData) : responseData
-        });
+      if (error instanceof ApiExecutionError && (error.status === 0 || error.status === 429 || error.status >= 500)) {
+        return [];
       }
-
       throw error;
+    }
+  }
+
+  private async handleHostingWebsitesGetEventAnswers(params: Record<string, unknown>): Promise<{ answers: { type: string }[] }> {
+    const { username, domain, eventId, waitSeconds = 0 } = params;
+
+    if (!this.isWebsiteEventId(eventId)) {
+      throw new Error('eventId must be the id hosting_websites_trigger-event returned, a UUID');
+    }
+    if (typeof waitSeconds !== 'number' || !Number.isInteger(waitSeconds) || waitSeconds < 0 || waitSeconds > 20) {
+      throw new Error('waitSeconds must be an integer from 0 to 20 when provided');
+    }
+
+    const event = { username, domain, uuid: eventId };
+    if (waitSeconds === 0) {
+      return { answers: await this.hosting_websitesGetEventAnswers_read(event, 5000) };
+    }
+
+    // Read every 3 s, and one last time when the wait is over. A read may take what is left of
+    // the wait, at least 1 s and at most 5 s.
+    const deadline = Date.now() + waitSeconds * 1000;
+    let lastRead = false;
+    while (true) {
+      const answers = await this.hosting_websitesGetEventAnswers_readOrNone(event, Math.min(5000, Math.max(1000, deadline - Date.now())));
+      if (answers.length > 0 || lastRead) {
+        return { answers };
+      }
+      // Decided before the sleep: a timer can fire a millisecond early, which would add a read.
+      const left = Math.max(0, deadline - Date.now());
+      lastRead = left <= 3000;
+      await new Promise(resolve => setTimeout(resolve, Math.min(3000, left)));
     }
   }
 
@@ -2685,9 +2717,9 @@ class MCPServer {
   }
 
   /**
-   * Execute an API call for a tool
+   * Execute an API call for a tool. timeout is in milliseconds.
    */
-  private async executeApiCall(tool: OpenApiTool, params: Record<string, any>): Promise<any> {
+  private async executeApiCall(tool: Pick<OpenApiTool, 'method' | 'path' | 'bodyParameters'>, params: Record<string, any>, { timeout = 60000 }: { timeout?: number } = {}): Promise<any> {
     // Get method and path from tool
     const method = tool.method;
     let path = tool.path;
@@ -2722,7 +2754,7 @@ class MCPServer {
         method: method.toLowerCase(),
         url,
         headers: { ...this.headers },
-        timeout: 60000, // 60s
+        timeout,
         validateStatus: function (status: number): boolean {
           return status < 500; // Resolve only if the status code is less than 500
         }

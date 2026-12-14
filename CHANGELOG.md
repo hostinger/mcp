@@ -4,6 +4,21 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v10.9.0 — 2026-12-14
+
+### Operations
+
+- Added `hosting_websites_get-event-answers` — Get answers to a website event
+- Changed the description and input schema of `hosting_websites_trigger-event`
+
+### Also in this release
+
+- Documentation: `README.md`
+- Bundled agent skills: `skills/headless/VERSION`, `skills/headless/steps/09-done/SKILL.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Other files: `src/core/skills.js`, `src/core/skills.ts`
+- Build and packaging: `types.d.ts`
+
 ## v10.8.3 — 2026-12-14
 
 ### Also in this release

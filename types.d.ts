@@ -325,7 +325,7 @@ export interface APITools {
   };
 
   /**
-   * Tell Hostinger that something happened on this website, so Hostinger services such as hPanel can react to it. `event.name` picks the event and decides which `event.params` it takes. The call changes nothing on the website.
+   * Tell Hostinger that something happened on this website, so Hostinger services such as hPanel can react to it. `event.name` picks the event and decides which `event.params` it takes. The call changes nothing on the website. Returns `{ id }`: when `id` is not null, a Hostinger service can answer the event, and hosting_websites_get-event-answers reads the answers with it.
    */
   "hosting_websites_trigger-event": {
     params: {
@@ -341,6 +341,31 @@ export interface APITools {
        * Event to trigger; `name` decides which `params` it takes
        */
       event: object;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Read what Hostinger services such as hPanel answered to an event sent with hosting_websites_trigger-event. Pass the `id` that call returned as `eventId`; an event that returned no `id` cannot be answered. Returns `{ answers: [{ type }] }`: an empty list means nothing has answered, and `confirmed` means hPanel acted on the event (for `headless_onboarding.building.finished`, the user's hPanel tab is showing the success page). With `waitSeconds` the call waits up to that long and returns at the first answer, or with an empty list when the time is up. Answers can be read for 10 minutes after the event, by the website's owner only; after that, and for anyone else, the id is not found.
+   */
+  "hosting_websites_get-event-answers": {
+    params: {
+      /**
+       * Username of the hosting account that owns the website, as sent with the event
+       */
+      username: string;
+      /**
+       * Domain name of the website (e.g., example.com), as sent with the event
+       */
+      domain: string;
+      /**
+       * The `id` (a UUID) hosting_websites_trigger-event returned for the event
+       */
+      eventId: string;
+      /**
+       * How long to wait for a first answer, in seconds (default 0: read once and return)
+       */
+      waitSeconds?: number;
     };
     response: any; // Response structure will depend on the API
   };

@@ -697,7 +697,7 @@ export default [
       "destructiveHint": false
     },
     "topic": "hosting",
-    "description": "Tell Hostinger that something happened on this website, so Hostinger services such as hPanel can react to it. `event.name` picks the event and decides which `event.params` it takes. The call changes nothing on the website.",
+    "description": "Tell Hostinger that something happened on this website, so Hostinger services such as hPanel can react to it. `event.name` picks the event and decides which `event.params` it takes. The call changes nothing on the website. Returns `{ id }`: when `id` is not null, a Hostinger service can answer the event, and hosting_websites_get-event-answers reads the answers with it.",
     "method": "",
     "path": "",
     "inputSchema": {
@@ -717,7 +717,7 @@ export default [
           "properties": {
             "name": {
               "type": "string",
-              "description": "Name of the event. `headless_onboarding.tool.connected`: an AI coding tool started building this website with the Hostinger headless skill, so hPanel shows the tool as connected; send it once per skill run; takes `params.tool`. `headless_onboarding.building.finished`: that tool finished building this website, so hPanel opens its success page; send it once, when the build succeeded, right before opening the success page; takes `params.tool`.",
+              "description": "Name of the event. `headless_onboarding.tool.connected`: an AI coding tool started building this website with the Hostinger headless skill, so hPanel shows the tool as connected; send it once per skill run; takes `params.tool`. `headless_onboarding.building.finished`: that tool finished building this website, so hPanel moves the user's open onboarding tab to its success page and answers `confirmed` when it did; send it once, when the build succeeded; takes `params.tool`.",
               "enum": [
                 "headless_onboarding.tool.connected",
                 "headless_onboarding.building.finished"
@@ -757,6 +757,53 @@ export default [
     "templateFile": "trigger-website-event.template.js",
     "templateFileTS": "trigger-website-event.template.ts",
     "handlerMethod": "handleHostingTriggerWebsiteEvent",
+    "group": "hosting"
+  },
+  {
+    "name": "hosting_websites_get-event-answers",
+    "title": "Get answers to a website event",
+    "annotations": {
+      "title": "Get answers to a website event",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "topic": "hosting",
+    "description": "Read what Hostinger services such as hPanel answered to an event sent with hosting_websites_trigger-event. Pass the `id` that call returned as `eventId`; an event that returned no `id` cannot be answered. Returns `{ answers: [{ type }] }`: an empty list means nothing has answered, and `confirmed` means hPanel acted on the event (for `headless_onboarding.building.finished`, the user's hPanel tab is showing the success page). With `waitSeconds` the call waits up to that long and returns at the first answer, or with an empty list when the time is up. Answers can be read for 10 minutes after the event, by the website's owner only; after that, and for anyone else, the id is not found.",
+    "method": "",
+    "path": "",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "Username of the hosting account that owns the website, as sent with the event"
+        },
+        "domain": {
+          "type": "string",
+          "description": "Domain name of the website (e.g., example.com), as sent with the event"
+        },
+        "eventId": {
+          "type": "string",
+          "description": "The `id` (a UUID) hosting_websites_trigger-event returned for the event"
+        },
+        "waitSeconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20,
+          "description": "How long to wait for a first answer, in seconds (default 0: read once and return)"
+        }
+      },
+      "required": [
+        "username",
+        "domain",
+        "eventId"
+      ]
+    },
+    "security": [],
+    "custom": true,
+    "templateFile": "get-website-event-answers.template.js",
+    "templateFileTS": "get-website-event-answers.template.ts",
+    "handlerMethod": "handleHostingWebsitesGetEventAnswers",
     "group": "hosting"
   },
   {
