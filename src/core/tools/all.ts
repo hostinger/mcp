@@ -7625,6 +7625,144 @@ const tools: OpenApiTool[] = [
     "group": "ecommerce"
   },
   {
+    "name": "ecommerce_stores_update",
+    "title": "Update store",
+    "annotations": {
+      "title": "Update store",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true
+    },
+    "description": "Update a store. Only the name can be changed for now: it is trimmed and must be 1-255 characters;\nno other store field changes. To change the legal company name or contact details, update the store\ndetails instead. Plans are managed in hPanel only.",
+    "method": "PATCH",
+    "path": "/api/ecommerce/v1/stores/{store_id}",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "description": "ID of the store owned by your account."
+        },
+        "name": {
+          "type": "string",
+          "description": "name parameter",
+          "minLength": 1,
+          "maxLength": 255
+        }
+      },
+      "required": [
+        "store_id",
+        "name"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ecommerce",
+    "bodyParameters": [
+      "name"
+    ]
+  },
+  {
+    "name": "ecommerce_stores_update-settings",
+    "title": "Update store settings",
+    "annotations": {
+      "title": "Update store settings",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true
+    },
+    "description": "Change the store's legal company name, contact email, language, business address, invoice logo or\nmeasurement system. Send at least one field; omitted fields keep their values. In `company_address`\nonly the sent fields change, and null clears one. The store name (rename the store instead) and the\nstore country cannot be changed here. The contact email receives order notifications and is shown to\nshoppers. Returns the store details after the change. 400: the logo is not an image on the store\nCDN, the email is refused, or the store has no contact email yet and none was sent. 403: delegated\naccess cannot change store details. Errors return the upstream code in `message`, as\n`[Ecommerce:<code>] <reason>`.",
+    "method": "PATCH",
+    "path": "/api/ecommerce/v1/stores/{store_id}/details",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "description": "ID of the store owned by your account."
+        },
+        "company_name": {
+          "type": "string",
+          "description": "Legal company name printed on invoices.",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "company_email": {
+          "type": "string",
+          "description": "Store contact email. Order notifications go to it and shoppers see it."
+        },
+        "language": {
+          "type": "string",
+          "description": "Store language: a code as returned (e.g. `EN`, `SA`) or a lowercase ISO 639-1 code, e.g. `ar` (Arabic, saved as `SA`)."
+        },
+        "company_address": {
+          "type": "object",
+          "description": "Business address fields to change; omitted fields keep their values, null clears one. The country cannot be changed.",
+          "properties": {
+            "address_1": {
+              "type": "string",
+              "description": "address_1 parameter",
+              "maxLength": 255
+            },
+            "city": {
+              "type": "string",
+              "description": "city parameter",
+              "maxLength": 255
+            },
+            "province_code": {
+              "type": "string",
+              "description": "province_code parameter",
+              "maxLength": 255
+            },
+            "postal_code": {
+              "type": "string",
+              "description": "postal_code parameter",
+              "maxLength": 255
+            },
+            "phone": {
+              "type": "string",
+              "description": "phone parameter",
+              "maxLength": 255
+            }
+          }
+        },
+        "invoice_logo_url": {
+          "type": "string",
+          "description": "Logo URL: an https image already on the store CDN. Send null or an empty string to remove the logo.",
+          "maxLength": 250
+        },
+        "measurement_system": {
+          "type": "string",
+          "description": "Unit system for product weights and dimensions.",
+          "enum": [
+            "metric",
+            "imperial"
+          ]
+        }
+      },
+      "required": [
+        "store_id"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ecommerce",
+    "bodyParameters": [
+      "company_name",
+      "company_email",
+      "language",
+      "company_address",
+      "invoice_logo_url",
+      "measurement_system"
+    ]
+  },
+  {
     "name": "ecommerce_stores_list",
     "title": "Get stores",
     "annotations": {
@@ -7756,6 +7894,130 @@ const tools: OpenApiTool[] = [
       }
     ],
     "group": "ecommerce"
+  },
+  {
+    "name": "ecommerce_stores_quick-link-social-profiles",
+    "title": "Get Quick Link social profiles",
+    "annotations": {
+      "title": "Get Quick Link social profiles",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Get the public Facebook, Instagram and TikTok profile URLs shown on the store's Quick Link page.\n`social_profiles` is null when the store has no Quick Link.",
+    "method": "GET",
+    "path": "/api/ecommerce/v1/stores/{store_id}/quick-link/social-profiles",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "description": "ID of the store owned by your account."
+        }
+      },
+      "required": [
+        "store_id"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ecommerce"
+  },
+  {
+    "name": "ecommerce_stores_update-quick-link-social-profiles",
+    "title": "Update Quick Link social profiles",
+    "annotations": {
+      "title": "Update Quick Link social profiles",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true
+    },
+    "description": "Add, change or clear the Facebook, Instagram and TikTok links on the store's Quick Link page. Send a\nfull HTTP or HTTPS profile URL, or null to remove a link; omitted networks keep their links. Returns\nall three saved values. 403: the store has no Quick Link, or delegated access cannot change store\ndetails.",
+    "method": "PATCH",
+    "path": "/api/ecommerce/v1/stores/{store_id}/quick-link/social-profiles",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "description": "ID of the store owned by your account."
+        },
+        "facebook": {
+          "type": "string",
+          "description": "Full profile URL, or null to remove the link.",
+          "maxLength": 2048
+        },
+        "instagram": {
+          "type": "string",
+          "description": "Full profile URL, or null to remove the link.",
+          "maxLength": 2048
+        },
+        "tiktok": {
+          "type": "string",
+          "description": "Full profile URL, or null to remove the link.",
+          "maxLength": 2048
+        }
+      },
+      "required": [
+        "store_id"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ecommerce",
+    "bodyParameters": [
+      "facebook",
+      "instagram",
+      "tiktok"
+    ]
+  },
+  {
+    "name": "ecommerce_stores_set-tax-model",
+    "title": "Set store tax model",
+    "annotations": {
+      "title": "Set store tax model",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true
+    },
+    "description": "Set how the store collects tax: `included_in_product_price` (the shopper pays the product price and\nthe tax is part of it) or `calculated_on_top` (tax is added as a separate line at checkout). It\napplies to the rates of the store's tax regions; shoppers outside every region pay no tax either\nway. Open checkouts pick up the change when their items, address, discounts or shipping change;\nplaced orders keep their totals. Returns the store details after the change. 403: delegated access\ncannot change the tax model.",
+    "method": "PATCH",
+    "path": "/api/ecommerce/v1/stores/{store_id}/tax-model",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "description": "ID of the store owned by your account."
+        },
+        "tax_model": {
+          "type": "string",
+          "description": "`included_in_product_price`: the tax is part of the product price. `calculated_on_top`: tax is added as a separate line at checkout.",
+          "enum": [
+            "included_in_product_price",
+            "calculated_on_top"
+          ]
+        }
+      },
+      "required": [
+        "store_id",
+        "tax_model"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ecommerce",
+    "bodyParameters": [
+      "tax_model"
+    ]
   },
   {
     "name": "ecommerce_taxes_list-tax-region-countries",

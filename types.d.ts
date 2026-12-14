@@ -4122,6 +4122,69 @@ The underlying store data is preserved; only the store is marked as deleted.
   };
 
   /**
+   * Update a store. Only the name can be changed for now: it is trimmed and must be 1-255 characters;
+no other store field changes. To change the legal company name or contact details, update the store
+details instead. Plans are managed in hPanel only.
+   */
+  "ecommerce_stores_update": {
+    params: {
+      /**
+       * ID of the store owned by your account.
+       */
+      store_id: string;
+      /**
+       * name parameter
+       */
+      name: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Change the store's legal company name, contact email, language, business address, invoice logo or
+measurement system. Send at least one field; omitted fields keep their values. In `company_address`
+only the sent fields change, and null clears one. The store name (rename the store instead) and the
+store country cannot be changed here. The contact email receives order notifications and is shown to
+shoppers. Returns the store details after the change. 400: the logo is not an image on the store
+CDN, the email is refused, or the store has no contact email yet and none was sent. 403: delegated
+access cannot change store details. Errors return the upstream code in `message`, as
+`[Ecommerce:<code>] <reason>`.
+   */
+  "ecommerce_stores_update-settings": {
+    params: {
+      /**
+       * ID of the store owned by your account.
+       */
+      store_id: string;
+      /**
+       * Legal company name printed on invoices.
+       */
+      company_name?: string;
+      /**
+       * Store contact email. Order notifications go to it and shoppers see it.
+       */
+      company_email?: string;
+      /**
+       * Store language: a code as returned (e.g. `EN`, `SA`) or a lowercase ISO 639-1 code, e.g. `ar` (Arabic, saved as `SA`).
+       */
+      language?: string;
+      /**
+       * Business address fields to change; omitted fields keep their values, null clears one. The country cannot be changed.
+       */
+      company_address?: object;
+      /**
+       * Logo URL: an https image already on the store CDN. Send null or an empty string to remove the logo.
+       */
+      invoice_logo_url?: string;
+      /**
+       * Unit system for product weights and dimensions.
+       */
+      measurement_system?: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Retrieve the stores associated with your account.
    */
   "ecommerce_stores_list": {
@@ -4179,6 +4242,70 @@ plus its default currency. Useful to verify prerequisites before building a stor
        * The ID of the store to read metadata for.
        */
       store_id: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Get the public Facebook, Instagram and TikTok profile URLs shown on the store's Quick Link page.
+`social_profiles` is null when the store has no Quick Link.
+   */
+  "ecommerce_stores_quick-link-social-profiles": {
+    params: {
+      /**
+       * ID of the store owned by your account.
+       */
+      store_id: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Add, change or clear the Facebook, Instagram and TikTok links on the store's Quick Link page. Send a
+full HTTP or HTTPS profile URL, or null to remove a link; omitted networks keep their links. Returns
+all three saved values. 403: the store has no Quick Link, or delegated access cannot change store
+details.
+   */
+  "ecommerce_stores_update-quick-link-social-profiles": {
+    params: {
+      /**
+       * ID of the store owned by your account.
+       */
+      store_id: string;
+      /**
+       * Full profile URL, or null to remove the link.
+       */
+      facebook?: string;
+      /**
+       * Full profile URL, or null to remove the link.
+       */
+      instagram?: string;
+      /**
+       * Full profile URL, or null to remove the link.
+       */
+      tiktok?: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Set how the store collects tax: `included_in_product_price` (the shopper pays the product price and
+the tax is part of it) or `calculated_on_top` (tax is added as a separate line at checkout). It
+applies to the rates of the store's tax regions; shoppers outside every region pay no tax either
+way. Open checkouts pick up the change when their items, address, discounts or shipping change;
+placed orders keep their totals. Returns the store details after the change. 403: delegated access
+cannot change the tax model.
+   */
+  "ecommerce_stores_set-tax-model": {
+    params: {
+      /**
+       * ID of the store owned by your account.
+       */
+      store_id: string;
+      /**
+       * `included_in_product_price`: the tax is part of the product price. `calculated_on_top`: tax is added as a separate line at checkout.
+       */
+      tax_model: string;
     };
     response: any; // Response structure will depend on the API
   };

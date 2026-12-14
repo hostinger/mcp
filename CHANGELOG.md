@@ -4,6 +4,22 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v10.6.7 — 2026-12-14
+
+### Operations
+
+- Added `ecommerce_stores_update` — Update store
+- Added `ecommerce_stores_update-settings` — Update store settings
+- Added `ecommerce_stores_quick-link-social-profiles` — Get Quick Link social profiles
+- Added `ecommerce_stores_update-quick-link-social-profiles` — Update Quick Link social profiles
+- Added `ecommerce_stores_set-tax-model` — Set store tax model
+
+### Also in this release
+
+- Documentation: `README.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v10.6.6 — 2026-12-14
 
 ### Operations
