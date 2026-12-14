@@ -3160,9 +3160,9 @@ values taken from the project `.env` file or the user prompt.
 #### hosting_nodejs_runtime-logs
 
 Returns the Node.js application's runtime console log entries, oldest first, each with
-timestamp, level and message. On the first call send `period` (`1h`, `1d`, `1w` or `1m`)
-and optionally `levels` and `limit` (1-5000, default 1000); when more entries match than
-`limit`, the newest are kept.
+timestamp, level and message. On the first call optionally send `period` (`1h`, `1d`, `1w`
+or `1m`; the last day is returned when it is omitted), `levels` and `limit` (1-5000, default
+1000); when more entries match than `limit`, the newest are kept.
 
 To poll for new entries send `total_lines + 1` from the previous response as `from_line`
 and omit `period`; `period` and `from_line` cannot be combined. Lines that are not JSON

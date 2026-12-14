@@ -11595,7 +11595,7 @@ export default [
       "readOnlyHint": true,
       "destructiveHint": false
     },
-    "description": "Returns the Node.js application's runtime console log entries, oldest first, each with\ntimestamp, level and message. On the first call send `period` (`1h`, `1d`, `1w` or `1m`)\nand optionally `levels` and `limit` (1-5000, default 1000); when more entries match than\n`limit`, the newest are kept.\n\nTo poll for new entries send `total_lines + 1` from the previous response as `from_line`\nand omit `period`; `period` and `from_line` cannot be combined. Lines that are not JSON\nwith a timestamp, level and message are skipped, so `logs` may hold fewer than `limit`\nentries while `total_lines` counts every raw line. Entries with a timestamp before\n`last_deployed_at` belong to the previous deployment. Returns an empty `logs` list when\nthe application has not written a log file yet.",
+    "description": "Returns the Node.js application's runtime console log entries, oldest first, each with\ntimestamp, level and message. On the first call optionally send `period` (`1h`, `1d`, `1w`\nor `1m`; the last day is returned when it is omitted), `levels` and `limit` (1-5000, default\n1000); when more entries match than `limit`, the newest are kept.\n\nTo poll for new entries send `total_lines + 1` from the previous response as `from_line`\nand omit `period`; `period` and `from_line` cannot be combined. Lines that are not JSON\nwith a timestamp, level and message are skipped, so `logs` may hold fewer than `limit`\nentries while `total_lines` counts every raw line. Entries with a timestamp before\n`last_deployed_at` belong to the previous deployment. Returns an empty `logs` list when\nthe application has not written a log file yet.",
     "method": "GET",
     "path": "/api/hosting/v1/accounts/{username}/websites/{domain}/nodejs/runtime-logs",
     "inputSchema": {
@@ -11611,7 +11611,7 @@ export default [
         },
         "period": {
           "type": "string",
-          "description": "Time window for the first fetch. Required when `from_line` is not sent.",
+          "description": "Time window for the first fetch: `1h`, `1d`, `1w` or `1m`. Optional: when neither `period`\nnor `from_line` is sent, `1d` is used. Cannot be combined with `from_line`.",
           "enum": [
             "1h",
             "1d",
@@ -11632,7 +11632,7 @@ export default [
         },
         "levels": {
           "type": "array",
-          "description": "Return only entries with these log levels, sent as a comma-separated list, e.g. ERROR,WARN.\nMatching runs on the raw log line, so entries written with numeric levels (for example by\npino) are excluded while this filter is set.",
+          "description": "Return only entries with these log levels, sent as a comma-separated list, e.g. ERROR,WARN.\nLevel names are case-insensitive. Matching runs on the raw log line, so entries written with\nnumeric levels (for example by pino) are excluded while this filter is set.",
           "items": {
             "type": "string",
             "description": "levels parameter",
