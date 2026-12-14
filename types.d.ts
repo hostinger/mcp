@@ -3494,6 +3494,35 @@ a sync is already running. Errors return the upstream code in `message`, as `[Ec
   };
 
   /**
+   * Change existing products between physical, service and digital, keeping their ID, name, description,
+media, prices and links. Changes all listed products or none: if any is blocked (more than one
+variant to digital, a free price to physical or service) nothing changes and 400
+product_type_change_blocked is returned; preview the change first to see the reasons per product.
+Products leave sales channels that do not sell the new type, and a product turning digital without a
+file becomes Inactive. Booking, subscription, print on demand, gift card and donation products are
+not supported. 402 product_type_not_allowed: the store's plan does not allow the type. 409
+product_type_change_conflict: a product changed type at the same time; retry. Errors return the
+upstream code in `message`, as `[Ecommerce:<code>] <reason>`.
+   */
+  "ecommerce_products_change-type": {
+    params: {
+      /**
+       * ID of the store owned by your account.
+       */
+      store_id: string;
+      /**
+       * The products to change, up to 10000.
+       */
+      product_ids: array;
+      /**
+       * The type to change the products to.
+       */
+      type: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Returns a signed URL to upload a product image to (multipart/form-data POST). Then call the
 attach-image endpoint with the returned object_name to scan and attach it to the product.
    */
@@ -3604,6 +3633,24 @@ endpoints, not here. Returns the updated product summary.
   };
 
   /**
+   * Create a download link for a CSV of every product in the store, in any status or type, with one row
+per variant, for a backup, a spreadsheet copy or moving the catalogue elsewhere. The export always
+covers the whole store and cannot be filtered; editing the file changes nothing in the store. The
+link works for 15 minutes and at most 3 downloads. 429 product_export_cooldown: an export link was
+created moments ago or an export is downloading; try again later instead of retrying in a loop.
+Errors return the upstream code in `message`, as `[Ecommerce:<code>] <reason>`.
+   */
+  "ecommerce_products_create-export-link": {
+    params: {
+      /**
+       * ID of the store owned by your account.
+       */
+      store_id: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * List a store's products newest first as lean summaries (name, status, thumbnail, variant
 count and price range). Prices are integers in the smallest currency unit and live on
 variants. Filter by status, free text or a set of product ids. Use include=variants to
@@ -3668,6 +3715,58 @@ embed each product's variants with prices and inventory, and include=media to em
        * Search-engine settings. Omitted fields are generated from the name and description; a slug already in use gets a numeric suffix. Send at least one field.
        */
       seo_settings?: object;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Show, without changing anything, what changing products between physical, service and digital would
+do: which are blocked and why, which become Inactive, which sales channels they leave and which data
+stays stored but unused. Call it before changing the type. Booking, subscription, print on demand,
+gift card and donation products are not supported. 402 product_type_not_allowed: the store's plan
+does not allow the type. Errors return the upstream code in `message`, as `[Ecommerce:<code>]
+<reason>`.
+   */
+  "ecommerce_products_preview-type-change": {
+    params: {
+      /**
+       * ID of the store owned by your account.
+       */
+      store_id: string;
+      /**
+       * The products to change, up to 10000.
+       */
+      product_ids: array;
+      /**
+       * The type to change the products to.
+       */
+      type: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Set how the store's All products list (the whole catalogue, not one category) is ordered: `sort`
+picks a sort (title, price, inventory, date added or bestsellers) or `custom` for the hand-arranged
+order, and `moves` place products right after another one. Choosing a sort keeps the hand-arranged
+order, so `custom` brings it back. `moves` act on the order currently shown (the sent `sort`, else
+the store's sort, else the hand-arranged order), save the result as the new hand-arranged order and
+switch the list to `custom`. Returns the sort now in effect.
+   */
+  "ecommerce_products_sort-all": {
+    params: {
+      /**
+       * ID of the store owned by your account.
+       */
+      store_id: string;
+      /**
+       * Sort as `<field>-<asc|desc>`; bestsellers counts units sold in the last 90 days. The hand-arranged order is kept, and `custom` shows it again.
+       */
+      sort?: string;
+      /**
+       * Up to 1000 moves, applied in request order to the order currently shown. Moves save the result as the hand-arranged order and switch the list to `custom`. IDs not in the list are ignored.
+       */
+      moves?: array;
     };
     response: any; // Response structure will depend on the API
   };

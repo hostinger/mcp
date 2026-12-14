@@ -702,6 +702,61 @@ const tools: OpenApiTool[] = [
     "group": "ecommerce"
   },
   {
+    "name": "ecommerce_products_change-type",
+    "title": "Change product type",
+    "annotations": {
+      "title": "Change product type",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Change existing products between physical, service and digital, keeping their ID, name, description,\nmedia, prices and links. Changes all listed products or none: if any is blocked (more than one\nvariant to digital, a free price to physical or service) nothing changes and 400\nproduct_type_change_blocked is returned; preview the change first to see the reasons per product.\nProducts leave sales channels that do not sell the new type, and a product turning digital without a\nfile becomes Inactive. Booking, subscription, print on demand, gift card and donation products are\nnot supported. 402 product_type_not_allowed: the store's plan does not allow the type. 409\nproduct_type_change_conflict: a product changed type at the same time; retry. Errors return the\nupstream code in `message`, as `[Ecommerce:<code>] <reason>`.",
+    "method": "POST",
+    "path": "/api/ecommerce/v1/stores/{store_id}/products/change-type",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "description": "ID of the store owned by your account."
+        },
+        "product_ids": {
+          "type": "array",
+          "description": "The products to change, up to 10000.",
+          "minItems": 1,
+          "maxItems": 10000,
+          "items": {
+            "type": "string",
+            "description": "product_ids parameter"
+          }
+        },
+        "type": {
+          "type": "string",
+          "description": "The type to change the products to.",
+          "enum": [
+            "physical",
+            "service",
+            "digital"
+          ]
+        }
+      },
+      "required": [
+        "store_id",
+        "product_ids",
+        "type"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ecommerce",
+    "bodyParameters": [
+      "product_ids",
+      "type"
+    ]
+  },
+  {
     "name": "ecommerce_products_create-image-upload-url",
     "title": "Create a product image upload URL",
     "annotations": {
@@ -968,6 +1023,36 @@ const tools: OpenApiTool[] = [
     ]
   },
   {
+    "name": "ecommerce_products_create-export-link",
+    "title": "Create product export link",
+    "annotations": {
+      "title": "Create product export link",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Create a download link for a CSV of every product in the store, in any status or type, with one row\nper variant, for a backup, a spreadsheet copy or moving the catalogue elsewhere. The export always\ncovers the whole store and cannot be filtered; editing the file changes nothing in the store. The\nlink works for 15 minutes and at most 3 downloads. 429 product_export_cooldown: an export link was\ncreated moments ago or an export is downloading; try again later instead of retrying in a loop.\nErrors return the upstream code in `message`, as `[Ecommerce:<code>] <reason>`.",
+    "method": "POST",
+    "path": "/api/ecommerce/v1/stores/{store_id}/products/export-url",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "description": "ID of the store owned by your account."
+        }
+      },
+      "required": [
+        "store_id"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ecommerce"
+  },
+  {
     "name": "ecommerce_products_list",
     "title": "List products",
     "annotations": {
@@ -1123,6 +1208,135 @@ const tools: OpenApiTool[] = [
       "description",
       "currency",
       "seo_settings"
+    ]
+  },
+  {
+    "name": "ecommerce_products_preview-type-change",
+    "title": "Preview product type change",
+    "annotations": {
+      "title": "Preview product type change",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Show, without changing anything, what changing products between physical, service and digital would\ndo: which are blocked and why, which become Inactive, which sales channels they leave and which data\nstays stored but unused. Call it before changing the type. Booking, subscription, print on demand,\ngift card and donation products are not supported. 402 product_type_not_allowed: the store's plan\ndoes not allow the type. Errors return the upstream code in `message`, as `[Ecommerce:<code>]\n<reason>`.",
+    "method": "POST",
+    "path": "/api/ecommerce/v1/stores/{store_id}/products/change-type/preview",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "description": "ID of the store owned by your account."
+        },
+        "product_ids": {
+          "type": "array",
+          "description": "The products to change, up to 10000.",
+          "minItems": 1,
+          "maxItems": 10000,
+          "items": {
+            "type": "string",
+            "description": "product_ids parameter"
+          }
+        },
+        "type": {
+          "type": "string",
+          "description": "The type to change the products to.",
+          "enum": [
+            "physical",
+            "service",
+            "digital"
+          ]
+        }
+      },
+      "required": [
+        "store_id",
+        "product_ids",
+        "type"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ecommerce",
+    "bodyParameters": [
+      "product_ids",
+      "type"
+    ]
+  },
+  {
+    "name": "ecommerce_products_sort-all",
+    "title": "Sort all products",
+    "annotations": {
+      "title": "Sort all products",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Set how the store's All products list (the whole catalogue, not one category) is ordered: `sort`\npicks a sort (title, price, inventory, date added or bestsellers) or `custom` for the hand-arranged\norder, and `moves` place products right after another one. Choosing a sort keeps the hand-arranged\norder, so `custom` brings it back. `moves` act on the order currently shown (the sent `sort`, else\nthe store's sort, else the hand-arranged order), save the result as the new hand-arranged order and\nswitch the list to `custom`. Returns the sort now in effect.",
+    "method": "POST",
+    "path": "/api/ecommerce/v1/stores/{store_id}/products/orders/batch",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "description": "ID of the store owned by your account."
+        },
+        "sort": {
+          "type": "string",
+          "description": "Sort as `<field>-<asc|desc>`; bestsellers counts units sold in the last 90 days. The hand-arranged order is kept, and `custom` shows it again.",
+          "enum": [
+            "custom",
+            "bestsellers-desc",
+            "title-asc",
+            "title-desc",
+            "price-asc",
+            "price-desc",
+            "inventory-asc",
+            "inventory-desc",
+            "created-desc",
+            "created-asc"
+          ]
+        },
+        "moves": {
+          "type": "array",
+          "description": "Up to 1000 moves, applied in request order to the order currently shown. Moves save the result as the hand-arranged order and switch the list to `custom`. IDs not in the list are ignored.",
+          "minItems": 1,
+          "maxItems": 1000,
+          "items": {
+            "type": "object",
+            "description": "moves parameter",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Product to move."
+              },
+              "after_id": {
+                "type": "string",
+                "description": "Product to place it right after; null moves it to the start, an ID not in the list to the end."
+              }
+            },
+            "required": [
+              "id",
+              "after_id"
+            ]
+          }
+        }
+      },
+      "required": [
+        "store_id"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ecommerce",
+    "bodyParameters": [
+      "sort",
+      "moves"
     ]
   },
   {

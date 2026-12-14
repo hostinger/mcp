@@ -4,6 +4,21 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v10.6.5 — 2026-12-14
+
+### Operations
+
+- Added `ecommerce_products_change-type` — Change product type
+- Added `ecommerce_products_create-export-link` — Create product export link
+- Added `ecommerce_products_preview-type-change` — Preview product type change
+- Added `ecommerce_products_sort-all` — Sort all products
+
+### Also in this release
+
+- Documentation: `README.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v10.6.4 — 2026-12-14
 
 ### Operations
