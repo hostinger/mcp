@@ -15,7 +15,7 @@ if (!fs.existsSync('./dist')) {
 }
 
 // Run TypeScript compiler
-console.log('Compiling TypeScript...');
+console.error('Compiling TypeScript...');
 exec('npx tsc', (error, stdout, stderr) => {
     if (error) {
         console.error('Error compiling TypeScript:', error);
@@ -24,16 +24,22 @@ exec('npx tsc', (error, stdout, stderr) => {
     }
 
     if (stdout) {
-        console.log(stdout);
+        console.error(stdout);
     }
 
-    console.log('TypeScript compilation successful');
+    console.error('TypeScript compilation successful');
 
     try {
         if (fs.existsSync('./README.md')) {
             fs.copyFileSync('./README.md', './dist/README.md');
-            console.log('Copied README.md to dist directory');
+            console.error('Copied README.md to dist directory');
         }
+
+        fs.cpSync('./src', './dist/src', {
+            recursive: true,
+            filter: (source) => fs.statSync(source).isDirectory() || path.extname(source) === '.html'
+        });
+        console.error('Copied HTML pages to dist directory');
 
         // Create package.json in dist that points at compiled src/
         const packageJson = JSON.parse(fs.readFileSync('./package.json', 'utf8'));
@@ -44,9 +50,9 @@ exec('npx tsc', (error, stdout, stderr) => {
             }
         }
         fs.writeFileSync('./dist/package.json', JSON.stringify(packageJson, null, 2));
-        console.log('Created package.json in dist directory');
+        console.error('Created package.json in dist directory');
 
-        console.log('Build completed successfully');
+        console.error('Build completed successfully');
     } catch (err) {
         console.error('Error copying files:', err);
         process.exit(1);

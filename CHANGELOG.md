@@ -4,6 +4,14 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v10.6.1 — 2026-12-14
+
+### Also in this release
+
+- Build and packaging: `build.js`
+- Dependencies: `package-lock.json`, `package.json`
+- Bundled agent skills: `skills/headless/VERSION`
+
 ## v10.6.0 — 2026-12-14
 
 ### Operations
