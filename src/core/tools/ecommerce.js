@@ -201,6 +201,55 @@ export default [
     ]
   },
   {
+    "name": "ecommerce_orders_email-invoice-archive",
+    "title": "Email invoice archive",
+    "annotations": {
+      "title": "Email invoice archive",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Email the store owner a link to a ZIP of the invoices the store issued from `from` to `to`\n(inclusive days): the stored PDFs, cancellation documents included, and a CSV register with each\ninvoice's buyer and net, tax and gross per tax rate. Returns at once; the emailed link works for 48\nhours. It does not return the archive or the link and emails no one but the owner. A range spans at\nmost 366 days and 10000 invoices. 400 codes: invoice_archive_range_too_long,\ninvoice_archive_no_documents, invoice_archive_too_many_documents. 409 invoice_archive_no_owner_email.\nErrors return the upstream code in `message`, as `[Ecommerce:<code>] <reason>`.",
+    "method": "POST",
+    "path": "/api/ecommerce/v1/stores/{store_id}/invoices/exports",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "description": "ID of the store owned by your account."
+        },
+        "from": {
+          "type": "string",
+          "description": "First day of the range, YYYY-MM-DD, inclusive. The range spans at most 366 days."
+        },
+        "to": {
+          "type": "string",
+          "description": "Last day of the range, YYYY-MM-DD, inclusive."
+        },
+        "time_zone": {
+          "type": "string",
+          "description": "IANA time zone the days are counted in. Defaults to the store's time zone, then UTC."
+        }
+      },
+      "required": [
+        "store_id",
+        "from",
+        "to"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ecommerce",
+    "bodyParameters": [
+      "from",
+      "to",
+      "time_zone"
+    ]
+  },
+  {
     "name": "ecommerce_miscellaneous_custom-storefront-setup-instructions",
     "title": "Get custom storefront setup instructions",
     "annotations": {
@@ -264,6 +313,41 @@ export default [
     "bodyParameters": [
       "notify_customer"
     ]
+  },
+  {
+    "name": "ecommerce_orders_create-downloads-link",
+    "title": "Create order downloads link",
+    "annotations": {
+      "title": "Create order downloads link",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Return a link to the buyer's download page for one order with digital products, to see what the\nbuyer sees or to paste into a reply to them. Sends nothing. The page shows the order's real state:\nits files when paid, otherwise that it is not paid, refunded or canceled. Each file's download\nperiod counts from when this link is created. The link works for one year and anyone with it can\ndownload the files. 409 order_digital_items_missing: the order has no digital products. Errors\nreturn the upstream code in `message`, as `[Ecommerce:<code>] <reason>`.",
+    "method": "POST",
+    "path": "/api/ecommerce/v1/stores/{store_id}/orders/{order_id}/downloads-link",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "description": "ID of the store owned by your account."
+        },
+        "order_id": {
+          "type": "string",
+          "description": "Order ID from the orders list."
+        }
+      },
+      "required": [
+        "store_id",
+        "order_id"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ecommerce"
   },
   {
     "name": "ecommerce_orders_fulfil",
@@ -342,6 +426,41 @@ export default [
       "tracking_url",
       "notify_customer"
     ]
+  },
+  {
+    "name": "ecommerce_orders_list-invoices",
+    "title": "List order invoices",
+    "annotations": {
+      "title": "List order invoices",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "List the invoices issued for an order, oldest first, with each one's number, type, issue date and\ncancellation date. An empty list means the order has no invoice yet. Returns no PDF and issues,\ncancels or sends nothing.",
+    "method": "GET",
+    "path": "/api/ecommerce/v1/stores/{store_id}/orders/{order_id}/invoices",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "description": "ID of the store owned by your account."
+        },
+        "order_id": {
+          "type": "string",
+          "description": "Order ID from the orders list."
+        }
+      },
+      "required": [
+        "store_id",
+        "order_id"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ecommerce"
   },
   {
     "name": "ecommerce_orders_list-store",
@@ -450,6 +569,41 @@ export default [
     "group": "ecommerce"
   },
   {
+    "name": "ecommerce_orders_resend-digital-products-email",
+    "title": "Resend order digital products email",
+    "annotations": {
+      "title": "Resend order digital products email",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Email the customer of one paid order the download links of its digital products again, with fresh\nlinks, to the address on the order and in the language they checked out in. Sends only the digital\nproducts email, never the order confirmation, and cannot send to another address. An email cannot be\nunsent. 409 codes: order_email_missing, order_digital_items_missing, order_not_paid (unpaid,\nrefunded or canceled). 429 order_digital_email_resend_rate_limited: at most 5 resends per order in\n10 minutes; wait instead of retrying. Returns the address the email was sent to. Errors return the\nupstream code in `message`, as `[Ecommerce:<code>] <reason>`.",
+    "method": "POST",
+    "path": "/api/ecommerce/v1/stores/{store_id}/orders/{order_id}/digital-email/resend",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "description": "ID of the store owned by your account."
+        },
+        "order_id": {
+          "type": "string",
+          "description": "Order ID from the orders list."
+        }
+      },
+      "required": [
+        "store_id",
+        "order_id"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ecommerce"
+  },
+  {
     "name": "ecommerce_orders_retrieve",
     "title": "Retrieve an order",
     "annotations": {
@@ -483,6 +637,82 @@ export default [
       }
     ],
     "group": "ecommerce"
+  },
+  {
+    "name": "ecommerce_orders_update-tracking",
+    "title": "Update order tracking",
+    "annotations": {
+      "title": "Update order tracking",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true
+    },
+    "description": "Replace the tracking numbers and URLs of one fulfilment of an order. Use it to add or correct\ntracking after fulfilment instead of cancelling and fulfilling again, which emails the customer a\nsecond shipping confirmation. `tracking` is the complete list: numbers left out are removed. The\ncustomer is emailed the new tracking unless `notify_customer` is false. Omit `fulfillment_id` unless\nthe order has several fulfilments that are not canceled (otherwise 409); take the ID from the order\ndetail `fulfillments`. Tracking that TikTok Shop, Shiprocket, Printful or a bought shipping label\nsupplies cannot be edited (409). Returns the updated order detail. Errors return the upstream code\nin `message`, as `[Ecommerce:<code>] <reason>`.",
+    "method": "PUT",
+    "path": "/api/ecommerce/v1/stores/{store_id}/orders/{order_id}/tracking",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "description": "ID of the store owned by your account."
+        },
+        "order_id": {
+          "type": "string",
+          "description": "Order ID from the orders list."
+        },
+        "tracking": {
+          "type": "array",
+          "description": "The fulfilment's complete tracking list. It replaces the current one.",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "description": "tracking parameter",
+            "properties": {
+              "tracking_number": {
+                "type": "string",
+                "description": "Carrier tracking number.",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "url": {
+                "type": "string",
+                "description": "Public tracking URL starting with http:// or https://. Omit it or send null when the carrier has none.",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "tracking_number"
+            ]
+          }
+        },
+        "fulfillment_id": {
+          "type": "string",
+          "description": "The fulfilment to update, from the order detail `fulfillments[].id`. Omit when the order has exactly one fulfilment that is not canceled."
+        },
+        "notify_customer": {
+          "type": "boolean",
+          "description": "Whether to email the customer about the tracking change. Defaults to true."
+        }
+      },
+      "required": [
+        "store_id",
+        "order_id",
+        "tracking"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ecommerce",
+    "bodyParameters": [
+      "tracking",
+      "fulfillment_id",
+      "notify_customer"
+    ]
   },
   {
     "name": "ecommerce_payments_enable-manual-method",

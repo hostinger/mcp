@@ -4,6 +4,22 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v10.6.8 — 2026-12-14
+
+### Operations
+
+- Added `ecommerce_orders_email-invoice-archive` — Email invoice archive
+- Added `ecommerce_orders_create-downloads-link` — Create order downloads link
+- Added `ecommerce_orders_list-invoices` — List order invoices
+- Added `ecommerce_orders_resend-digital-products-email` — Resend order digital products email
+- Added `ecommerce_orders_update-tracking` — Update order tracking
+
+### Also in this release
+
+- Documentation: `README.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v10.6.7 — 2026-12-14
 
 ### Operations

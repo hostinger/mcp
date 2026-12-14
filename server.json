@@ -17,12 +17,12 @@
     "url": "https://github.com/hostinger/mcp",
     "source": "github"
   },
-  "version": "10.6.7",
+  "version": "10.6.8",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@hostinger/mcp",
-      "version": "10.6.7",
+      "version": "10.6.8",
       "transport": {
         "type": "stdio"
       },

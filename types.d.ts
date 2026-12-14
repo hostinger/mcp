@@ -3250,6 +3250,37 @@ Free-shipping discounts ignore value. Returns the created discount.
   };
 
   /**
+   * Email the store owner a link to a ZIP of the invoices the store issued from `from` to `to`
+(inclusive days): the stored PDFs, cancellation documents included, and a CSV register with each
+invoice's buyer and net, tax and gross per tax rate. Returns at once; the emailed link works for 48
+hours. It does not return the archive or the link and emails no one but the owner. A range spans at
+most 366 days and 10000 invoices. 400 codes: invoice_archive_range_too_long,
+invoice_archive_no_documents, invoice_archive_too_many_documents. 409 invoice_archive_no_owner_email.
+Errors return the upstream code in `message`, as `[Ecommerce:<code>] <reason>`.
+   */
+  "ecommerce_orders_email-invoice-archive": {
+    params: {
+      /**
+       * ID of the store owned by your account.
+       */
+      store_id: string;
+      /**
+       * First day of the range, YYYY-MM-DD, inclusive. The range spans at most 366 days.
+       */
+      from: string;
+      /**
+       * Last day of the range, YYYY-MM-DD, inclusive.
+       */
+      to: string;
+      /**
+       * IANA time zone the days are counted in. Defaults to the store's time zone, then UTC.
+       */
+      time_zone?: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Retrieve step-by-step setup instructions, formatted as Markdown, for connecting a custom sales
 channel to your store and keeping your catalog, orders, shipping and payments in sync through
 the Ecommerce API.
@@ -3278,6 +3309,28 @@ the Ecommerce API.
        * Whether to email the customer about the cancellation. Defaults to true.
        */
       notify_customer?: boolean;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Return a link to the buyer's download page for one order with digital products, to see what the
+buyer sees or to paste into a reply to them. Sends nothing. The page shows the order's real state:
+its files when paid, otherwise that it is not paid, refunded or canceled. Each file's download
+period counts from when this link is created. The link works for one year and anyone with it can
+download the files. 409 order_digital_items_missing: the order has no digital products. Errors
+return the upstream code in `message`, as `[Ecommerce:<code>] <reason>`.
+   */
+  "ecommerce_orders_create-downloads-link": {
+    params: {
+      /**
+       * ID of the store owned by your account.
+       */
+      store_id: string;
+      /**
+       * Order ID from the orders list.
+       */
+      order_id: string;
     };
     response: any; // Response structure will depend on the API
   };
@@ -3312,6 +3365,25 @@ every remaining unfulfilled item. Returns the updated order summary.
        * Whether to email the customer about the fulfilment. Defaults to true.
        */
       notify_customer?: boolean;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * List the invoices issued for an order, oldest first, with each one's number, type, issue date and
+cancellation date. An empty list means the order has no invoice yet. Returns no PDF and issues,
+cancels or sends nothing.
+   */
+  "ecommerce_orders_list-invoices": {
+    params: {
+      /**
+       * ID of the store owned by your account.
+       */
+      store_id: string;
+      /**
+       * Order ID from the orders list.
+       */
+      order_id: string;
     };
     response: any; // Response structure will depend on the API
   };
@@ -3368,6 +3440,29 @@ currency unit. Retrieve a single order for its line items, addresses and fulfilm
   };
 
   /**
+   * Email the customer of one paid order the download links of its digital products again, with fresh
+links, to the address on the order and in the language they checked out in. Sends only the digital
+products email, never the order confirmation, and cannot send to another address. An email cannot be
+unsent. 409 codes: order_email_missing, order_digital_items_missing, order_not_paid (unpaid,
+refunded or canceled). 429 order_digital_email_resend_rate_limited: at most 5 resends per order in
+10 minutes; wait instead of retrying. Returns the address the email was sent to. Errors return the
+upstream code in `message`, as `[Ecommerce:<code>] <reason>`.
+   */
+  "ecommerce_orders_resend-digital-products-email": {
+    params: {
+      /**
+       * ID of the store owned by your account.
+       */
+      store_id: string;
+      /**
+       * Order ID from the orders list.
+       */
+      order_id: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Retrieve one order in full: line items (each with the id the fulfil endpoint needs),
 addresses, the totals breakdown and fulfilments with tracking. Amounts are in the
 smallest currency unit.
@@ -3382,6 +3477,42 @@ smallest currency unit.
        * The ID of the order to retrieve.
        */
       order_id: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Replace the tracking numbers and URLs of one fulfilment of an order. Use it to add or correct
+tracking after fulfilment instead of cancelling and fulfilling again, which emails the customer a
+second shipping confirmation. `tracking` is the complete list: numbers left out are removed. The
+customer is emailed the new tracking unless `notify_customer` is false. Omit `fulfillment_id` unless
+the order has several fulfilments that are not canceled (otherwise 409); take the ID from the order
+detail `fulfillments`. Tracking that TikTok Shop, Shiprocket, Printful or a bought shipping label
+supplies cannot be edited (409). Returns the updated order detail. Errors return the upstream code
+in `message`, as `[Ecommerce:<code>] <reason>`.
+   */
+  "ecommerce_orders_update-tracking": {
+    params: {
+      /**
+       * ID of the store owned by your account.
+       */
+      store_id: string;
+      /**
+       * Order ID from the orders list.
+       */
+      order_id: string;
+      /**
+       * The fulfilment's complete tracking list. It replaces the current one.
+       */
+      tracking: array;
+      /**
+       * The fulfilment to update, from the order detail `fulfillments[].id`. Omit when the order has exactly one fulfilment that is not canceled.
+       */
+      fulfillment_id?: string;
+      /**
+       * Whether to email the customer about the tracking change. Defaults to true.
+       */
+      notify_customer?: boolean;
     };
     response: any; // Response structure will depend on the API
   };

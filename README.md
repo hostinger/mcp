@@ -106,14 +106,14 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (534 total)
+- `hostinger-api-mcp` — unified server over every operation (539 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-ai-router-mcp` — 12 operations for ai-router
 - `hostinger-billing-mcp` — 12 operations for billing
 - `hostinger-dns-mcp` — 12 operations for dns
 - `hostinger-domains-mcp` — 49 operations for domains
-- `hostinger-ecommerce-mcp` — 61 operations for ecommerce
+- `hostinger-ecommerce-mcp` — 66 operations for ecommerce
 - `hostinger-feedback-mcp` — 2 operations for feedback
 - `hostinger-gpu-mcp` — 12 operations for gpu
 - `hostinger-horizons-mcp` — 11 operations for horizons
@@ -1949,6 +1949,19 @@ Free-shipping discounts ignore value. Returns the created discount.
 - **Method**: `POST`
 - **Path**: `/api/ecommerce/v1/stores/{store_id}/discounts`
 
+#### ecommerce_orders_email-invoice-archive
+
+Email the store owner a link to a ZIP of the invoices the store issued from `from` to `to`
+(inclusive days): the stored PDFs, cancellation documents included, and a CSV register with each
+invoice's buyer and net, tax and gross per tax rate. Returns at once; the emailed link works for 48
+hours. It does not return the archive or the link and emails no one but the owner. A range spans at
+most 366 days and 10000 invoices. 400 codes: invoice_archive_range_too_long,
+invoice_archive_no_documents, invoice_archive_too_many_documents. 409 invoice_archive_no_owner_email.
+Errors return the upstream code in `message`, as `[Ecommerce:<code>] <reason>`.
+
+- **Method**: `POST`
+- **Path**: `/api/ecommerce/v1/stores/{store_id}/invoices/exports`
+
 #### ecommerce_miscellaneous_custom-storefront-setup-instructions
 
 Retrieve step-by-step setup instructions, formatted as Markdown, for connecting a custom sales
@@ -1965,6 +1978,18 @@ Cancel the order and optionally email the customer. Returns the updated order su
 - **Method**: `POST`
 - **Path**: `/api/ecommerce/v1/stores/{store_id}/orders/{order_id}/cancel`
 
+#### ecommerce_orders_create-downloads-link
+
+Return a link to the buyer's download page for one order with digital products, to see what the
+buyer sees or to paste into a reply to them. Sends nothing. The page shows the order's real state:
+its files when paid, otherwise that it is not paid, refunded or canceled. Each file's download
+period counts from when this link is created. The link works for one year and anyone with it can
+download the files. 409 order_digital_items_missing: the order has no digital products. Errors
+return the upstream code in `message`, as `[Ecommerce:<code>] <reason>`.
+
+- **Method**: `POST`
+- **Path**: `/api/ecommerce/v1/stores/{store_id}/orders/{order_id}/downloads-link`
+
 #### ecommerce_orders_fulfil
 
 Create a fulfilment for the order and attach tracking in one call. Omit items to fulfil
@@ -1972,6 +1997,15 @@ every remaining unfulfilled item. Returns the updated order summary.
 
 - **Method**: `POST`
 - **Path**: `/api/ecommerce/v1/stores/{store_id}/orders/{order_id}/fulfill`
+
+#### ecommerce_orders_list-invoices
+
+List the invoices issued for an order, oldest first, with each one's number, type, issue date and
+cancellation date. An empty list means the order has no invoice yet. Returns no PDF and issues,
+cancels or sends nothing.
+
+- **Method**: `GET`
+- **Path**: `/api/ecommerce/v1/stores/{store_id}/orders/{order_id}/invoices`
 
 #### ecommerce_orders_list-store
 
@@ -1982,6 +2016,19 @@ currency unit. Retrieve a single order for its line items, addresses and fulfilm
 - **Method**: `GET`
 - **Path**: `/api/ecommerce/v1/stores/{store_id}/orders`
 
+#### ecommerce_orders_resend-digital-products-email
+
+Email the customer of one paid order the download links of its digital products again, with fresh
+links, to the address on the order and in the language they checked out in. Sends only the digital
+products email, never the order confirmation, and cannot send to another address. An email cannot be
+unsent. 409 codes: order_email_missing, order_digital_items_missing, order_not_paid (unpaid,
+refunded or canceled). 429 order_digital_email_resend_rate_limited: at most 5 resends per order in
+10 minutes; wait instead of retrying. Returns the address the email was sent to. Errors return the
+upstream code in `message`, as `[Ecommerce:<code>] <reason>`.
+
+- **Method**: `POST`
+- **Path**: `/api/ecommerce/v1/stores/{store_id}/orders/{order_id}/digital-email/resend`
+
 #### ecommerce_orders_retrieve
 
 Retrieve one order in full: line items (each with the id the fulfil endpoint needs),
@@ -1990,6 +2037,20 @@ smallest currency unit.
 
 - **Method**: `GET`
 - **Path**: `/api/ecommerce/v1/stores/{store_id}/orders/{order_id}`
+
+#### ecommerce_orders_update-tracking
+
+Replace the tracking numbers and URLs of one fulfilment of an order. Use it to add or correct
+tracking after fulfilment instead of cancelling and fulfilling again, which emails the customer a
+second shipping confirmation. `tracking` is the complete list: numbers left out are removed. The
+customer is emailed the new tracking unless `notify_customer` is false. Omit `fulfillment_id` unless
+the order has several fulfilments that are not canceled (otherwise 409); take the ID from the order
+detail `fulfillments`. Tracking that TikTok Shop, Shiprocket, Printful or a bought shipping label
+supplies cannot be edited (409). Returns the updated order detail. Errors return the upstream code
+in `message`, as `[Ecommerce:<code>] <reason>`.
+
+- **Method**: `PUT`
+- **Path**: `/api/ecommerce/v1/stores/{store_id}/orders/{order_id}/tracking`
 
 #### ecommerce_payments_enable-manual-method
 
