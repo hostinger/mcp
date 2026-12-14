@@ -3246,6 +3246,115 @@ export default [
     ]
   },
   {
+    "name": "billing_subscriptions_estimate-upgrade",
+    "title": "Estimate subscription upgrade",
+    "annotations": {
+      "title": "Estimate subscription upgrade",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Estimate the price of upgrading a subscription to another plan.\n\nUse an `item_price_id` from the subscription's `upgrade_prices` in the\n[subscription list endpoint](#tag/billing-subscriptions). The estimate\nincludes discounts, the coupon and tax. The credit for the unused time of\nthe current plan is in `credits_applied` for most plans and in `discount`\nfor others; `amount_due` already accounts for it and is what the\n[upgrade endpoint](#tag/billing-subscriptions) charges for the same request.\n\nThe estimate uses the plan's standard upgrade price. Personal offers shown\nin hPanel do not apply to upgrades made through the API.\n\nA target plan outside `upgrade_prices`, a cancelled subscription, one with\nunpaid invoices, or an invalid coupon is rejected with `422`.\n\nUse this endpoint to show the customer the price before upgrading.",
+    "method": "POST",
+    "path": "/api/billing/v1/subscriptions/{subscriptionId}/upgrade/estimate",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "subscriptionId": {
+          "type": "string",
+          "description": "Subscription ID"
+        },
+        "item_price_id": {
+          "type": "string",
+          "description": "Price item ID of the target plan, one of the subscription's `upgrade_prices`"
+        },
+        "quantity": {
+          "type": "integer",
+          "description": "Quantity of the target plan. Defaults to 1; it cannot be lower than the current quantity"
+        },
+        "coupons": {
+          "type": "array",
+          "description": "Discount coupon codes. At most one, and it must be valid for upgrades",
+          "items": {
+            "type": "string",
+            "description": "coupons parameter"
+          }
+        }
+      },
+      "required": [
+        "subscriptionId",
+        "item_price_id"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "billing",
+    "bodyParameters": [
+      "item_price_id",
+      "quantity",
+      "coupons"
+    ]
+  },
+  {
+    "name": "billing_subscriptions_upgrade",
+    "title": "Upgrade subscription",
+    "annotations": {
+      "title": "Upgrade subscription",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Upgrade a subscription to another plan and charge the difference.\nThis places a real order and charges the payment method. First call the\n[upgrade estimate endpoint](#tag/billing-subscriptions) with the same\nrequest, show the customer its `amount_due`, and get their confirmation\nbefore calling.\n\nUse an `item_price_id` from the subscription's `upgrade_prices` in the\n[subscription list endpoint](#tag/billing-subscriptions).\n\nIf no payment method is provided, your default payment method will be used automatically.\n\nThe order uses the plan's standard upgrade price. Personal offers shown\nin hPanel do not apply to upgrades made through the API.\n\nA target plan outside `upgrade_prices`, a cancelled subscription, one with\nunpaid invoices, or an invalid coupon is rejected with `422`.\n\nIf the response is `202 Accepted`, the payment is still being processed and the upgrade will\ncomplete asynchronously once the payment is confirmed.\n\nUse this endpoint to move a subscription to a higher plan.",
+    "method": "POST",
+    "path": "/api/billing/v1/subscriptions/{subscriptionId}/upgrade",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "subscriptionId": {
+          "type": "string",
+          "description": "Subscription ID"
+        },
+        "item_price_id": {
+          "type": "string",
+          "description": "Price item ID of the target plan, one of the subscription's `upgrade_prices`"
+        },
+        "quantity": {
+          "type": "integer",
+          "description": "Quantity of the target plan. Defaults to 1; it cannot be lower than the current quantity"
+        },
+        "payment_method_id": {
+          "type": "integer",
+          "description": "Payment method ID, default will be used if not provided"
+        },
+        "coupons": {
+          "type": "array",
+          "description": "Discount coupon codes. At most one, and it must be valid for upgrades",
+          "items": {
+            "type": "string",
+            "description": "coupons parameter"
+          }
+        }
+      },
+      "required": [
+        "subscriptionId",
+        "item_price_id"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "billing",
+    "bodyParameters": [
+      "item_price_id",
+      "quantity",
+      "payment_method_id",
+      "coupons"
+    ]
+  },
+  {
     "name": "dns_propagation_check-record",
     "title": "Check DNS record propagation",
     "annotations": {

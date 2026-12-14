@@ -106,11 +106,11 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (540 total)
+- `hostinger-api-mcp` — unified server over every operation (542 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-ai-router-mcp` — 12 operations for ai-router
-- `hostinger-billing-mcp` — 12 operations for billing
+- `hostinger-billing-mcp` — 14 operations for billing
 - `hostinger-dns-mcp` — 12 operations for dns
 - `hostinger-domains-mcp` — 49 operations for domains
 - `hostinger-ecommerce-mcp` — 67 operations for ecommerce
@@ -1070,6 +1070,55 @@ Use this endpoint to renew any subscription available in your account.
 
 - **Method**: `POST`
 - **Path**: `/api/billing/v1/subscriptions/{subscriptionId}/renew`
+
+#### billing_subscriptions_estimate-upgrade
+
+Estimate the price of upgrading a subscription to another plan.
+
+Use an `item_price_id` from the subscription's `upgrade_prices` in the
+[subscription list endpoint](#tag/billing-subscriptions). The estimate
+includes discounts, the coupon and tax. The credit for the unused time of
+the current plan is in `credits_applied` for most plans and in `discount`
+for others; `amount_due` already accounts for it and is what the
+[upgrade endpoint](#tag/billing-subscriptions) charges for the same request.
+
+The estimate uses the plan's standard upgrade price. Personal offers shown
+in hPanel do not apply to upgrades made through the API.
+
+A target plan outside `upgrade_prices`, a cancelled subscription, one with
+unpaid invoices, or an invalid coupon is rejected with `422`.
+
+Use this endpoint to show the customer the price before upgrading.
+
+- **Method**: `POST`
+- **Path**: `/api/billing/v1/subscriptions/{subscriptionId}/upgrade/estimate`
+
+#### billing_subscriptions_upgrade
+
+Upgrade a subscription to another plan and charge the difference.
+This places a real order and charges the payment method. First call the
+[upgrade estimate endpoint](#tag/billing-subscriptions) with the same
+request, show the customer its `amount_due`, and get their confirmation
+before calling.
+
+Use an `item_price_id` from the subscription's `upgrade_prices` in the
+[subscription list endpoint](#tag/billing-subscriptions).
+
+If no payment method is provided, your default payment method will be used automatically.
+
+The order uses the plan's standard upgrade price. Personal offers shown
+in hPanel do not apply to upgrades made through the API.
+
+A target plan outside `upgrade_prices`, a cancelled subscription, one with
+unpaid invoices, or an invalid coupon is rejected with `422`.
+
+If the response is `202 Accepted`, the payment is still being processed and the upgrade will
+complete asynchronously once the payment is confirmed.
+
+Use this endpoint to move a subscription to a higher plan.
+
+- **Method**: `POST`
+- **Path**: `/api/billing/v1/subscriptions/{subscriptionId}/upgrade`
 
 ### `hostinger-dns-mcp`
 

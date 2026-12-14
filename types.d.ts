@@ -1748,6 +1748,95 @@ Use this endpoint to renew any subscription available in your account.
   };
 
   /**
+   * Estimate the price of upgrading a subscription to another plan.
+
+Use an `item_price_id` from the subscription's `upgrade_prices` in the
+[subscription list endpoint](#tag/billing-subscriptions). The estimate
+includes discounts, the coupon and tax. The credit for the unused time of
+the current plan is in `credits_applied` for most plans and in `discount`
+for others; `amount_due` already accounts for it and is what the
+[upgrade endpoint](#tag/billing-subscriptions) charges for the same request.
+
+The estimate uses the plan's standard upgrade price. Personal offers shown
+in hPanel do not apply to upgrades made through the API.
+
+A target plan outside `upgrade_prices`, a cancelled subscription, one with
+unpaid invoices, or an invalid coupon is rejected with `422`.
+
+Use this endpoint to show the customer the price before upgrading.
+   */
+  "billing_subscriptions_estimate-upgrade": {
+    params: {
+      /**
+       * Subscription ID
+       */
+      subscriptionId: string;
+      /**
+       * Price item ID of the target plan, one of the subscription's `upgrade_prices`
+       */
+      item_price_id: string;
+      /**
+       * Quantity of the target plan. Defaults to 1; it cannot be lower than the current quantity
+       */
+      quantity?: number;
+      /**
+       * Discount coupon codes. At most one, and it must be valid for upgrades
+       */
+      coupons?: array;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Upgrade a subscription to another plan and charge the difference.
+This places a real order and charges the payment method. First call the
+[upgrade estimate endpoint](#tag/billing-subscriptions) with the same
+request, show the customer its `amount_due`, and get their confirmation
+before calling.
+
+Use an `item_price_id` from the subscription's `upgrade_prices` in the
+[subscription list endpoint](#tag/billing-subscriptions).
+
+If no payment method is provided, your default payment method will be used automatically.
+
+The order uses the plan's standard upgrade price. Personal offers shown
+in hPanel do not apply to upgrades made through the API.
+
+A target plan outside `upgrade_prices`, a cancelled subscription, one with
+unpaid invoices, or an invalid coupon is rejected with `422`.
+
+If the response is `202 Accepted`, the payment is still being processed and the upgrade will
+complete asynchronously once the payment is confirmed.
+
+Use this endpoint to move a subscription to a higher plan.
+   */
+  "billing_subscriptions_upgrade": {
+    params: {
+      /**
+       * Subscription ID
+       */
+      subscriptionId: string;
+      /**
+       * Price item ID of the target plan, one of the subscription's `upgrade_prices`
+       */
+      item_price_id: string;
+      /**
+       * Quantity of the target plan. Defaults to 1; it cannot be lower than the current quantity
+       */
+      quantity?: number;
+      /**
+       * Payment method ID, default will be used if not provided
+       */
+      payment_method_id?: number;
+      /**
+       * Discount coupon codes. At most one, and it must be valid for upgrades
+       */
+      coupons?: array;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Check whether a DNS record of a domain or host name has propagated to public resolvers around the world.
 
 `authoritative` shows what the domain's authoritative nameservers serve now. It is the best signal
