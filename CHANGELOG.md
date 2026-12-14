@@ -4,6 +4,23 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v10.6.6 — 2026-12-14
+
+### Operations
+
+- Added `ecommerce_shipping_list-providers` — List shipping providers
+- Added `ecommerce_shipping_update-rate` — Update a shipping rate
+- Added `ecommerce_shipping_create-rate` — Create a shipping rate
+- Added `ecommerce_shipping_update-zone` — Update a shipping zone
+- Added `ecommerce_shipping_list-zones` — List shipping zones
+- Added `ecommerce_shipping_create-zone` — Create a shipping zone
+
+### Also in this release
+
+- Documentation: `README.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v10.6.5 — 2026-12-14
 
 ### Operations

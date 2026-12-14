@@ -3878,6 +3878,137 @@ is a hosted one-page store whose handle is auto-generated.
   };
 
   /**
+   * List who can deliver a shipping rate of this store: `manual` (the store's own rate) and the carriers
+available for the store's country, e.g. Omniva or LP Express. Pass an `id` as `provider_id` when
+creating or updating a shipping rate. Connecting a carrier account is done in the store admin.
+   */
+  "ecommerce_shipping_list-providers": {
+    params: {
+      /**
+       * ID of the store owned by your account.
+       */
+      store_id: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Change a rate of a shipping zone. Omitted fields keep their value. The subtotal and weight
+conditions are replaced as a whole when any of them is sent: send every condition the rate should
+keep, because an omitted one is removed and the rate is then offered to more carts. Amounts are in
+the smallest currency unit, weights in grams. 400 codes: shipping_rate_provider_unavailable,
+shipping_rate_name_required (moving a carrier rate to `manual` without a name). 404:
+shipping_zone_not_found, shipping_rate_not_found. 409: shipping_rate_provider_managed (the rate
+belongs to a provider changed only in the store admin). Errors return the upstream code in
+`message`, as `[Ecommerce:<code>] <reason>`.
+   */
+  "ecommerce_shipping_update-rate": {
+    params: {
+      /**
+       * ID of the store owned by your account.
+       */
+      store_id: string;
+      /**
+       * Shipping zone ID from the shipping zones list.
+       */
+      zone_id: string;
+      /**
+       * Shipping rate ID from the zone `rates` in the shipping zones list.
+       */
+      rate_id: string;
+      /**
+       * Omit to keep the rate's provider. `manual` for the store's own rate, or a carrier `id` from the shipping providers list.
+       */
+      provider_id?: string;
+      /**
+       * Omit to keep the name. Required when moving a carrier rate to `manual`.
+       */
+      name?: string;
+      /**
+       * New price in the smallest unit of the zone currency. 0 is free shipping.
+       */
+      amount?: number;
+      /**
+       * Offer the rate from this cart subtotal (inclusive), in the smallest currency unit. 0 or null: no minimum. Use subtotal or weight conditions, not both.
+       */
+      min_subtotal?: number;
+      /**
+       * Offer the rate below this cart subtotal (exclusive), in the smallest currency unit. 0 or null: no maximum.
+       */
+      max_subtotal?: number;
+      /**
+       * Offer the rate from this total cart weight in grams (inclusive). 0 or null: no minimum.
+       */
+      min_weight?: number;
+      /**
+       * Offer the rate below this total cart weight in grams (exclusive). 0 or null: no maximum.
+       */
+      max_weight?: number;
+      /**
+       * Select this rate by default at checkout. Clears the default from other rates of the zone whose subtotal range overlaps.
+       */
+      preselected?: boolean;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Add a flat shipping rate to a shipping zone. Shoppers in the zone's countries can pick it at
+checkout. Amounts are in the smallest unit of the zone currency and weights in grams. Limit the rate
+to a cart subtotal range or a cart weight range, not both. `preselected: true` makes it the default
+and clears the default from other rates whose subtotal range overlaps. Carrier rates use a
+`provider_id` from the shipping providers list; prices calculated by a carrier at checkout are not
+supported. 400 codes: shipping_rate_provider_unavailable. 404: shipping_zone_not_found. 409:
+shipping_rate_limit_reached (a zone holds at most 25 rates). Errors return the upstream code in
+`message`, as `[Ecommerce:<code>] <reason>`.
+   */
+  "ecommerce_shipping_create-rate": {
+    params: {
+      /**
+       * ID of the store owned by your account.
+       */
+      store_id: string;
+      /**
+       * Shipping zone ID from the shipping zones list.
+       */
+      zone_id: string;
+      /**
+       * Who delivers: `manual` (default) for the store's own rate, or a carrier `id` from the shipping providers list.
+       */
+      provider_id?: string;
+      /**
+       * Name shoppers see at checkout. Required for a `manual` rate; a carrier rate takes the carrier's name.
+       */
+      name?: string;
+      /**
+       * Price in the smallest unit of the zone currency (e.g. cents). 0 is free shipping.
+       */
+      amount: number;
+      /**
+       * Offer the rate from this cart subtotal (inclusive), in the smallest currency unit. 0 or null: no minimum. Use subtotal or weight conditions, not both.
+       */
+      min_subtotal?: number;
+      /**
+       * Offer the rate below this cart subtotal (exclusive), in the smallest currency unit. 0 or null: no maximum.
+       */
+      max_subtotal?: number;
+      /**
+       * Offer the rate from this total cart weight in grams (inclusive). 0 or null: no minimum.
+       */
+      min_weight?: number;
+      /**
+       * Offer the rate below this total cart weight in grams (exclusive). 0 or null: no maximum.
+       */
+      max_weight?: number;
+      /**
+       * Select this rate by default at checkout. Clears the default from other rates of the zone whose subtotal range overlaps.
+       */
+      preselected?: boolean;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Set the flat-rate shipping price for a store, creating the shipping zone if it does not exist yet.
    */
   "ecommerce_shipping_set-store": {
@@ -3888,6 +4019,87 @@ is a hosted one-page store whose handle is auto-generated.
       store_id: string;
       /**
        * Flat shipping rate in the smallest currency unit (e.g. cents). Use 0 for free shipping.
+       */
+      price: number;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Rename a shipping zone, replace its countries, or both; its rates stay unchanged. `countries`
+replaces the zone's whole list: a country or province left out stops shipping through this zone, and
+shoppers there can no longer check out unless another zone covers it. Send the zone's current
+countries with the change applied. A country or province another zone covers returns 409
+shipping_zone_country_taken and nothing changes; remove it from that zone first. Errors return the
+upstream code in `message`, as `[Ecommerce:<code>] <reason>`.
+   */
+  "ecommerce_shipping_update-zone": {
+    params: {
+      /**
+       * ID of the store owned by your account.
+       */
+      store_id: string;
+      /**
+       * Shipping zone ID from the shipping zones list.
+       */
+      zone_id: string;
+      /**
+       * New zone name. Omit to keep it.
+       */
+      name?: string;
+      /**
+       * The zone's full country list. It replaces the current one: a country or province left out stops shipping through this zone. Omit to only rename.
+       */
+      countries?: array;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * List the store's shipping zones, oldest first: the countries each ships to and its rates with price,
+subtotal and weight conditions and default selection. Use it to see where the store ships and at
+what cost, and to get zone and rate IDs. A rate with a non-null `managed_by` from a provider the
+shipping providers list does not return is changed only in the store admin. Amounts are in the
+smallest currency unit.
+   */
+  "ecommerce_shipping_list-zones": {
+    params: {
+      /**
+       * ID of the store owned by your account.
+       */
+      store_id: string;
+      /**
+       * Page number
+       */
+      page?: number;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Create a shipping zone for countries or provinces no zone of the store covers yet, with one flat
+rate at `price` charged in the store's default currency. Omit `provinces` to cover the whole
+country. Other zones are not changed. A country or province can belong to only one zone: one already
+covered returns 409 shipping_zone_country_taken and nothing is created; list the shipping zones to
+see which zone covers it. Errors return the upstream code in `message`, as `[Ecommerce:<code>]
+<reason>`.
+   */
+  "ecommerce_shipping_create-zone": {
+    params: {
+      /**
+       * ID of the store owned by your account.
+       */
+      store_id: string;
+      /**
+       * Zone name the store owner sees in the admin.
+       */
+      name: string;
+      /**
+       * Countries the zone ships to. A country or province can belong to only one zone of the store.
+       */
+      countries: array;
+      /**
+       * Price of the zone's first flat rate in the smallest currency unit (e.g. cents). 0 is free shipping.
        */
       price: number;
     };

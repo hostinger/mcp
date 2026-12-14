@@ -7203,6 +7203,211 @@ const tools: OpenApiTool[] = [
     ]
   },
   {
+    "name": "ecommerce_shipping_list-providers",
+    "title": "List shipping providers",
+    "annotations": {
+      "title": "List shipping providers",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "List who can deliver a shipping rate of this store: `manual` (the store's own rate) and the carriers\navailable for the store's country, e.g. Omniva or LP Express. Pass an `id` as `provider_id` when\ncreating or updating a shipping rate. Connecting a carrier account is done in the store admin.",
+    "method": "GET",
+    "path": "/api/ecommerce/v1/stores/{store_id}/shipping/providers",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "description": "ID of the store owned by your account."
+        }
+      },
+      "required": [
+        "store_id"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ecommerce"
+  },
+  {
+    "name": "ecommerce_shipping_update-rate",
+    "title": "Update a shipping rate",
+    "annotations": {
+      "title": "Update a shipping rate",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true
+    },
+    "description": "Change a rate of a shipping zone. Omitted fields keep their value. The subtotal and weight\nconditions are replaced as a whole when any of them is sent: send every condition the rate should\nkeep, because an omitted one is removed and the rate is then offered to more carts. Amounts are in\nthe smallest currency unit, weights in grams. 400 codes: shipping_rate_provider_unavailable,\nshipping_rate_name_required (moving a carrier rate to `manual` without a name). 404:\nshipping_zone_not_found, shipping_rate_not_found. 409: shipping_rate_provider_managed (the rate\nbelongs to a provider changed only in the store admin). Errors return the upstream code in\n`message`, as `[Ecommerce:<code>] <reason>`.",
+    "method": "PATCH",
+    "path": "/api/ecommerce/v1/stores/{store_id}/shipping/zones/{zone_id}/rates/{rate_id}",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "description": "ID of the store owned by your account."
+        },
+        "zone_id": {
+          "type": "string",
+          "description": "Shipping zone ID from the shipping zones list."
+        },
+        "rate_id": {
+          "type": "string",
+          "description": "Shipping rate ID from the zone `rates` in the shipping zones list."
+        },
+        "provider_id": {
+          "type": "string",
+          "description": "Omit to keep the rate's provider. `manual` for the store's own rate, or a carrier `id` from the shipping providers list."
+        },
+        "name": {
+          "type": "string",
+          "description": "Omit to keep the name. Required when moving a carrier rate to `manual`.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "amount": {
+          "type": "integer",
+          "description": "New price in the smallest unit of the zone currency. 0 is free shipping.",
+          "minimum": 0
+        },
+        "min_subtotal": {
+          "type": "integer",
+          "description": "Offer the rate from this cart subtotal (inclusive), in the smallest currency unit. 0 or null: no minimum. Use subtotal or weight conditions, not both.",
+          "minimum": 0
+        },
+        "max_subtotal": {
+          "type": "integer",
+          "description": "Offer the rate below this cart subtotal (exclusive), in the smallest currency unit. 0 or null: no maximum.",
+          "minimum": 0
+        },
+        "min_weight": {
+          "type": "integer",
+          "description": "Offer the rate from this total cart weight in grams (inclusive). 0 or null: no minimum.",
+          "minimum": 0
+        },
+        "max_weight": {
+          "type": "integer",
+          "description": "Offer the rate below this total cart weight in grams (exclusive). 0 or null: no maximum.",
+          "minimum": 0
+        },
+        "preselected": {
+          "type": "boolean",
+          "description": "Select this rate by default at checkout. Clears the default from other rates of the zone whose subtotal range overlaps."
+        }
+      },
+      "required": [
+        "store_id",
+        "zone_id",
+        "rate_id"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ecommerce",
+    "bodyParameters": [
+      "provider_id",
+      "name",
+      "amount",
+      "min_subtotal",
+      "max_subtotal",
+      "min_weight",
+      "max_weight",
+      "preselected"
+    ]
+  },
+  {
+    "name": "ecommerce_shipping_create-rate",
+    "title": "Create a shipping rate",
+    "annotations": {
+      "title": "Create a shipping rate",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Add a flat shipping rate to a shipping zone. Shoppers in the zone's countries can pick it at\ncheckout. Amounts are in the smallest unit of the zone currency and weights in grams. Limit the rate\nto a cart subtotal range or a cart weight range, not both. `preselected: true` makes it the default\nand clears the default from other rates whose subtotal range overlaps. Carrier rates use a\n`provider_id` from the shipping providers list; prices calculated by a carrier at checkout are not\nsupported. 400 codes: shipping_rate_provider_unavailable. 404: shipping_zone_not_found. 409:\nshipping_rate_limit_reached (a zone holds at most 25 rates). Errors return the upstream code in\n`message`, as `[Ecommerce:<code>] <reason>`.",
+    "method": "POST",
+    "path": "/api/ecommerce/v1/stores/{store_id}/shipping/zones/{zone_id}/rates",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "description": "ID of the store owned by your account."
+        },
+        "zone_id": {
+          "type": "string",
+          "description": "Shipping zone ID from the shipping zones list."
+        },
+        "provider_id": {
+          "type": "string",
+          "description": "Who delivers: `manual` (default) for the store's own rate, or a carrier `id` from the shipping providers list."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name shoppers see at checkout. Required for a `manual` rate; a carrier rate takes the carrier's name.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "amount": {
+          "type": "integer",
+          "description": "Price in the smallest unit of the zone currency (e.g. cents). 0 is free shipping.",
+          "minimum": 0
+        },
+        "min_subtotal": {
+          "type": "integer",
+          "description": "Offer the rate from this cart subtotal (inclusive), in the smallest currency unit. 0 or null: no minimum. Use subtotal or weight conditions, not both.",
+          "minimum": 0
+        },
+        "max_subtotal": {
+          "type": "integer",
+          "description": "Offer the rate below this cart subtotal (exclusive), in the smallest currency unit. 0 or null: no maximum.",
+          "minimum": 0
+        },
+        "min_weight": {
+          "type": "integer",
+          "description": "Offer the rate from this total cart weight in grams (inclusive). 0 or null: no minimum.",
+          "minimum": 0
+        },
+        "max_weight": {
+          "type": "integer",
+          "description": "Offer the rate below this total cart weight in grams (exclusive). 0 or null: no maximum.",
+          "minimum": 0
+        },
+        "preselected": {
+          "type": "boolean",
+          "description": "Select this rate by default at checkout. Clears the default from other rates of the zone whose subtotal range overlaps."
+        }
+      },
+      "required": [
+        "store_id",
+        "zone_id",
+        "amount"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ecommerce",
+    "bodyParameters": [
+      "provider_id",
+      "name",
+      "amount",
+      "min_subtotal",
+      "max_subtotal",
+      "min_weight",
+      "max_weight",
+      "preselected"
+    ]
+  },
+  {
     "name": "ecommerce_shipping_set-store",
     "title": "Set store shipping",
     "annotations": {
@@ -7238,6 +7443,153 @@ const tools: OpenApiTool[] = [
     ],
     "group": "ecommerce",
     "bodyParameters": [
+      "price"
+    ]
+  },
+  {
+    "name": "ecommerce_shipping_update-zone",
+    "title": "Update a shipping zone",
+    "annotations": {
+      "title": "Update a shipping zone",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true
+    },
+    "description": "Rename a shipping zone, replace its countries, or both; its rates stay unchanged. `countries`\nreplaces the zone's whole list: a country or province left out stops shipping through this zone, and\nshoppers there can no longer check out unless another zone covers it. Send the zone's current\ncountries with the change applied. A country or province another zone covers returns 409\nshipping_zone_country_taken and nothing changes; remove it from that zone first. Errors return the\nupstream code in `message`, as `[Ecommerce:<code>] <reason>`.",
+    "method": "PATCH",
+    "path": "/api/ecommerce/v1/stores/{store_id}/shipping/zones/{zone_id}",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "description": "ID of the store owned by your account."
+        },
+        "zone_id": {
+          "type": "string",
+          "description": "Shipping zone ID from the shipping zones list."
+        },
+        "name": {
+          "type": "string",
+          "description": "New zone name. Omit to keep it.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "countries": {
+          "type": "array",
+          "description": "The zone's full country list. It replaces the current one: a country or province left out stops shipping through this zone. Omit to only rename.",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "description": "countries parameter"
+          }
+        }
+      },
+      "required": [
+        "store_id",
+        "zone_id"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ecommerce",
+    "bodyParameters": [
+      "name",
+      "countries"
+    ]
+  },
+  {
+    "name": "ecommerce_shipping_list-zones",
+    "title": "List shipping zones",
+    "annotations": {
+      "title": "List shipping zones",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "List the store's shipping zones, oldest first: the countries each ships to and its rates with price,\nsubtotal and weight conditions and default selection. Use it to see where the store ships and at\nwhat cost, and to get zone and rate IDs. A rate with a non-null `managed_by` from a provider the\nshipping providers list does not return is changed only in the store admin. Amounts are in the\nsmallest currency unit.",
+    "method": "GET",
+    "path": "/api/ecommerce/v1/stores/{store_id}/shipping/zones",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "description": "ID of the store owned by your account."
+        },
+        "page": {
+          "type": "integer",
+          "description": "Page number"
+        }
+      },
+      "required": [
+        "store_id"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ecommerce"
+  },
+  {
+    "name": "ecommerce_shipping_create-zone",
+    "title": "Create a shipping zone",
+    "annotations": {
+      "title": "Create a shipping zone",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Create a shipping zone for countries or provinces no zone of the store covers yet, with one flat\nrate at `price` charged in the store's default currency. Omit `provinces` to cover the whole\ncountry. Other zones are not changed. A country or province can belong to only one zone: one already\ncovered returns 409 shipping_zone_country_taken and nothing is created; list the shipping zones to\nsee which zone covers it. Errors return the upstream code in `message`, as `[Ecommerce:<code>]\n<reason>`.",
+    "method": "POST",
+    "path": "/api/ecommerce/v1/stores/{store_id}/shipping/zones",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "description": "ID of the store owned by your account."
+        },
+        "name": {
+          "type": "string",
+          "description": "Zone name the store owner sees in the admin.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "countries": {
+          "type": "array",
+          "description": "Countries the zone ships to. A country or province can belong to only one zone of the store.",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "description": "countries parameter"
+          }
+        },
+        "price": {
+          "type": "integer",
+          "description": "Price of the zone's first flat rate in the smallest currency unit (e.g. cents). 0 is free shipping.",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "store_id",
+        "name",
+        "countries",
+        "price"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ecommerce",
+    "bodyParameters": [
+      "name",
+      "countries",
       "price"
     ]
   },
