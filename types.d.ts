@@ -3440,6 +3440,60 @@ gateways available to install. Never exposes gateway credentials, secrets, or co
   };
 
   /**
+   * Report whether the store is connected to Printful (print on demand) and the product sync status of
+each connection. Printful cannot be connected through the API: when `connected` is false, or a
+connection has `requires_reauth` true, send the owner `admin_url` to connect or reconnect it in the
+store admin, then call this again to confirm. Call it after starting a Printful product sync to see
+when the sync finished.
+   */
+  "ecommerce_integrations_printful-connection": {
+    params: {
+      /**
+       * ID of the store owned by your account.
+       */
+      store_id: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * List up to three of Printful's bestselling catalog products, one per category, with their image,
+colors and sizes. The list is empty when the store has not connected Printful or Printful cannot be
+reached. Products cannot be designed or added through the API: the owner designs them in Printful,
+then a Printful product sync brings them into the store.
+   */
+  "ecommerce_integrations_list-printful-product-suggestions": {
+    params: {
+      /**
+       * ID of the store owned by your account.
+       */
+      store_id: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Start a background sync of the products Printful still lists for the store. New products are added
+as active until the store reaches its plan's product limit (the rest are skipped), and are skipped
+altogether when the plan does not allow print-on-demand products. Changed products are updated, and
+variants removed from a listed product are deleted (the product too once no variants are left). It
+returns at once; get the Printful connection to see when it finished. 400 `printful_not_connected`:
+Printful is not connected. 400 `printful_reauth_required`: Printful rejected the connection; send
+the owner `admin_url` from the Printful connection to reconnect it. 409 `printful_sync_in_progress`:
+a sync is already running. Errors return the upstream code in `message`, as `[Ecommerce:<code>]
+<reason>`.
+   */
+  "ecommerce_integrations_sync-products-from-printful": {
+    params: {
+      /**
+       * ID of the store owned by your account.
+       */
+      store_id: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Returns a signed URL to upload a product image to (multipart/form-data POST). Then call the
 attach-image endpoint with the returned object_name to scan and attach it to the product.
    */

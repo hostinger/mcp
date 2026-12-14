@@ -106,14 +106,14 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (516 total)
+- `hostinger-api-mcp` — unified server over every operation (519 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-ai-router-mcp` — 12 operations for ai-router
 - `hostinger-billing-mcp` — 12 operations for billing
 - `hostinger-dns-mcp` — 12 operations for dns
 - `hostinger-domains-mcp` — 49 operations for domains
-- `hostinger-ecommerce-mcp` — 43 operations for ecommerce
+- `hostinger-ecommerce-mcp` — 46 operations for ecommerce
 - `hostinger-feedback-mcp` — 2 operations for feedback
 - `hostinger-gpu-mcp` — 12 operations for gpu
 - `hostinger-horizons-mcp` — 11 operations for horizons
@@ -2013,6 +2013,42 @@ gateways available to install. Never exposes gateway credentials, secrets, or co
 
 - **Method**: `GET`
 - **Path**: `/api/ecommerce/v1/stores/{store_id}/payment-providers`
+
+#### ecommerce_integrations_printful-connection
+
+Report whether the store is connected to Printful (print on demand) and the product sync status of
+each connection. Printful cannot be connected through the API: when `connected` is false, or a
+connection has `requires_reauth` true, send the owner `admin_url` to connect or reconnect it in the
+store admin, then call this again to confirm. Call it after starting a Printful product sync to see
+when the sync finished.
+
+- **Method**: `GET`
+- **Path**: `/api/ecommerce/v1/stores/{store_id}/integrations/printful/connection`
+
+#### ecommerce_integrations_list-printful-product-suggestions
+
+List up to three of Printful's bestselling catalog products, one per category, with their image,
+colors and sizes. The list is empty when the store has not connected Printful or Printful cannot be
+reached. Products cannot be designed or added through the API: the owner designs them in Printful,
+then a Printful product sync brings them into the store.
+
+- **Method**: `GET`
+- **Path**: `/api/ecommerce/v1/stores/{store_id}/integrations/printful/product-suggestions`
+
+#### ecommerce_integrations_sync-products-from-printful
+
+Start a background sync of the products Printful still lists for the store. New products are added
+as active until the store reaches its plan's product limit (the rest are skipped), and are skipped
+altogether when the plan does not allow print-on-demand products. Changed products are updated, and
+variants removed from a listed product are deleted (the product too once no variants are left). It
+returns at once; get the Printful connection to see when it finished. 400 `printful_not_connected`:
+Printful is not connected. 400 `printful_reauth_required`: Printful rejected the connection; send
+the owner `admin_url` from the Printful connection to reconnect it. 409 `printful_sync_in_progress`:
+a sync is already running. Errors return the upstream code in `message`, as `[Ecommerce:<code>]
+<reason>`.
+
+- **Method**: `POST`
+- **Path**: `/api/ecommerce/v1/stores/{store_id}/integrations/printful/sync`
 
 #### ecommerce_products_create-image-upload-url
 

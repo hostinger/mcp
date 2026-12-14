@@ -612,6 +612,96 @@ const tools: OpenApiTool[] = [
     "group": "ecommerce"
   },
   {
+    "name": "ecommerce_integrations_printful-connection",
+    "title": "Get Printful connection",
+    "annotations": {
+      "title": "Get Printful connection",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Report whether the store is connected to Printful (print on demand) and the product sync status of\neach connection. Printful cannot be connected through the API: when `connected` is false, or a\nconnection has `requires_reauth` true, send the owner `admin_url` to connect or reconnect it in the\nstore admin, then call this again to confirm. Call it after starting a Printful product sync to see\nwhen the sync finished.",
+    "method": "GET",
+    "path": "/api/ecommerce/v1/stores/{store_id}/integrations/printful/connection",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "description": "ID of the store owned by your account."
+        }
+      },
+      "required": [
+        "store_id"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ecommerce"
+  },
+  {
+    "name": "ecommerce_integrations_list-printful-product-suggestions",
+    "title": "List Printful product suggestions",
+    "annotations": {
+      "title": "List Printful product suggestions",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "List up to three of Printful's bestselling catalog products, one per category, with their image,\ncolors and sizes. The list is empty when the store has not connected Printful or Printful cannot be\nreached. Products cannot be designed or added through the API: the owner designs them in Printful,\nthen a Printful product sync brings them into the store.",
+    "method": "GET",
+    "path": "/api/ecommerce/v1/stores/{store_id}/integrations/printful/product-suggestions",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "description": "ID of the store owned by your account."
+        }
+      },
+      "required": [
+        "store_id"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ecommerce"
+  },
+  {
+    "name": "ecommerce_integrations_sync-products-from-printful",
+    "title": "Sync products from Printful",
+    "annotations": {
+      "title": "Sync products from Printful",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Start a background sync of the products Printful still lists for the store. New products are added\nas active until the store reaches its plan's product limit (the rest are skipped), and are skipped\naltogether when the plan does not allow print-on-demand products. Changed products are updated, and\nvariants removed from a listed product are deleted (the product too once no variants are left). It\nreturns at once; get the Printful connection to see when it finished. 400 `printful_not_connected`:\nPrintful is not connected. 400 `printful_reauth_required`: Printful rejected the connection; send\nthe owner `admin_url` from the Printful connection to reconnect it. 409 `printful_sync_in_progress`:\na sync is already running. Errors return the upstream code in `message`, as `[Ecommerce:<code>]\n<reason>`.",
+    "method": "POST",
+    "path": "/api/ecommerce/v1/stores/{store_id}/integrations/printful/sync",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "description": "ID of the store owned by your account."
+        }
+      },
+      "required": [
+        "store_id"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ecommerce"
+  },
+  {
     "name": "ecommerce_products_create-image-upload-url",
     "title": "Create a product image upload URL",
     "annotations": {

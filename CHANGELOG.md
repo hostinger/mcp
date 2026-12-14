@@ -4,6 +4,21 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v10.6.4 — 2026-12-14
+
+### Operations
+
+- Added `ecommerce_integrations_printful-connection` — Get Printful connection
+- Added `ecommerce_integrations_list-printful-product-suggestions` — List Printful product suggestions
+- Added `ecommerce_integrations_sync-products-from-printful` — Sync products from Printful
+
+### Also in this release
+
+- Documentation: `README.md`
+- Dependencies: `package-lock.json`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v10.6.3 — 2026-12-14
 
 ### Operations
