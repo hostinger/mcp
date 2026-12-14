@@ -106,7 +106,7 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (503 total)
+- `hostinger-api-mcp` — unified server over every operation (506 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-ai-router-mcp` — 12 operations for ai-router
@@ -117,7 +117,7 @@ This package installs the following MCP server commands:
 - `hostinger-feedback-mcp` — 2 operations for feedback
 - `hostinger-gpu-mcp` — 12 operations for gpu
 - `hostinger-horizons-mcp` — 11 operations for horizons
-- `hostinger-hosting-mcp` — 70 operations for hosting
+- `hostinger-hosting-mcp` — 73 operations for hosting
 - `hostinger-mail-mcp` — 39 operations for mail
 - `hostinger-managed-apps-mcp` — 43 operations for managed-apps
 - `hostinger-reach-mcp` — 75 operations for reach
@@ -3502,6 +3502,52 @@ items and the plan-wide ones (whole plan, account, server IP, database).
 
 - **Method**: `GET`
 - **Path**: `/api/hosting/v1/service-notices`
+
+#### hosting_ssh_disable
+
+Turns off SSH access for the hosting account. SSH and SFTP logins to the account and
+running commands on it stop working until SSH is turned on again. Confirm with the user
+before calling it, because their own SSH and SFTP connections stop working too.
+
+Check `Get SSH access status` first and skip the call when SSH is already off: a repeated
+call succeeds and applies the setting again. Turning SSH off closes an open terminal in
+hPanel.
+
+Returns 422 on free trial plans and for demo accounts. Returns 404 when the hosting account
+does not exist or does not belong to the customer. Enabling and disabling share one limit
+of 10 calls per minute per API client (429 above that).
+
+- **Method**: `POST`
+- **Path**: `/api/hosting/v1/accounts/{username}/ssh/disable`
+
+#### hosting_ssh_enable
+
+Turns on SSH access for the hosting account. It allows SSH and SFTP logins to the account
+from the internet and running commands on it, and it stays on until it is turned off with
+`Disable SSH access` or in hPanel. Confirm with the user before calling it.
+
+Check `Get SSH access status` first and skip the call when SSH is already on: a repeated
+call succeeds and applies the setting again. Turning SSH on closes an open terminal in
+hPanel.
+
+Returns 422 when the hosting plan has no SSH access, on free trial plans, when the account
+is disabled and for demo accounts. Returns 404 when the hosting account does not exist or
+does not belong to the customer. Enabling and disabling share one limit of 10 calls per
+minute per API client (429 above that).
+
+- **Method**: `POST`
+- **Path**: `/api/hosting/v1/accounts/{username}/ssh/enable`
+
+#### hosting_ssh_status
+
+Returns whether SSH access is turned on for the hosting account. While it is off, SSH and
+SFTP logins to the account and running commands on it do not work.
+
+Use `Enable SSH access` and `Disable SSH access` to change it. Returns 404 when the hosting
+account does not exist or does not belong to the customer.
+
+- **Method**: `GET`
+- **Path**: `/api/hosting/v1/accounts/{username}/ssh/status`
 
 #### hosting_ssl_install
 

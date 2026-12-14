@@ -12643,6 +12643,96 @@ export default [
     "group": "hosting"
   },
   {
+    "name": "hosting_ssh_disable",
+    "title": "Disable SSH access",
+    "annotations": {
+      "title": "Disable SSH access",
+      "readOnlyHint": false,
+      "destructiveHint": true
+    },
+    "description": "Turns off SSH access for the hosting account. SSH and SFTP logins to the account and\nrunning commands on it stop working until SSH is turned on again. Confirm with the user\nbefore calling it, because their own SSH and SFTP connections stop working too.\n\nCheck `Get SSH access status` first and skip the call when SSH is already off: a repeated\ncall succeeds and applies the setting again. Turning SSH off closes an open terminal in\nhPanel.\n\nReturns 422 on free trial plans and for demo accounts. Returns 404 when the hosting account\ndoes not exist or does not belong to the customer. Enabling and disabling share one limit\nof 10 calls per minute per API client (429 above that).",
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/{username}/ssh/disable",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
+        }
+      },
+      "required": [
+        "username"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "hosting"
+  },
+  {
+    "name": "hosting_ssh_enable",
+    "title": "Enable SSH access",
+    "annotations": {
+      "title": "Enable SSH access",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Turns on SSH access for the hosting account. It allows SSH and SFTP logins to the account\nfrom the internet and running commands on it, and it stays on until it is turned off with\n`Disable SSH access` or in hPanel. Confirm with the user before calling it.\n\nCheck `Get SSH access status` first and skip the call when SSH is already on: a repeated\ncall succeeds and applies the setting again. Turning SSH on closes an open terminal in\nhPanel.\n\nReturns 422 when the hosting plan has no SSH access, on free trial plans, when the account\nis disabled and for demo accounts. Returns 404 when the hosting account does not exist or\ndoes not belong to the customer. Enabling and disabling share one limit of 10 calls per\nminute per API client (429 above that).",
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/{username}/ssh/enable",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
+        }
+      },
+      "required": [
+        "username"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "hosting"
+  },
+  {
+    "name": "hosting_ssh_status",
+    "title": "Get SSH access status",
+    "annotations": {
+      "title": "Get SSH access status",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Returns whether SSH access is turned on for the hosting account. While it is off, SSH and\nSFTP logins to the account and running commands on it do not work.\n\nUse `Enable SSH access` and `Disable SSH access` to change it. Returns 404 when the hosting\naccount does not exist or does not belong to the customer.",
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/{username}/ssh/status",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
+        }
+      },
+      "required": [
+        "username"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "hosting"
+  },
+  {
     "name": "hosting_ssl_install",
     "title": "Install SSL",
     "annotations": {

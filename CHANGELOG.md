@@ -4,6 +4,20 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v10.6.0 — 2026-12-14
+
+### Operations
+
+- Added `hosting_ssh_disable` — Disable SSH access
+- Added `hosting_ssh_enable` — Enable SSH access
+- Added `hosting_ssh_status` — Get SSH access status
+
+### Also in this release
+
+- Documentation: `README.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v10.5.4 — 2026-12-14
 
 ### Operations

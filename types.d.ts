@@ -7295,6 +7295,76 @@ plan, account, server IP and database ones). Exact domains, a leading www. is ig
   };
 
   /**
+   * Turns off SSH access for the hosting account. SSH and SFTP logins to the account and
+running commands on it stop working until SSH is turned on again. Confirm with the user
+before calling it, because their own SSH and SFTP connections stop working too.
+
+Check `Get SSH access status` first and skip the call when SSH is already off: a repeated
+call succeeds and applies the setting again. Turning SSH off closes an open terminal in
+hPanel.
+
+Returns 422 on free trial plans and for demo accounts. Returns 404 when the hosting account
+does not exist or does not belong to the customer. Enabling and disabling share one limit
+of 10 calls per minute per API client (429 above that).
+   */
+  "hosting_ssh_disable": {
+    params: {
+      /**
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
+       */
+      username: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Turns on SSH access for the hosting account. It allows SSH and SFTP logins to the account
+from the internet and running commands on it, and it stays on until it is turned off with
+`Disable SSH access` or in hPanel. Confirm with the user before calling it.
+
+Check `Get SSH access status` first and skip the call when SSH is already on: a repeated
+call succeeds and applies the setting again. Turning SSH on closes an open terminal in
+hPanel.
+
+Returns 422 when the hosting plan has no SSH access, on free trial plans, when the account
+is disabled and for demo accounts. Returns 404 when the hosting account does not exist or
+does not belong to the customer. Enabling and disabling share one limit of 10 calls per
+minute per API client (429 above that).
+   */
+  "hosting_ssh_enable": {
+    params: {
+      /**
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
+       */
+      username: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Returns whether SSH access is turned on for the hosting account. While it is off, SSH and
+SFTP logins to the account and running commands on it do not work.
+
+Use `Enable SSH access` and `Disable SSH access` to change it. Returns 404 when the hosting
+account does not exist or does not belong to the customer.
+   */
+  "hosting_ssh_status": {
+    params: {
+      /**
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
+       */
+      username: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Requests a lifetime SSL certificate for the website. The installation runs in the background;
 `Get SSL status` reports `active` or `failed` when it ends. An `active` lifetime certificate
 does not block the request: a new installation is requested, which is how a certificate is
