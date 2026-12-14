@@ -3929,6 +3929,52 @@ store currency. Returns the created variant.
   };
 
   /**
+   * List an endpoint's deliveries, newest first, with their status, attempt count, latest error and
+cancellation reason. Deliveries are not ordered by event time and may repeat an event for a retry.
+Use it to see whether a receiver got an event and why a delivery failed.
+   */
+  "ecommerce_webhooks_list-deliveries": {
+    params: {
+      /**
+       * ID of the store owned by your account.
+       */
+      store_id: string;
+      /**
+       * Webhook endpoint ID belonging to this store.
+       */
+      endpoint_id: string;
+      /**
+       * Page number
+       */
+      page?: number;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Return one delivery with every attempt: receiver status code, duration, the first 2048 bytes of the
+response and the failure code. 404 webhook_delivery_not_found. Errors return the upstream code in
+`message`, as `[Ecommerce:<code>] <reason>`.
+   */
+  "ecommerce_webhooks_delivery": {
+    params: {
+      /**
+       * ID of the store owned by your account.
+       */
+      store_id: string;
+      /**
+       * Webhook endpoint ID belonging to this store.
+       */
+      endpoint_id: string;
+      /**
+       * Delivery ID from the deliveries list.
+       */
+      delivery_id: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Get a subscription owned by your store, without signing secrets.
    */
   "ecommerce_webhooks_get": {
@@ -3963,6 +4009,28 @@ store currency. Returns the created variant.
   };
 
   /**
+   * Return the full event envelope captured when the event happened, byte for byte as stored. For a truncated
+delivery this is the full payload its pointer refers to. Never rebuilt from current product or order
+state. Payloads are kept for 30 days after the event; reading does not extend that. 404
+webhook_event_not_found. 410 webhook_payload_expired: the 30-day retention has ended. 503
+webhook_payload_unavailable: retry later. Errors return the upstream code in `message`, as
+`[Ecommerce:<code>] <reason>`.
+   */
+  "ecommerce_webhooks_event-payload": {
+    params: {
+      /**
+       * ID of the store owned by your account.
+       */
+      store_id: string;
+      /**
+       * Event ID (`msg_` prefix): a delivery `event_id`, or `data.event_id` in a truncated delivery body.
+       */
+      event_id: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * List your store's subscriptions for external automation systems, without signing secrets.
    */
   "ecommerce_webhooks_list": {
@@ -3971,6 +4039,62 @@ store currency. Returns the created variant.
        * ID of the store owned by your account.
        */
       store_id: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Build example events of one type from the store's newest matching orders, fulfillments or products,
+shaped exactly like real deliveries, for setting up an integration. Orders match by state:
+`order.paid` by captured or refunded payment, `order.refunded` by refunded payment,
+`order.cancelled` by cancellation, `order.fulfilled` by fulfilled, shipped or returned fulfillment
+status; `fulfillment.cancelled` by cancelled fulfillments; `product.deleted` by deleted products,
+with only their ID. When nothing matches, returns one static example with this store's ID. Samples
+are unsigned and not stored: nothing is sent, no delivery history is added, and `data` is always
+complete.
+   */
+  "ecommerce_webhooks_list-samples": {
+    params: {
+      /**
+       * ID of the store owned by your account.
+       */
+      store_id: string;
+      /**
+       * Catalog event type to sample.
+       */
+      type: string;
+      /**
+       * Maximum samples to return (1-10, default 3). The static example is always a single sample.
+       */
+      limit?: number;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Send one signed test event with static example content to the endpoint's saved URL and return the
+receiver's answer with the exact payload sent. This is a real HTTP request that can trigger the
+receiver's automation. Signed like real deliveries, with every live signing secret. Disabled
+endpoints can be tested; testing never enables an endpoint, changes its health, retries, or adds
+delivery history. A receiver failure or timeout is reported in `test.error` with status 200. 409
+codes: webhook_endpoint_revoked, webhook_store_inactive. 429 webhook_test_rate_limited: ten tests
+per endpoint per minute; retry after `Retry-After` seconds. 503 webhook_test_unavailable: retry
+later. Errors return the upstream code in `message`, as `[Ecommerce:<code>] <reason>`.
+   */
+  "ecommerce_webhooks_send-test-event": {
+    params: {
+      /**
+       * ID of the store owned by your account.
+       */
+      store_id: string;
+      /**
+       * Webhook endpoint ID belonging to this store.
+       */
+      endpoint_id: string;
+      /**
+       * Event type of the test event; any catalog type. Defaults to the endpoint's first subscribed type.
+       */
+      type?: string;
     };
     response: any; // Response structure will depend on the API
   };

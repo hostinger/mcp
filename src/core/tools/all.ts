@@ -7414,6 +7414,85 @@ const tools: OpenApiTool[] = [
     ]
   },
   {
+    "name": "ecommerce_webhooks_list-deliveries",
+    "title": "List ecommerce webhook deliveries",
+    "annotations": {
+      "title": "List ecommerce webhook deliveries",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "List an endpoint's deliveries, newest first, with their status, attempt count, latest error and\ncancellation reason. Deliveries are not ordered by event time and may repeat an event for a retry.\nUse it to see whether a receiver got an event and why a delivery failed.",
+    "method": "GET",
+    "path": "/api/ecommerce/v1/stores/{store_id}/webhooks/{endpoint_id}/deliveries",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "description": "ID of the store owned by your account."
+        },
+        "endpoint_id": {
+          "type": "string",
+          "description": "Webhook endpoint ID belonging to this store."
+        },
+        "page": {
+          "type": "integer",
+          "description": "Page number"
+        }
+      },
+      "required": [
+        "store_id",
+        "endpoint_id"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ecommerce"
+  },
+  {
+    "name": "ecommerce_webhooks_delivery",
+    "title": "Get an ecommerce webhook delivery",
+    "annotations": {
+      "title": "Get an ecommerce webhook delivery",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Return one delivery with every attempt: receiver status code, duration, the first 2048 bytes of the\nresponse and the failure code. 404 webhook_delivery_not_found. Errors return the upstream code in\n`message`, as `[Ecommerce:<code>] <reason>`.",
+    "method": "GET",
+    "path": "/api/ecommerce/v1/stores/{store_id}/webhooks/{endpoint_id}/deliveries/{delivery_id}",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "description": "ID of the store owned by your account."
+        },
+        "endpoint_id": {
+          "type": "string",
+          "description": "Webhook endpoint ID belonging to this store."
+        },
+        "delivery_id": {
+          "type": "string",
+          "description": "Delivery ID from the deliveries list."
+        }
+      },
+      "required": [
+        "store_id",
+        "endpoint_id",
+        "delivery_id"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ecommerce"
+  },
+  {
     "name": "ecommerce_webhooks_get",
     "title": "Get an ecommerce webhook",
     "annotations": {
@@ -7485,6 +7564,41 @@ const tools: OpenApiTool[] = [
     "group": "ecommerce"
   },
   {
+    "name": "ecommerce_webhooks_event-payload",
+    "title": "Get an ecommerce webhook event payload",
+    "annotations": {
+      "title": "Get an ecommerce webhook event payload",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Return the full event envelope captured when the event happened, byte for byte as stored. For a truncated\ndelivery this is the full payload its pointer refers to. Never rebuilt from current product or order\nstate. Payloads are kept for 30 days after the event; reading does not extend that. 404\nwebhook_event_not_found. 410 webhook_payload_expired: the 30-day retention has ended. 503\nwebhook_payload_unavailable: retry later. Errors return the upstream code in `message`, as\n`[Ecommerce:<code>] <reason>`.",
+    "method": "GET",
+    "path": "/api/ecommerce/v1/stores/{store_id}/webhooks/events/{event_id}/payload",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "description": "ID of the store owned by your account."
+        },
+        "event_id": {
+          "type": "string",
+          "description": "Event ID (`msg_` prefix): a delivery `event_id`, or `data.event_id` in a truncated delivery body."
+        }
+      },
+      "required": [
+        "store_id",
+        "event_id"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ecommerce"
+  },
+  {
     "name": "ecommerce_webhooks_list",
     "title": "List ecommerce webhooks",
     "annotations": {
@@ -7513,6 +7627,115 @@ const tools: OpenApiTool[] = [
       }
     ],
     "group": "ecommerce"
+  },
+  {
+    "name": "ecommerce_webhooks_list-samples",
+    "title": "List ecommerce webhook samples",
+    "annotations": {
+      "title": "List ecommerce webhook samples",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Build example events of one type from the store's newest matching orders, fulfillments or products,\nshaped exactly like real deliveries, for setting up an integration. Orders match by state:\n`order.paid` by captured or refunded payment, `order.refunded` by refunded payment,\n`order.cancelled` by cancellation, `order.fulfilled` by fulfilled, shipped or returned fulfillment\nstatus; `fulfillment.cancelled` by cancelled fulfillments; `product.deleted` by deleted products,\nwith only their ID. When nothing matches, returns one static example with this store's ID. Samples\nare unsigned and not stored: nothing is sent, no delivery history is added, and `data` is always\ncomplete.",
+    "method": "GET",
+    "path": "/api/ecommerce/v1/stores/{store_id}/webhooks/samples",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "description": "ID of the store owned by your account."
+        },
+        "type": {
+          "type": "string",
+          "description": "Catalog event type to sample.",
+          "enum": [
+            "order.placed",
+            "order.paid",
+            "order.cancelled",
+            "order.refunded",
+            "order.fulfilled",
+            "fulfillment.created",
+            "fulfillment.updated",
+            "fulfillment.cancelled",
+            "product.created",
+            "product.updated",
+            "product.deleted"
+          ]
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Maximum samples to return (1-10, default 3). The static example is always a single sample.",
+          "minimum": 1,
+          "maximum": 10
+        }
+      },
+      "required": [
+        "store_id",
+        "type"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ecommerce"
+  },
+  {
+    "name": "ecommerce_webhooks_send-test-event",
+    "title": "Send a test ecommerce webhook event",
+    "annotations": {
+      "title": "Send a test ecommerce webhook event",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Send one signed test event with static example content to the endpoint's saved URL and return the\nreceiver's answer with the exact payload sent. This is a real HTTP request that can trigger the\nreceiver's automation. Signed like real deliveries, with every live signing secret. Disabled\nendpoints can be tested; testing never enables an endpoint, changes its health, retries, or adds\ndelivery history. A receiver failure or timeout is reported in `test.error` with status 200. 409\ncodes: webhook_endpoint_revoked, webhook_store_inactive. 429 webhook_test_rate_limited: ten tests\nper endpoint per minute; retry after `Retry-After` seconds. 503 webhook_test_unavailable: retry\nlater. Errors return the upstream code in `message`, as `[Ecommerce:<code>] <reason>`.",
+    "method": "POST",
+    "path": "/api/ecommerce/v1/stores/{store_id}/webhooks/{endpoint_id}/test",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "description": "ID of the store owned by your account."
+        },
+        "endpoint_id": {
+          "type": "string",
+          "description": "Webhook endpoint ID belonging to this store."
+        },
+        "type": {
+          "type": "string",
+          "description": "Event type of the test event; any catalog type. Defaults to the endpoint's first subscribed type.",
+          "enum": [
+            "order.placed",
+            "order.paid",
+            "order.cancelled",
+            "order.refunded",
+            "order.fulfilled",
+            "fulfillment.created",
+            "fulfillment.updated",
+            "fulfillment.cancelled",
+            "product.created",
+            "product.updated",
+            "product.deleted"
+          ]
+        }
+      },
+      "required": [
+        "store_id",
+        "endpoint_id"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ecommerce",
+    "bodyParameters": [
+      "type"
+    ]
   },
   {
     "name": "feedback_agent_submit",

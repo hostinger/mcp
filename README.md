@@ -106,14 +106,14 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (506 total)
+- `hostinger-api-mcp` — unified server over every operation (511 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-ai-router-mcp` — 12 operations for ai-router
 - `hostinger-billing-mcp` — 12 operations for billing
 - `hostinger-dns-mcp` — 12 operations for dns
 - `hostinger-domains-mcp` — 49 operations for domains
-- `hostinger-ecommerce-mcp` — 33 operations for ecommerce
+- `hostinger-ecommerce-mcp` — 38 operations for ecommerce
 - `hostinger-feedback-mcp` — 2 operations for feedback
 - `hostinger-gpu-mcp` — 12 operations for gpu
 - `hostinger-horizons-mcp` — 11 operations for horizons
@@ -2174,6 +2174,24 @@ store currency. Returns the created variant.
 - **Method**: `POST`
 - **Path**: `/api/ecommerce/v1/stores/{store_id}/products/{product_id}/variants`
 
+#### ecommerce_webhooks_list-deliveries
+
+List an endpoint's deliveries, newest first, with their status, attempt count, latest error and
+cancellation reason. Deliveries are not ordered by event time and may repeat an event for a retry.
+Use it to see whether a receiver got an event and why a delivery failed.
+
+- **Method**: `GET`
+- **Path**: `/api/ecommerce/v1/stores/{store_id}/webhooks/{endpoint_id}/deliveries`
+
+#### ecommerce_webhooks_delivery
+
+Return one delivery with every attempt: receiver status code, duration, the first 2048 bytes of the
+response and the failure code. 404 webhook_delivery_not_found. Errors return the upstream code in
+`message`, as `[Ecommerce:<code>] <reason>`.
+
+- **Method**: `GET`
+- **Path**: `/api/ecommerce/v1/stores/{store_id}/webhooks/{endpoint_id}/deliveries/{delivery_id}`
+
 #### ecommerce_webhooks_get
 
 Get a subscription owned by your store, without signing secrets.
@@ -2188,12 +2206,52 @@ Delete a subscription owned by your store, retaining delivery audit records.
 - **Method**: `DELETE`
 - **Path**: `/api/ecommerce/v1/stores/{store_id}/webhooks/{endpoint_id}`
 
+#### ecommerce_webhooks_event-payload
+
+Return the full event envelope captured when the event happened, byte for byte as stored. For a truncated
+delivery this is the full payload its pointer refers to. Never rebuilt from current product or order
+state. Payloads are kept for 30 days after the event; reading does not extend that. 404
+webhook_event_not_found. 410 webhook_payload_expired: the 30-day retention has ended. 503
+webhook_payload_unavailable: retry later. Errors return the upstream code in `message`, as
+`[Ecommerce:<code>] <reason>`.
+
+- **Method**: `GET`
+- **Path**: `/api/ecommerce/v1/stores/{store_id}/webhooks/events/{event_id}/payload`
+
 #### ecommerce_webhooks_list
 
 List your store's subscriptions for external automation systems, without signing secrets.
 
 - **Method**: `GET`
 - **Path**: `/api/ecommerce/v1/stores/{store_id}/webhooks`
+
+#### ecommerce_webhooks_list-samples
+
+Build example events of one type from the store's newest matching orders, fulfillments or products,
+shaped exactly like real deliveries, for setting up an integration. Orders match by state:
+`order.paid` by captured or refunded payment, `order.refunded` by refunded payment,
+`order.cancelled` by cancellation, `order.fulfilled` by fulfilled, shipped or returned fulfillment
+status; `fulfillment.cancelled` by cancelled fulfillments; `product.deleted` by deleted products,
+with only their ID. When nothing matches, returns one static example with this store's ID. Samples
+are unsigned and not stored: nothing is sent, no delivery history is added, and `data` is always
+complete.
+
+- **Method**: `GET`
+- **Path**: `/api/ecommerce/v1/stores/{store_id}/webhooks/samples`
+
+#### ecommerce_webhooks_send-test-event
+
+Send one signed test event with static example content to the endpoint's saved URL and return the
+receiver's answer with the exact payload sent. This is a real HTTP request that can trigger the
+receiver's automation. Signed like real deliveries, with every live signing secret. Disabled
+endpoints can be tested; testing never enables an endpoint, changes its health, retries, or adds
+delivery history. A receiver failure or timeout is reported in `test.error` with status 200. 409
+codes: webhook_endpoint_revoked, webhook_store_inactive. 429 webhook_test_rate_limited: ten tests
+per endpoint per minute; retry after `Retry-After` seconds. 503 webhook_test_unavailable: retry
+later. Errors return the upstream code in `message`, as `[Ecommerce:<code>] <reason>`.
+
+- **Method**: `POST`
+- **Path**: `/api/ecommerce/v1/stores/{store_id}/webhooks/{endpoint_id}/test`
 
 ### `hostinger-feedback-mcp`
 

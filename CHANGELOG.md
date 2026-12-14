@@ -4,6 +4,22 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v10.6.2 — 2026-12-14
+
+### Operations
+
+- Added `ecommerce_webhooks_list-deliveries` — List ecommerce webhook deliveries
+- Added `ecommerce_webhooks_delivery` — Get an ecommerce webhook delivery
+- Added `ecommerce_webhooks_event-payload` — Get an ecommerce webhook event payload
+- Added `ecommerce_webhooks_list-samples` — List ecommerce webhook samples
+- Added `ecommerce_webhooks_send-test-event` — Send a test ecommerce webhook event
+
+### Also in this release
+
+- Documentation: `README.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v10.6.1 — 2026-12-14
 
 ### Also in this release
