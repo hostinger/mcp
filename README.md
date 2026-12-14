@@ -6978,8 +6978,8 @@ Use the returned `slug` values with
 
 #### wordpress_plugins_check-if-woo-commerce-is-installed
 
-Check whether WooCommerce is installed on any WordPress installation of a
-domain. Optionally filter by domain to scope the check.
+Check whether WooCommerce is installed on any of your WordPress installations,
+or only on the one at the given domain.
 
 - **Method**: `GET`
 - **Path**: `/api/hosting/v1/wordpress/plugins/is-woocommerce-installed`

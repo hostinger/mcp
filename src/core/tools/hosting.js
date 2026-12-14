@@ -1507,7 +1507,7 @@ export default [
         },
         "domain": {
           "type": "string",
-          "description": "Filter by domain name (case-insensitive substring match)"
+          "description": "Return databases assigned to this domain or one of its subdomains or parked domains\n(exact domain match, not substring).\nUnassigned databases are included too unless is_assigned is true."
         },
         "is_assigned": {
           "type": "boolean",

@@ -4,6 +4,19 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v10.8.1 — 2026-12-14
+
+### Operations
+
+- Changed the input schema of `hosting_databases_list`
+- Changed the description and input schema of `wordpress_plugins_check-if-woo-commerce-is-installed`
+
+### Also in this release
+
+- Documentation: `README.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v10.8.0 — 2026-12-14
 
 ### Operations

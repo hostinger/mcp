@@ -6037,7 +6037,9 @@ Use the domain and is_assigned filters to find databases assigned to a specific 
        */
       per_page?: number;
       /**
-       * Filter by domain name (case-insensitive substring match)
+       * Return databases assigned to this domain or one of its subdomains or parked domains
+(exact domain match, not substring).
+Unassigned databases are included too unless is_assigned is true.
        */
       domain?: string;
       /**
@@ -14767,13 +14769,14 @@ Use the returned `slug` values with
   };
 
   /**
-   * Check whether WooCommerce is installed on any WordPress installation of a
-domain. Optionally filter by domain to scope the check.
+   * Check whether WooCommerce is installed on any of your WordPress installations,
+or only on the one at the given domain.
    */
   "wordpress_plugins_check-if-woo-commerce-is-installed": {
     params: {
       /**
-       * Filter by domain name (case-insensitive substring match)
+       * Domain of the WordPress installation to check (exact match, not substring).
+Omit to check all installations.
        */
       domain?: string;
     };

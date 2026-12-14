@@ -1254,7 +1254,7 @@ const tools: OpenApiTool[] = [
       "readOnlyHint": true,
       "destructiveHint": false
     },
-    "description": "Check whether WooCommerce is installed on any WordPress installation of a\ndomain. Optionally filter by domain to scope the check.",
+    "description": "Check whether WooCommerce is installed on any of your WordPress installations,\nor only on the one at the given domain.",
     "method": "GET",
     "path": "/api/hosting/v1/wordpress/plugins/is-woocommerce-installed",
     "inputSchema": {
@@ -1262,7 +1262,8 @@ const tools: OpenApiTool[] = [
       "properties": {
         "domain": {
           "type": "string",
-          "description": "Filter by domain name (case-insensitive substring match)"
+          "description": "Domain of the WordPress installation to check (exact match, not substring).\nOmit to check all installations.",
+          "maxLength": 255
         }
       },
       "required": []
