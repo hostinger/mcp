@@ -110,7 +110,7 @@ curl -sS -X PATCH "$URL/$DEST?override=true" -H "X-Auth: $AUTH_KEY" -H "X-Auth-R
 
 Local files on the hosted server, deployed from an upload (step 2):
 
-- Wrong detection: run `hosting_nodejs_start-build` again with explicit values, `source_type: "archive"`, `source_options.archive_path` set to the archive's file name in the document root (check it is there with `hosting_files_list-website-and-directories`) and `source_options.message` saying what the rebuild fixes. Store the same values with `hosting_nodejs_update-build-settings`.
+- Wrong detection: run `hosting_nodejs_start-build` again with explicit values, `source_type: "archive"`, `source_options.archive_path` set to the archive's file name in the document root (check it is there with `hosting_files_list`) and `source_options.message` saying what the rebuild fixes. Store the same values with `hosting_nodejs_update-build-settings`.
 - To review detected settings before any build: upload the archive with `hosting_files_generate-upload-url` (the TUS steps are in its description), then `hosting_nodejs_build-settings-from-archive`.
 
 ## 4. Auto-deploy from Git
