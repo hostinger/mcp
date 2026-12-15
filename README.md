@@ -3743,6 +3743,12 @@ Returns 404 when the order does not exist or is not accessible to the authentica
 client, and 409 with a `Retry-After` header while a setup for the same domain is still
 running.
 
+Returns 422 `Website limit reached` when every website slot of the order's plan is taken,
+setups in progress included; the message names the plan, its limit and how many are in
+use. List the websites (`hosting_websites_list`, `hosting_websites_list`) and ask
+the user whether to delete one they no longer need or to upgrade the plan. Never delete a
+website without the user's explicit consent.
+
 - **Method**: `POST`
 - **Path**: `/api/hosting/v1/orders/{order_id}/onboardings`
 
