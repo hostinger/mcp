@@ -4,6 +4,25 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v10.12.0 — 2026-12-15
+
+### Operations
+
+- Added `reach_profiles_update-sending-domain` — Update sending domain
+- Added `reach_profiles_sending-domain-spf-status` — Get sending domain SPF status
+- Added `reach_profiles_sending-domain-verifications` — Get sending domain verifications
+- Changed the description of `reach_profiles_connected-sending-domain`
+- Changed the description of `reach_profiles_connect-sending-domain`
+- Changed the description of `reach_profiles_delete-sending-domain`
+
+### Also in this release
+
+- Documentation: `README.md`
+- Bundled agent skills: `skills/deploy-to-hosting/SKILL.md`, `skills/headless/VERSION`, `skills/headless/steps/08-deploy/SKILL.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Other files: `src/core/skills.js`, `src/core/skills.ts`
+- Build and packaging: `types.d.ts`
+
 ## v10.11.2 — 2026-12-15
 
 ### Also in this release

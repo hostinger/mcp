@@ -21263,7 +21263,7 @@ const tools: OpenApiTool[] = [
       "readOnlyHint": true,
       "destructiveHint": false
     },
-    "description": "Get the sending domain connected to the profile, its verification status and any suspended\nsender addresses.\n\nCampaigns only go out once a domain is connected and active, so this is the cheapest way to\ncheck that precondition before building one. A profile with no domain connected returns the\nsame shape with every field set to `null`. For the individual MX, SPF, DKIM and DMARC records\nbehind the status, use the DNS status endpoint.",
+    "description": "Get the sending domain connected to the profile, its verification status and any suspended\nsender addresses.\n\nCampaigns only go out once a domain is connected and active, so this is the cheapest way to\ncheck that precondition before building one. A profile with no domain connected returns the\nsame shape with every field set to `null`. For the individual MX, SPF, DKIM and DMARC records\nbehind the status, use the DNS status endpoint. A domain still waiting for ownership\nverification is not connected yet; the domain verifications endpoint lists its TXT record.",
     "method": "GET",
     "path": "/api/reach/v1/profiles/{profileUuid}/domains",
     "inputSchema": {
@@ -21293,7 +21293,7 @@ const tools: OpenApiTool[] = [
       "readOnlyHint": false,
       "destructiveHint": false
     },
-    "description": "Connect a sending domain to the profile so emails can be sent from addresses on it.\n\nConnecting does not make the domain ready to send: check the DNS status endpoint next for\nrecords that are still missing. A domain the account owns or has already verified connects\nimmediately. Any other domain starts a TXT ownership verification and returns `409`;\ncomplete the verification in Reach, then retry. Returns `409`\n(`CONNECTED_TO_ANOTHER_PROFILE`) when another of the customer's profiles has the domain - to\nmove it, delete it from that profile first. Returns `422` when this profile already has a\ndomain, another customer has it, the domain is blocked, or its ownership cannot be verified.\nAn already connected domain is never replaced.\n\nOn success the sender address of draft and scheduled campaigns, and of published automation\nand double opt-in emails, moves onto the new domain in the background, keeping the part\nbefore the `@`.",
+    "description": "Connect a sending domain to the profile so emails can be sent from addresses on it.\n\nConnecting does not make the domain ready to send: check the DNS status endpoint next for\nrecords that are still missing. A domain the account owns or has already verified connects\nimmediately. Any other domain starts a TXT ownership verification and returns `409`; the\ndomain verifications endpoint lists the TXT record to add, and once the domain is listed there\nas verified, retry. Returns `409`\n(`CONNECTED_TO_ANOTHER_PROFILE`) when another of the customer's profiles has the domain - to\nmove it, delete it from that profile first. Returns `422` when this profile already has a\ndomain, another customer has it, the domain is blocked, or its ownership cannot be verified.\nAn already connected domain is never replaced; to send from one of its subdomains, update the\nsending domain instead.\n\nOn success the sender address of draft and scheduled campaigns, and of published automation\nand double opt-in emails, moves onto the new domain in the background, keeping the part\nbefore the `@`.",
     "method": "POST",
     "path": "/api/reach/v1/profiles/{profileUuid}/domains",
     "inputSchema": {
@@ -21333,7 +21333,7 @@ const tools: OpenApiTool[] = [
       "destructiveHint": true,
       "idempotentHint": true
     },
-    "description": "Disconnect the sending domain from the profile.\n\nThe domain record is removed, so the profile has no sending domain afterwards and campaigns\ncannot be sent until a domain is connected again. Sender addresses already stored on\ncampaigns, automations and settings are left untouched and keep pointing at the removed\ndomain. A domain that is not connected to the profile also succeeds, so success is not proof\nthat anything was deleted. DNS records at the DNS provider are not removed. To switch\ndomains, delete this one and connect the new one. Confirm the domain with the customer\nbefore calling.",
+    "description": "Disconnect the sending domain from the profile.\n\nThe domain record is removed, so the profile has no sending domain afterwards and campaigns\ncannot be sent until a domain is connected again. Sender addresses already stored on\ncampaigns, automations and settings are left untouched and keep pointing at the removed\ndomain. A domain that is not connected to the profile also succeeds, so success is not proof\nthat anything was deleted. DNS records at the DNS provider are not removed. To switch\ndomains, delete this one and connect the new one; to send from a subdomain of the same domain,\nupdate the sending domain instead. Confirm the domain with the customer\nbefore calling.",
     "method": "DELETE",
     "path": "/api/reach/v1/profiles/{profileUuid}/domains",
     "inputSchema": {
@@ -21365,6 +21365,46 @@ const tools: OpenApiTool[] = [
     ]
   },
   {
+    "name": "reach_profiles_update-sending-domain",
+    "title": "Update sending domain",
+    "annotations": {
+      "title": "Update sending domain",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true
+    },
+    "description": "Change which host campaigns are sent from, within the domain already connected to the profile.\n\n`domain` must be the connected domain itself or one of its subdomains, for example from\n`example.com` to `mail.example.com`, or back. Sending the current value changes nothing. It\ncannot switch to a different domain: disconnect the domain, then connect the new one.\n\nThe change applies at once to everything that sends: the sender address of draft and scheduled\ncampaigns, and of published automation and double opt-in emails, moves onto the new host in\nthe background, keeping the part before the `@`, and new DNS records are set up for it. Until\nthe customer adds the records the new host needs, scheduled campaigns and running automations\ncan fail the sending checks. Confirm the new host with the customer before calling, then check\nthe DNS status endpoint for the records to add. Calling it again with the previous host moves\neverything back.\n\nReturns `422` when no domain is connected (`DOMAIN_NOT_FOUND`), the connected domain is not\nactive (`DOMAIN_BLOCKED`), the new host is already connected elsewhere\n(`DOMAIN_ALREADY_EXISTS`), or it is outside the connected domain.",
+    "method": "PATCH",
+    "path": "/api/reach/v1/profiles/{profileUuid}/domains",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "profileUuid": {
+          "type": "string",
+          "description": "Profile uuid parameter"
+        },
+        "domain": {
+          "type": "string",
+          "description": "The connected domain itself, or one of its subdomains",
+          "maxLength": 253
+        }
+      },
+      "required": [
+        "profileUuid",
+        "domain"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "reach",
+    "bodyParameters": [
+      "domain"
+    ]
+  },
+  {
     "name": "reach_profiles_domain-dns-status",
     "title": "Get profile domain DNS status",
     "annotations": {
@@ -21375,6 +21415,66 @@ const tools: OpenApiTool[] = [
     "description": "Retrieve the DNS configuration status for a profile's domain.\n\nThis endpoint reports the state of MX, SPF, DKIM and DMARC records, including the\nactual records found and the suggested records required for correct email delivery.",
     "method": "GET",
     "path": "/api/reach/v1/profiles/{profileUuid}/domains/dns-status",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "profileUuid": {
+          "type": "string",
+          "description": "Profile uuid parameter"
+        }
+      },
+      "required": [
+        "profileUuid"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "reach"
+  },
+  {
+    "name": "reach_profiles_sending-domain-spf-status",
+    "title": "Get sending domain SPF status",
+    "annotations": {
+      "title": "Get sending domain SPF status",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Look up the live SPF record of the profile's connected sending domain and explain what is\nwrong with it.\n\nEvery `include` and `redirect` is followed. `is_valid` is `false` whenever `errors` is not\nempty; each error and warning is a machine `code` (for example `spf.multiple_records`,\n`spf.lookup_limit_exceeded`, `spf.include_no_record`) with the `params` needed to explain it,\nsuch as the offending domain. `total_lookups` counts the DNS lookups the record needs against\nthe SPF limit in `lookup_limit`, and `tree` is the expanded record, for pointing at the include\nthat causes a problem.\n\nUse it when the DNS status endpoint reports SPF as not valid, to explain why. The fix itself\nis the suggested SPF value from the DNS status, which replaces the current record. Returns\n`422` (`DOMAIN_NOT_FOUND`) when no domain is connected. Read-only: it changes no DNS record\nand does not check MX, DKIM or DMARC.",
+    "method": "GET",
+    "path": "/api/reach/v1/profiles/{profileUuid}/domains/spf",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "profileUuid": {
+          "type": "string",
+          "description": "Profile uuid parameter"
+        }
+      },
+      "required": [
+        "profileUuid"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "reach"
+  },
+  {
+    "name": "reach_profiles_sending-domain-verifications",
+    "title": "Get sending domain verifications",
+    "annotations": {
+      "title": "Get sending domain verifications",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "List the domain ownership verifications of the customer's account, grouped into `pending` and\n`verified`.\n\nUse it after connecting a sending domain returned `409` because its ownership is not verified\nyet. For a pending domain, the customer adds a TXT record at the root of the domain (name `@`)\nwhose value is the `records` entry of the verification with `type` `TXT`; other verification\ntypes can be ignored. Once the domain is listed under `verified`, connect it again with the\nsame domain. DNS changes can take a while to propagate, so a domain still pending right after\nthe record was added may only need another check later. Verification works on the registrable\ndomain, so `mail.example.com` is listed as `example.com`.\n\nThe list covers the whole account, not only this profile, and is empty when the token's\naccess is limited to some of the account's services. It does not start a verification\n(connecting the domain does) and does not check the sending records; use the DNS status\nendpoint for those.",
+    "method": "GET",
+    "path": "/api/reach/v1/profiles/{profileUuid}/domains/verifications",
     "inputSchema": {
       "type": "object",
       "properties": {
