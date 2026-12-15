@@ -106,13 +106,13 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (543 total)
+- `hostinger-api-mcp` — unified server over every operation (542 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-ai-router-mcp` — 12 operations for ai-router
 - `hostinger-billing-mcp` — 14 operations for billing
 - `hostinger-dns-mcp` — 12 operations for dns
-- `hostinger-domains-mcp` — 49 operations for domains
+- `hostinger-domains-mcp` — 48 operations for domains
 - `hostinger-ecommerce-mcp` — 67 operations for ecommerce
 - `hostinger-feedback-mcp` — 2 operations for feedback
 - `hostinger-gpu-mcp` — 12 operations for gpu
@@ -1709,28 +1709,6 @@ items whose `type` is not `domain`.
 Use this endpoint to view user's domain portfolio.
 
 - **Method**: `GET`
-- **Path**: `/api/domains/v1/portfolio`
-
-#### domains_portfolio_purchase
-
-Purchase and register a new domain name.
-
-If registration fails, login to [hPanel](https://hpanel.hostinger.com/) and check domain registration status.
-
-If no payment method is provided, your default payment method will be used automatically.
-
-If the response is `202 Accepted`, the payment is still being processed and the domain was
-**not** registered. Once the order completes, register the domain from
-[hPanel](https://hpanel.hostinger.com/).
-
-If no WHOIS information is provided, default contact information for that TLD will be used.
-Before making request, ensure WHOIS information for desired TLD exists in your account.
-
-Some TLDs require `additional_details` to be provided and these will be validated before completing purchase.
-
-Use this endpoint to register new domains for users.
-
-- **Method**: `POST`
 - **Path**: `/api/domains/v1/portfolio`
 
 #### domains_portfolio_enable-privacy-protection
