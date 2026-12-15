@@ -80,7 +80,8 @@ This is ordinary Linux administration on the user's own server; say what will be
 
 ## 6. Point a domain at the server
 
-- Domain on Hostinger DNS: `dns_records_list` first. Then `dns_records_validate` and `dns_records_update` with the same body: `zone: [{ name: "@" or "sub", type: "A", ttl: 300, records: [{ content: "<ipv4>" }] }]`, with `overwrite` set explicitly — it defaults to `true`, which replaces records of the same name and type. Use `overwrite: true` only to replace an existing A record, after naming it to the user.
+- Domain on Hostinger DNS: `dns_records_list` first, and look at `A`, `AAAA` and `CNAME` for the name. With no `A` record for it, `dns_records_add` with `name: "@"` (or the subdomain), `type: "A"`, `content: "<ipv4>"`, `ttl: 300`; it keeps every other record. When an `A` record already points elsewhere, name it to the user, then `dns_records_validate` and `dns_records_update` with the same body: `zone: [{ name, type: "A", ttl: 300, records: [{ content: "<ipv4>" }] }]` and `overwrite: true`, which replaces every `A` value of that name. An `AAAA` pointing elsewhere sends IPv6 visitors there: tell the user. A `CNAME` on the name blocks an `A` there (422): ask the user before removing it with `dns_records_delete`.
+- If the server has no `dns_records_add` (an older install), add with `dns_records_update` and `overwrite: false`, only the new value and the name exactly as `dns_records_list` shows it.
 - Domain elsewhere: give the user the A record to create.
 - Reverse DNS when the server sends mail: `vps_ptr_create` with `ipAddressId` from `ipv4[0].id` and `domain`. `vps_virtual-machines_set-hostname` does not change the PTR.
 - `dig +short A <domain>` must return the IP before requesting a certificate.
