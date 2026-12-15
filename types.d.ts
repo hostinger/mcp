@@ -7544,9 +7544,9 @@ Log content may contain ANSI escape sequences (color codes).
 
   /**
    * Returns the Node.js application's runtime console log entries, oldest first, each with
-timestamp, level and message. On the first call optionally send `period` (`1h`, `1d`, `1w`
-or `1m`; the last day is returned when it is omitted), `levels` and `limit` (1-5000, default
-1000); when more entries match than `limit`, the newest are kept.
+timestamp, level and message. On the first call optionally send `period` (`1h`, `3h`, `6h`,
+`12h`, `1d`, `1w` or `1m`; the last day is returned when it is omitted), `levels` and `limit`
+(1-5000, default 1000); when more entries match than `limit`, the newest are kept.
 
 To poll for new entries send `total_lines + 1` from the previous response as `from_line`
 and omit `period`; `period` and `from_line` cannot be combined. Lines that are not JSON
@@ -7568,8 +7568,8 @@ the application has not written a log file yet.
        */
       domain: string;
       /**
-       * Time window for the first fetch: `1h`, `1d`, `1w` or `1m`. Optional: when neither `period`
-nor `from_line` is sent, `1d` is used. Cannot be combined with `from_line`.
+       * Time window for the first fetch: `1h`, `3h`, `6h`, `12h`, `1d`, `1w` or `1m`. Optional: when
+neither `period` nor `from_line` is sent, `1d` is used. Cannot be combined with `from_line`.
        */
       period?: string;
       /**
