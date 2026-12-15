@@ -10506,12 +10506,15 @@ at least one of -().&@?'#;/,+ (no other symbols). Known compromised passwords ar
   };
 
   /**
-   * Set up a new Managed apps virtual machine, one that is waiting for setup, in a data center with a catalog app.
-The virtual machine is created first and the app is deployed once it is running; settings the catalog
-generates are filled in, and the time zone comes from the data center.
+   * Set up a new Managed apps virtual machine, one that is waiting for setup, in a data center. With a catalog
+app, the app is deployed once the virtual machine is running, settings the catalog generates are filled in,
+and the time zone comes from the data center.
 
-Returns the create action. Follow it with its ID until it reaches `success` or `error`; the app deploy
-runs as a second action after it, listed in the virtual machine's actions.
+Leave `catalog_application_id` out to get a virtual machine running Debian 13 with Docker and no app, to use
+over SSH; `environment` is refused without it. A catalog app can be deployed onto it later.
+
+Returns the create action. Follow it with its ID until it reaches `success` or `error`; when an app is
+given, the app deploy runs as a second action after it, listed in the virtual machine's actions.
    */
   "managed-apps_virtual-machines_setup": {
     params: {
@@ -10524,11 +10527,11 @@ runs as a second action after it, listed in the virtual machine's actions.
        */
       data_center_id: number;
       /**
-       * Catalog app to deploy once the virtual machine is running
+       * Catalog app to deploy once the virtual machine is running. Leave it out for a virtual machine running Debian 13 with Docker and no app; a catalog app can be deployed onto it later
        */
-      catalog_application_id: number;
+      catalog_application_id?: number;
       /**
-       * .env of the app, one KEY=value per line. A setting the catalog generates, such as an access key or the time zone, gets a value when it is left out; a required setting without a value, or a hidden secret copied from Get application settings, is refused. For n8n, N8N_INSTANCE_OWNER_EMAIL and N8N_INSTANCE_OWNER_PASSWORD create the owner account: the password is stored only as a hash, and both settings are removed once the app runs
+       * .env of the app, one KEY=value per line. A setting the catalog generates, such as an access key or the time zone, gets a value when it is left out; a required setting without a value, or a hidden secret copied from Get application settings, is refused. For n8n, N8N_INSTANCE_OWNER_EMAIL and N8N_INSTANCE_OWNER_PASSWORD create the owner account: the password is stored only as a hash, and both settings are removed once the app runs. Only with catalog_application_id
        */
       environment?: string;
     };

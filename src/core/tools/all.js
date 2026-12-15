@@ -18228,7 +18228,7 @@ export default [
       "readOnlyHint": false,
       "destructiveHint": false
     },
-    "description": "Set up a new Managed apps virtual machine, one that is waiting for setup, in a data center with a catalog app.\nThe virtual machine is created first and the app is deployed once it is running; settings the catalog\ngenerates are filled in, and the time zone comes from the data center.\n\nReturns the create action. Follow it with its ID until it reaches `success` or `error`; the app deploy\nruns as a second action after it, listed in the virtual machine's actions.",
+    "description": "Set up a new Managed apps virtual machine, one that is waiting for setup, in a data center. With a catalog\napp, the app is deployed once the virtual machine is running, settings the catalog generates are filled in,\nand the time zone comes from the data center.\n\nLeave `catalog_application_id` out to get a virtual machine running Debian 13 with Docker and no app, to use\nover SSH; `environment` is refused without it. A catalog app can be deployed onto it later.\n\nReturns the create action. Follow it with its ID until it reaches `success` or `error`; when an app is\ngiven, the app deploy runs as a second action after it, listed in the virtual machine's actions.",
     "method": "POST",
     "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/setup",
     "inputSchema": {
@@ -18245,18 +18245,17 @@ export default [
         },
         "catalog_application_id": {
           "type": "integer",
-          "description": "Catalog app to deploy once the virtual machine is running"
+          "description": "Catalog app to deploy once the virtual machine is running. Leave it out for a virtual machine running Debian 13 with Docker and no app; a catalog app can be deployed onto it later"
         },
         "environment": {
           "type": "string",
-          "description": ".env of the app, one KEY=value per line. A setting the catalog generates, such as an access key or the time zone, gets a value when it is left out; a required setting without a value, or a hidden secret copied from Get application settings, is refused. For n8n, N8N_INSTANCE_OWNER_EMAIL and N8N_INSTANCE_OWNER_PASSWORD create the owner account: the password is stored only as a hash, and both settings are removed once the app runs",
+          "description": ".env of the app, one KEY=value per line. A setting the catalog generates, such as an access key or the time zone, gets a value when it is left out; a required setting without a value, or a hidden secret copied from Get application settings, is refused. For n8n, N8N_INSTANCE_OWNER_EMAIL and N8N_INSTANCE_OWNER_PASSWORD create the owner account: the password is stored only as a hash, and both settings are removed once the app runs. Only with catalog_application_id",
           "maxLength": 8192
         }
       },
       "required": [
         "virtualMachineId",
-        "data_center_id",
-        "catalog_application_id"
+        "data_center_id"
       ]
     },
     "security": [

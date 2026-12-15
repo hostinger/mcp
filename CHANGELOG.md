@@ -4,6 +4,18 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v10.9.8 — 2026-12-15
+
+### Operations
+
+- Changed the description and input schema of `managed-apps_virtual-machines_setup`
+
+### Also in this release
+
+- Documentation: `README.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v10.9.7 — 2026-12-15
 
 ### Operations
