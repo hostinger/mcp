@@ -32,9 +32,11 @@ Before buying, show the user: plan, term, first-period price and renewal price, 
 
 ## 3. Purchase
 
-`billing_payment-methods_list` first. An empty list means the account has no saved payment method and the purchase cannot go through the API: stop, and send the user to hPanel → VPS → Get VPS to buy there, then continue at step 1 with the new server. Otherwise `vps_virtual-machines_purchase` with `item_id` (the price `id` from step 2), optional `payment_method_id` and the `setup` fields from step 4. The default payment method is used when none is given.
+`billing_payment-methods_list` first. An empty list means the account has no saved payment method and the purchase cannot go through the API: stop, and send the user to hPanel → VPS → Get VPS to buy there, then continue at step 1 with the new server. Otherwise show the methods, say which one is the default (it is used when no `payment_method_id` is given), and let the user pick or confirm one.
 
-A `202 Accepted` means the payment is still being processed and the server was not set up: read the response's `status`, tell the user, and poll `vps_virtual-machines_list` for a new server in state `initial` before step 4. If setup fails for any reason, the user finishes it in hPanel; say which server and why. A just-bought server can take a moment to appear in the list.
+Then `billing_orders_create-purchase` with `items: [{ "item_id": "<price id from step 2>" }]`, the chosen `payment_method_id` (optional) and `coupons` only when the user gave a coupon code. This charges the payment method and only places the order: the server is not set up.
+
+Poll `vps_virtual-machines_list`, waiting longer between checks, until a new server in state `initial` appears (one not in the list from step 1), then go to step 4 with it. A just-bought server can take a moment to appear in the list. A `202 Accepted` means the payment is still being processed and the order completes once it is confirmed: tell the user, and keep polling. If setup fails for any reason, the user finishes it in hPanel; say which server and why.
 
 ## 4. Set up a server in `initial` state
 
