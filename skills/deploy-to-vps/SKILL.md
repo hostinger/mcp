@@ -81,7 +81,6 @@ This is ordinary Linux administration on the user's own server; say what will be
 ## 6. Point a domain at the server
 
 - Domain on Hostinger DNS: `dns_records_list` first, and look at `A`, `AAAA` and `CNAME` for the name. With no `A` record for it, `dns_records_add` with `name: "@"` (or the subdomain), `type: "A"`, `content: "<ipv4>"`, `ttl: 300`. When an `A` record already points elsewhere, name it to the user, then `dns_records_update-one` with its current IP as `content` and the server's IP as `new_content`. Several `A` values share traffic: replace one that way and, after the user agrees, remove the others with `dns_records_delete` and their `content`. An `AAAA` pointing elsewhere sends IPv6 visitors there: point it at the server's IPv6 with `dns_records_update-one`, or remove it once the user agrees. A `CNAME` on the name blocks an `A` there (422): ask the user, then delete the `CNAME` (with `content`) and add the `A`. `ttl` sets the TTL of every value of that name and type; leave it out to keep it.
-- If the server has no `dns_records_add` (an older install), use `dns_records_update` with `overwrite: false`, only the new value and the name exactly as `dns_records_list` shows it.
 - Domain elsewhere: give the user the A record to create.
 - Reverse DNS when the server sends mail: `vps_ptr_create` with `ipAddressId` from `ipv4[0].id` and `domain`. `vps_virtual-machines_set-hostname` does not change the PTR.
 - `dig +short A <domain>` must return the IP before requesting a certificate.
