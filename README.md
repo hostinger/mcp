@@ -106,7 +106,7 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (546 total)
+- `hostinger-api-mcp` — unified server over every operation (548 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-ai-router-mcp` — 12 operations for ai-router
@@ -119,7 +119,7 @@ This package installs the following MCP server commands:
 - `hostinger-horizons-mcp` — 11 operations for horizons
 - `hostinger-hosting-mcp` — 74 operations for hosting
 - `hostinger-mail-mcp` — 41 operations for mail
-- `hostinger-managed-apps-mcp` — 43 operations for managed-apps
+- `hostinger-managed-apps-mcp` — 45 operations for managed-apps
 - `hostinger-reach-mcp` — 78 operations for reach
 - `hostinger-vps-mcp` — 65 operations for vps
 - `hostinger-wordpress-mcp` — 43 operations for wordpress
@@ -4648,6 +4648,30 @@ Follow the returned action ID until it reaches `success` or `error`.
 
 - **Method**: `POST`
 - **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/update`
+
+#### managed-apps_backups_list-virtual-machine
+
+Retrieve the backups of a Managed apps virtual machine, newest first: queued, running and completed ones,
+and failed or cancelled ones for two days.
+
+Use the ID of a `completed` backup to restore it.
+
+- **Method**: `GET`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/backups`
+
+#### managed-apps_backups_restore-virtual-machine
+
+Restore the disk of a Managed apps virtual machine to a backup. The disk goes back to the day the backup was
+taken: **every change made on the virtual machine since then is lost** and cannot be recovered. The snapshot
+of the virtual machine is deleted too, and the virtual machine restarts.
+
+Only `completed` backups can be restored; any other answers 404. The virtual machine must be running,
+stopped or in error, with no unfinished actions.
+
+Returns the restore action. Follow it with its ID until it reaches `success` or `error`.
+
+- **Method**: `POST`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/backups/{backupId}/restore`
 
 #### managed-apps_catalog_get
 

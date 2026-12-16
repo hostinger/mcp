@@ -10038,6 +10038,50 @@ Follow the returned action ID until it reaches `success` or `error`.
   };
 
   /**
+   * Retrieve the backups of a Managed apps virtual machine, newest first: queued, running and completed ones,
+and failed or cancelled ones for two days.
+
+Use the ID of a `completed` backup to restore it.
+   */
+  "managed-apps_backups_list-virtual-machine": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+      /**
+       * Only backups of this type
+       */
+      type?: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Restore the disk of a Managed apps virtual machine to a backup. The disk goes back to the day the backup was
+taken: **every change made on the virtual machine since then is lost** and cannot be recovered. The snapshot
+of the virtual machine is deleted too, and the virtual machine restarts.
+
+Only `completed` backups can be restored; any other answers 404. The virtual machine must be running,
+stopped or in error, with no unfinished actions.
+
+Returns the restore action. Follow it with its ID until it reaches `success` or `error`.
+   */
+  "managed-apps_backups_restore-virtual-machine": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+      /**
+       * Backup ID
+       */
+      backupId: number;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Retrieve a catalog app with the variables its .env takes. Each variable's `default` is the value generated
 for this virtual machine, such as a fresh access key, or the catalog default.
 

@@ -4,6 +4,19 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v11.2.0 — 2026-12-16
+
+### Operations
+
+- Added `managed-apps_backups_list-virtual-machine` — List virtual machine backups
+- Added `managed-apps_backups_restore-virtual-machine` — Restore virtual machine backup
+
+### Also in this release
+
+- Documentation: `README.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v11.1.0 — 2026-12-16
 
 ### Also in this release

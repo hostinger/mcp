@@ -17207,6 +17207,81 @@ const tools: OpenApiTool[] = [
     "group": "managed-apps"
   },
   {
+    "name": "managed-apps_backups_list-virtual-machine",
+    "title": "List virtual machine backups",
+    "annotations": {
+      "title": "List virtual machine backups",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Retrieve the backups of a Managed apps virtual machine, newest first: queued, running and completed ones,\nand failed or cancelled ones for two days.\n\nUse the ID of a `completed` backup to restore it.",
+    "method": "GET",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/backups",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID",
+          "format": "uuid"
+        },
+        "type": {
+          "type": "string",
+          "description": "Only backups of this type",
+          "enum": [
+            "daily",
+            "weekly"
+          ]
+        }
+      },
+      "required": [
+        "virtualMachineId"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps"
+  },
+  {
+    "name": "managed-apps_backups_restore-virtual-machine",
+    "title": "Restore virtual machine backup",
+    "annotations": {
+      "title": "Restore virtual machine backup",
+      "readOnlyHint": false,
+      "destructiveHint": true
+    },
+    "description": "Restore the disk of a Managed apps virtual machine to a backup. The disk goes back to the day the backup was\ntaken: **every change made on the virtual machine since then is lost** and cannot be recovered. The snapshot\nof the virtual machine is deleted too, and the virtual machine restarts.\n\nOnly `completed` backups can be restored; any other answers 404. The virtual machine must be running,\nstopped or in error, with no unfinished actions.\n\nReturns the restore action. Follow it with its ID until it reaches `success` or `error`.",
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/backups/{backupId}/restore",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID",
+          "format": "uuid"
+        },
+        "backupId": {
+          "type": "integer",
+          "description": "Backup ID"
+        }
+      },
+      "required": [
+        "virtualMachineId",
+        "backupId"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps"
+  },
+  {
     "name": "managed-apps_catalog_get",
     "title": "Get catalog app",
     "annotations": {
