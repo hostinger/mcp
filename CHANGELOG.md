@@ -4,6 +4,19 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v10.13.0 — 2026-12-16
+
+### Operations
+
+- Added `mail_domains_verify-ownership` — Verify mail domain ownership
+- Added `mail_orders_set-up-domain` — Set up order domain
+
+### Also in this release
+
+- Documentation: `README.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v10.12.7 — 2026-12-16
 
 ### Also in this release

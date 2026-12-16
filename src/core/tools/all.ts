@@ -15499,6 +15499,39 @@ const tools: OpenApiTool[] = [
     "group": "mail"
   },
   {
+    "name": "mail_domains_verify-ownership",
+    "title": "Verify mail domain ownership",
+    "annotations": {
+      "title": "Verify mail domain ownership",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Check whether you own a domain before attaching it to a mail order, and get the\nDNS records that prove ownership when you do not own it yet.\n\nA domain registered in your Hostinger account, or one whose ownership was proven\nbefore, returns `is_verified: true` and needs nothing else. For any other domain\nthe response has `is_verified: false` together with a TXT record and a list of\nnameservers: add the TXT record to the domain's DNS zone, or point the domain to\nthe nameservers, then call this endpoint again. Each call re-checks the domain.\nDNS changes take time to propagate, so wait about a minute between calls.\n\nOnce the domain is verified, attach it to the order with the set up order domain\nendpoint (`mail_orders_set-up-domain`).",
+    "method": "POST",
+    "path": "/api/mail/v1/domains/verify-ownership",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "domain": {
+          "type": "string",
+          "description": "Domain to verify ownership of. A subdomain is resolved to its registrable domain."
+        }
+      },
+      "required": [
+        "domain"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "mail",
+    "bodyParameters": [
+      "domain"
+    ]
+  },
+  {
     "name": "mail_forwarders_create",
     "title": "Create forwarder",
     "annotations": {
@@ -16313,6 +16346,44 @@ const tools: OpenApiTool[] = [
       }
     ],
     "group": "mail"
+  },
+  {
+    "name": "mail_orders_set-up-domain",
+    "title": "Set up order domain",
+    "annotations": {
+      "title": "Set up order domain",
+      "readOnlyHint": false,
+      "destructiveHint": true
+    },
+    "description": "Attach a domain to a mail order that is waiting for setup, which activates the\norder. A mail plan bought through the billing endpoints starts in the\n`pending_setup` status without a domain, and mailboxes cannot be created until\nthis step is done.\n\nFind the order with the list orders endpoint (`mail_orders_list`) filtered\nby `status=pending_setup`; a newly purchased order can take a short while to\nappear. Once this call succeeds the order is `active` and mailboxes can be created\nwith the create mailbox endpoint (`mail_mailboxes_create-mailbox`).\nThe domain of an order cannot be changed through the API afterwards, so confirm\nthe order and the domain with the user before calling this endpoint.\n\nThe domain must be in your Hostinger account or have its ownership proven. A\ndomain that is neither returns 422 with `ERR_DOMAIN_PENDING_VERIFICATION`: use\nthe verify domain ownership endpoint (`mail_domains_verify-ownership`)\nto get the DNS records to add, then retry once the domain is verified.\n\nReturns 404 when the order does not exist or is not accessible to you, and 409\nwhen the order already has a domain (`ERR_ORDER_SETUP_ALREADY_COMPLETED`) or the\ndomain is already used by another active email service (`ERR_ORDER_EXISTS`).",
+    "method": "POST",
+    "path": "/api/mail/v1/orders/{orderId}/setup",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "description": "Order resource ID"
+        },
+        "domain": {
+          "type": "string",
+          "description": "Domain to attach to the order. Mailboxes of the order get addresses on this domain."
+        }
+      },
+      "required": [
+        "orderId",
+        "domain"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "mail",
+    "bodyParameters": [
+      "domain"
+    ]
   },
   {
     "name": "mail_webhooks_create",

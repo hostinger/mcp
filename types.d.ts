@@ -9024,6 +9024,30 @@ unconfirmed catch-all.
   };
 
   /**
+   * Check whether you own a domain before attaching it to a mail order, and get the
+DNS records that prove ownership when you do not own it yet.
+
+A domain registered in your Hostinger account, or one whose ownership was proven
+before, returns `is_verified: true` and needs nothing else. For any other domain
+the response has `is_verified: false` together with a TXT record and a list of
+nameservers: add the TXT record to the domain's DNS zone, or point the domain to
+the nameservers, then call this endpoint again. Each call re-checks the domain.
+DNS changes take time to propagate, so wait about a minute between calls.
+
+Once the domain is verified, attach it to the order with the set up order domain
+endpoint (`mail_orders_set-up-domain`).
+   */
+  "mail_domains_verify-ownership": {
+    params: {
+      /**
+       * Domain to verify ownership of. A subdomain is resolved to its registrable domain.
+       */
+      domain: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Create a forwarder from the given mailbox to the destination address.
 The destination receives a confirmation email and forwarding becomes
 active only after it is confirmed.
@@ -9489,6 +9513,42 @@ availability.
        * Order resource ID
        */
       orderId: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Attach a domain to a mail order that is waiting for setup, which activates the
+order. A mail plan bought through the billing endpoints starts in the
+`pending_setup` status without a domain, and mailboxes cannot be created until
+this step is done.
+
+Find the order with the list orders endpoint (`mail_orders_list`) filtered
+by `status=pending_setup`; a newly purchased order can take a short while to
+appear. Once this call succeeds the order is `active` and mailboxes can be created
+with the create mailbox endpoint (`mail_mailboxes_create-mailbox`).
+The domain of an order cannot be changed through the API afterwards, so confirm
+the order and the domain with the user before calling this endpoint.
+
+The domain must be in your Hostinger account or have its ownership proven. A
+domain that is neither returns 422 with `ERR_DOMAIN_PENDING_VERIFICATION`: use
+the verify domain ownership endpoint (`mail_domains_verify-ownership`)
+to get the DNS records to add, then retry once the domain is verified.
+
+Returns 404 when the order does not exist or is not accessible to you, and 409
+when the order already has a domain (`ERR_ORDER_SETUP_ALREADY_COMPLETED`) or the
+domain is already used by another active email service (`ERR_ORDER_EXISTS`).
+   */
+  "mail_orders_set-up-domain": {
+    params: {
+      /**
+       * Order resource ID
+       */
+      orderId: string;
+      /**
+       * Domain to attach to the order. Mailboxes of the order get addresses on this domain.
+       */
+      domain: string;
     };
     response: any; // Response structure will depend on the API
   };
