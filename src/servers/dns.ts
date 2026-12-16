@@ -3,4 +3,4 @@
 import { startServer } from '../core/runtime.js';
 import tools from '../core/tools/dns.js';
 
-startServer({ name: 'hostinger-dns-mcp', version: '10.13.1', tools });
+startServer({ name: 'hostinger-dns-mcp', version: '11.0.0', tools });

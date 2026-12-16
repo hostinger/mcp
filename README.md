@@ -106,12 +106,12 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (547 total)
+- `hostinger-api-mcp` — unified server over every operation (546 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-ai-router-mcp` — 12 operations for ai-router
 - `hostinger-billing-mcp` — 14 operations for billing
-- `hostinger-dns-mcp` — 12 operations for dns
+- `hostinger-dns-mcp` — 11 operations for dns
 - `hostinger-domains-mcp` — 48 operations for domains
 - `hostinger-ecommerce-mcp` — 67 operations for ecommerce
 - `hostinger-feedback-mcp` — 2 operations for feedback
@@ -1187,21 +1187,6 @@ Retrieve DNS zone records for a specific domain.
 Use this endpoint to view current DNS configuration for domain management.
 
 - **Method**: `GET`
-- **Path**: `/api/dns/v1/zones/{domain}`
-
-#### dns_records_update
-
-Deprecated: to add a record use the add DNS record endpoint, to change one value use the update one
-DNS record endpoint, to remove one value use the delete DNS records endpoint with `content`.
-
-Update DNS records for the selected domain.
-
-Using `overwrite = true` will replace existing records with the provided ones. 
-Otherwise existing records will be updated and new records will be added.
-
-Use this endpoint to modify domain DNS configuration.
-
-- **Method**: `PUT`
 - **Path**: `/api/dns/v1/zones/{domain}`
 
 #### dns_records_delete

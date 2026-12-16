@@ -1964,37 +1964,6 @@ Use this endpoint to view current DNS configuration for domain management.
   };
 
   /**
-   * Deprecated: to add a record use the add DNS record endpoint, to change one value use the update one
-DNS record endpoint, to remove one value use the delete DNS records endpoint with `content`.
-
-Update DNS records for the selected domain.
-
-Using `overwrite = true` will replace existing records with the provided ones. 
-Otherwise existing records will be updated and new records will be added.
-
-Use this endpoint to modify domain DNS configuration.
-   */
-  "dns_records_update": {
-    params: {
-      /**
-       * Domain name
-       */
-      domain: string;
-      /**
-       * If `true`, resource records (RRs) matching name and type will be deleted and new RRs will be created,
-otherwise resource records' ttl's are updated and new records are appended.
-If no matching RRs are found, they are created.
-       */
-      overwrite?: boolean;
-      /**
-       * zone parameter
-       */
-      zone: array;
-    };
-    response: any; // Response structure will depend on the API
-  };
-
-  /**
    * Delete DNS records for the selected domain.
 
 Each filter selects records by `name` and `type`. Add `content` to delete only the one record with
