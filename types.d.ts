@@ -10118,9 +10118,10 @@ Use this endpoint to choose an app and find its catalog app ID.
   };
 
   /**
-   * Retrieve the complete list of data centers a Managed apps virtual machine can be set up in, ordered by name.
+   * Retrieve the complete list of data centers a Managed apps virtual machine can be set up in or moved to,
+ordered by name.
 
-Use this endpoint to choose a location before setting up a virtual machine.
+Use this endpoint to choose a location before setting up or moving a virtual machine.
    */
   "managed-apps_data-centers_list": {
     params: {
@@ -10558,6 +10559,37 @@ runs as a second action after it, listed in the virtual machine's actions.
        * .env of the app, one KEY=value per line. A setting the catalog generates, such as an access key or the time zone, gets a value when it is left out; a required setting without a value, or a hidden secret copied from Get application settings, is refused. For n8n, N8N_INSTANCE_OWNER_EMAIL and N8N_INSTANCE_OWNER_PASSWORD create the owner account: the password is stored only as a hash, and both settings are removed once the app runs
        */
       environment?: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Moves the virtual machine to another data center, for when it was set up in the wrong one. It is wiped and
+created again there: **its disk is erased, so the app's data and every file on it, the SSH keys, the root
+password and the snapshot are lost and cannot be restored.** The app is deployed again with its settings
+and compose file, without its data; **when the virtual machine is stopped or not answering, its app settings
+cannot be read and the app is removed instead.** The IP addresses change; the plan, hostname and temporary
+domain stay. Backups stay in the old data center: they cannot be restored after the move and are deleted
+after 9 days.
+
+A virtual machine can be moved once every 30 days (error 2064); a move that ends in `error` does not count.
+Its `state` must be `running`, `stopped` or `error`. Take the data center ID from List data centers; the
+data center it already runs in, shown by Get virtual machine, and a data center without free capacity are
+refused.
+
+Returns the move action. Follow it with its ID until it reaches `success` or `error`; the app deploy runs
+as a second action after it, listed in the virtual machine's actions.
+   */
+  "managed-apps_virtual-machines_recreate-in-another-data-center": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+      /**
+       * Data center to move the virtual machine to, from List data centers; not the one it is in
+       */
+      data_center_id: number;
     };
     response: any; // Response structure will depend on the API
   };

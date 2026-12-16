@@ -4,6 +4,19 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v11.3.0 — 2026-12-16
+
+### Operations
+
+- Added `managed-apps_virtual-machines_recreate-in-another-data-center` — Recreate virtual machine in another data center
+- Changed the description of `managed-apps_data-centers_list`
+
+### Also in this release
+
+- Documentation: `README.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v11.2.0 — 2026-12-16
 
 ### Operations
