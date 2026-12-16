@@ -3317,7 +3317,7 @@ const tools: OpenApiTool[] = [
       "readOnlyHint": false,
       "destructiveHint": false
     },
-    "description": "Start a Node.js build process using files already present on the website's file storage.\n\nWARNING: on success this overwrites the website's existing contents and cannot be\nundone — verify this is intended before calling this endpoint.\n\nWith `source_type` `archive`, `source_options.archive_path` must point to an existing\narchive file on the server (relative to the website document root). Use the\n`Generate Upload URL` endpoint to obtain credentials and upload the archive first. To\nauto-detect build settings from an archive before starting, first call the\n`Get Node.js Build Settings from Archive` endpoint. Send `source_options.message` with a\nshort summary of what changed; it labels the deployment in the website's deployment\nhistory, which otherwise shows only the archive file name.\n\nWith `source_type` `git`, `source_options` carries `owner`, `repository`, `branch` and\n`installation_uuid`. Take the installation from `List Git installations` and the owner and\nrepository from `List Git installation repositories`; the branch is cloned at its current\nhead. The installation must belong to the same customer as the website.\n\nThe returned build `uuid` can be used to poll progress and retrieve logs via\nthe `Get Node.js Build Logs` endpoint.",
+    "description": "Start a Node.js build process using files already present on the website's file storage.\n\nWARNING: on success this overwrites the website's existing contents and cannot be\nundone — verify this is intended before calling this endpoint.\n\nWith `source_type` `archive`, `source_options.archive_path` must point to an existing\narchive file on the server (relative to the website document root). Use the\n`Generate Upload URL` endpoint to obtain credentials and upload the archive first. To\nauto-detect build settings from an archive before starting, first call the\n`Get Node.js Build Settings from Archive` endpoint. Send `source_options.message` with a\nshort summary of what changed; it labels the deployment in the website's deployment\nhistory, which otherwise shows only the archive file name.\n\nWith `source_type` `git`, `source_options` carries `owner`, `repository`, `branch` and\n`installation_uuid`. Take the installation from `List Git installations` and the owner and\nrepository from `List Git installation repositories`; the branch is cloned at its current\nhead. The installation must belong to the same customer as the website.\n\nOf the request body fields only `node_version`, `source_type` and `source_options` are\nrequired. Leave out `app_type`, `root_directory`, `output_directory` or `build_script` when\nthe application does not need it: a server with no build step, for example, sends `app_type`\nand `entry_file` but no `build_script` or `output_directory`. They are not filled in from\nthe stored build settings, so send each one the application needs on every build.\n\nThe returned build `uuid` can be used to poll progress and retrieve logs via\nthe `Get Node.js Build Logs` endpoint.",
     "method": "POST",
     "path": "/api/hosting/v1/accounts/{username}/websites/{domain}/nodejs/builds",
     "inputSchema": {
@@ -3343,7 +3343,7 @@ const tools: OpenApiTool[] = [
         },
         "app_type": {
           "type": "string",
-          "description": "Node.js application type",
+          "description": "Node.js application type. Leave it out or send null for a static site: dependencies are\ninstalled, the build script runs if one is sent and the output directory is published as\nstatic files. A server application needs its type, otherwise it is not set up to run and is\nnot restarted after the deployment; use `other` with `entry_file` when its framework is not\nlisted.",
           "enum": [
             "create-react-app",
             "gatsby",
@@ -3368,19 +3368,19 @@ const tools: OpenApiTool[] = [
         },
         "root_directory": {
           "type": "string",
-          "description": "Application root directory (where package.json is located) relative to public_html",
+          "description": "Application root directory (where package.json is located), relative to the top level of the\narchive or repository. Leave it out or send null when package.json is at the top level.",
           "minLength": 1,
           "maxLength": 200
         },
         "output_directory": {
           "type": "string",
-          "description": "Build output directory relative to the root directory",
+          "description": "Build output directory relative to the root directory. When it is left out and `build_script`\nis sent, the framework's usual directory is used: `.next` for Next.js, `.output` for Nuxt and\nNitro, `dist` for NestJS, Astro, Vite, Vue, Svelte and Parcel, `build` for SvelteKit, React\nRouter, React and Create React App, `public` for Gatsby. With an `entry_file`, only Next.js,\nNuxt, Nitro, NestJS, Astro, SvelteKit and React Router get it, and only when `entry_file` is\nnot already inside it. Send it for Angular and whenever the build writes somewhere else:\notherwise the root directory itself is published, so a static site serves its source files\nand a server application can fail or stop responding. Leave it out or send null when there is\nno build step: a build with no `build_script` fails if it is sent.",
           "minLength": 1,
           "maxLength": 200
         },
         "build_script": {
           "type": "string",
-          "description": "Build script that will be ran to build the application",
+          "description": "Name of the package.json script that builds the application. Leave it out or send null when\nthe application has no build step: dependencies are installed and no script is run.",
           "minLength": 1,
           "maxLength": 64
         },
@@ -3464,10 +3464,6 @@ const tools: OpenApiTool[] = [
         "username",
         "domain",
         "node_version",
-        "app_type",
-        "root_directory",
-        "output_directory",
-        "build_script",
         "source_type",
         "source_options"
       ]

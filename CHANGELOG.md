@@ -4,6 +4,17 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v10.12.6 — 2026-12-16
+
+### Operations
+
+- Changed the description and input schema of `hosting_nodejs_start-build`
+
+### Also in this release
+
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v10.12.5 — 2026-12-16
 
 ### Also in this release
