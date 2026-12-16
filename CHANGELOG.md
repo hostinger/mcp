@@ -4,6 +4,19 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v11.4.0 — 2026-12-16
+
+### Operations
+
+- Changed the annotations of `domains_move_start-outgoing`
+- Changed the annotations of `domains_transfer_claim-free`
+- Changed the annotations of `domains_transfer_start`
+- Changed the annotations of `ecommerce_webhooks_send-test-event`
+
+### Also in this release
+
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+
 ## v11.3.0 — 2026-12-16
 
 ### Operations

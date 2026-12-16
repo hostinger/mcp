@@ -3419,7 +3419,8 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Send a test ecommerce webhook event",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false
     },
     "description": "Send one signed test event with static example content to the endpoint's saved URL and return the\nreceiver's answer with the exact payload sent. This is a real HTTP request that can trigger the\nreceiver's automation. Signed like real deliveries, with every live signing secret. Disabled\nendpoints can be tested; testing never enables an endpoint, changes its health, retries, or adds\ndelivery history. A receiver failure or timeout is reported in `test.error` with status 200. 409\ncodes: webhook_endpoint_revoked, webhook_store_inactive. 429 webhook_test_rate_limited: ten tests\nper endpoint per minute; retry after `Retry-After` seconds. 503 webhook_test_unavailable: retry\nlater. Errors return the upstream code in `message`, as `[Ecommerce:<code>] <reason>`.",
     "method": "POST",

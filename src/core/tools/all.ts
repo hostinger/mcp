@@ -4748,7 +4748,8 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Start outgoing domain move",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": true,
+      "idempotentHint": false
     },
     "description": "Initiate a move of a specified domain to another Hostinger account.\n\nThe receiving account has to already exist and accept the move before the domain changes hands.\n\nThe domain must be active. The subscription it belongs to is resolved automatically,\nand the request is rejected with a 404 status code when the domain has no domain\nsubscription of its own.\n\nThe move is also refused unless the domain:\n- was registered at least 4 days ago\n- does not expire within the next 10 days\n- has an extension that supports moves\n- has no move already in progress\n- was not moved in the last 10 days\n- is not a premium domain\n- is not still processing a recent renewal\n\nA move refused for one of these rules is rejected with a 422 status code and error code 2048,\nwith a message naming the rule. The receiving account is checked first, and when it cannot\nbe used the message stays generic.\n\nDomains protected by premium protection require an additional verification step,\nsuch requests are rejected with a 428 status code.\n\nUse this endpoint to hand a domain over to another Hostinger user.",
     "method": "POST",
@@ -5255,7 +5256,8 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Claim free domain transfer",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": true,
+      "idempotentHint": false
     },
     "description": "Claim a free domain transfer available on your account and start the transfer.\n\nUnlike purchasing a transfer, this consumes a free domain transfer you already have,\nso no payment method is required.\n\nA free domain and a free domain transfer from the same plan are alternatives:\nclaiming the free domain transfer removes the plan's free domain\n(`type: free_domain`). Before making request, confirm with the user which of the\ntwo they want. Right after a claim, the removed free domain may still appear in\nthe [domain list endpoint](#tag/domains-portfolio) for a short time; do not claim it.\n\nBefore making request, unlock the domain at the current registrar and, if its TLD uses one,\nget its authorization code. The transfer is validated first, so domains which cannot be\ntransferred, or are missing a required authorization code, are rejected before the free\ndomain transfer is consumed.\n\nA successful response means the transfer has been started. Completion depends on the current\nregistrar and can be followed with the [transfer list endpoint](#tag/domains-transfer).\n\nIf no WHOIS information is provided, default contact information for that TLD will be used.\nBefore making request, ensure WHOIS information for desired TLD exists in your account.\n\nRequests which cannot be fulfilled are rejected with an error code in the response body.\n\nUse this endpoint to transfer a domain using a free domain transfer from your account.",
     "method": "POST",
@@ -5374,7 +5376,8 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Start domain transfer",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": true,
+      "idempotentHint": false
     },
     "description": "Transfer a domain from another registrar to your account.\n\nThe transfer runs on a domain transfer service you have already purchased.\n\nBefore making request, unlock the domain at the current registrar and, if its TLD uses one,\nget its authorization code.\n\nA successful response means the transfer has been started. Completion depends on the current\nregistrar and can be followed with the [transfer list endpoint](#tag/domains-transfer).\n\nIf no WHOIS information is provided, default contact information for that TLD will be used.\nBefore making request, ensure WHOIS information for desired TLD exists in your account.\n\nUse this endpoint to bring domains registered elsewhere into your account.",
     "method": "POST",
@@ -9082,7 +9085,8 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Send a test ecommerce webhook event",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false
     },
     "description": "Send one signed test event with static example content to the endpoint's saved URL and return the\nreceiver's answer with the exact payload sent. This is a real HTTP request that can trigger the\nreceiver's automation. Signed like real deliveries, with every live signing secret. Disabled\nendpoints can be tested; testing never enables an endpoint, changes its health, retries, or adds\ndelivery history. A receiver failure or timeout is reported in `test.error` with status 200. 409\ncodes: webhook_endpoint_revoked, webhook_store_inactive. 429 webhook_test_rate_limited: ten tests\nper endpoint per minute; retry after `Retry-After` seconds. 503 webhook_test_unavailable: retry\nlater. Errors return the upstream code in `message`, as `[Ecommerce:<code>] <reason>`.",
     "method": "POST",
