@@ -4,6 +4,20 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v11.4.4 — 2026-12-16
+
+### Operations
+
+- Changed the description of `dns_records_add`
+
+### Also in this release
+
+- Documentation: `README.md`
+- Bundled agent skills: 4 files
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Other files: `src/core/skills.js`, `src/core/skills.ts`
+- Build and packaging: `types.d.ts`
+
 ## v11.4.3 — 2026-12-16
 
 ### Operations

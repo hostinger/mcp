@@ -83,7 +83,7 @@ type ClientInfo = { name?: unknown; version?: unknown } | undefined;
 
 /**
  * MCP Server for Hostinger API
- * Generated from OpenAPI spec version 9.3.2
+ * Generated from OpenAPI spec version 9.3.3
  */
 class MCPServer {
   private readonly name: string;
