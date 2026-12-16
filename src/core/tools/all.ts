@@ -4997,7 +4997,7 @@ const tools: OpenApiTool[] = [
       "readOnlyHint": true,
       "destructiveHint": false
     },
-    "description": "Retrieve detailed information for specified domain.\n\nA domain is found here only once it is registered. Until then, `Get domain list` shows it, and\nits `verification` field says what registration waits for when the domain is held for\nverification.\n\nAfter registration, the registry may require the owner contact to be verified by email, phone\nnumber or contact name before a deadline, after which the domain is suspended. The\n`contact_verification` field shows what needs verifying, its state and the deadline.\n\nUse this endpoint to view comprehensive domain configuration and status.",
+    "description": "Retrieve detailed information for specified domain.\n\nA domain is found here only once it is registered. Until then, `Get domain list` shows it, and\nits `verification` field says what registration waits for when the domain is held for\nverification.\n\nAfter registration, the registry may require the owner contact to be verified by email, phone\nnumber or contact name before a deadline, after which the domain is suspended. The\n`contact_verification` field shows what needs verifying, its state and the deadline.\n\nOnly domains registered at Hostinger are found here. A domain registered elsewhere, even one used\nby a Hostinger website or DNS zone, returns 404 `Domain is not registered at Hostinger`. Call\n`Get domain list` first to see which domains are in the portfolio.\n\nUse this endpoint to view comprehensive domain configuration and status.",
     "method": "GET",
     "path": "/api/domains/v1/portfolio/{domain}",
     "inputSchema": {
@@ -5112,7 +5112,7 @@ const tools: OpenApiTool[] = [
       "readOnlyHint": true,
       "destructiveHint": false
     },
-    "description": "Retrieve renewal information for a specified domain, including its status, current\nexpiration date, whether it can be renewed, whether it is in its grace or redemption period,\nand when each of those periods ends.\n\nUse this endpoint to build renewal automation and expiry monitoring for a single domain.",
+    "description": "Retrieve renewal information for a specified domain, including its status, current\nexpiration date, whether it can be renewed, whether it is in its grace or redemption period,\nand when each of those periods ends.\n\nOnly domains registered at Hostinger have renewal information. A domain registered elsewhere,\neven one used by a Hostinger website or DNS zone, returns 404 `Domain is not registered at\nHostinger`. Call `Get domain list` first to see which domains are in the portfolio.\n\nUse this endpoint to build renewal automation and expiry monitoring for a single domain.",
     "method": "GET",
     "path": "/api/domains/v1/portfolio/{domain}/renewal",
     "inputSchema": {
