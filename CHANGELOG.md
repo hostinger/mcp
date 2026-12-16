@@ -4,6 +4,13 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v11.1.0 — 2026-12-16
+
+### Also in this release
+
+- Bundled agent skills: `skills/connect/SKILL.md`, `skills/headless/VERSION`
+- Other files: `src/core/skills.js`, `src/core/skills.ts`
+
 ## v11.0.0 — 2026-12-16
 
 ### Operations
