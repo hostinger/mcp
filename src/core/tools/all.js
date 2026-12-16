@@ -11742,6 +11742,11 @@ export default [
           "description": "Subdirectory under the website document root to deploy into. Empty, null or omitted means\nthe document root.",
           "maxLength": 255
         },
+        "source_directory": {
+          "type": "string",
+          "description": "Folder of the repository to deploy instead of the whole repository. Empty or null deploys the\nrepository root. When omitted, the current value is kept (the repository root for new\nsettings). Not used for Node.js websites.",
+          "maxLength": 255
+        },
         "is_enabled": {
           "type": "boolean",
           "description": "Whether pushes to the branch deploy automatically"
@@ -11768,6 +11773,7 @@ export default [
       "repository",
       "branch",
       "directory",
+      "source_directory",
       "is_enabled"
     ],
     "hidden": true

@@ -6655,6 +6655,12 @@ the document root.
        */
       directory?: string;
       /**
+       * Folder of the repository to deploy instead of the whole repository. Empty or null deploys the
+repository root. When omitted, the current value is kept (the repository root for new
+settings). Not used for Node.js websites.
+       */
+      source_directory?: string;
+      /**
        * Whether pushes to the branch deploy automatically
        */
       is_enabled?: boolean;

@@ -4,6 +4,19 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v11.4.1 — 2026-12-16
+
+### Operations
+
+- Changed the input schema and bodyParameters of `hosting_git_update-auto-deployment-settings`
+
+### Also in this release
+
+- Bundled agent skills: 15 files
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Other files: `src/core/skills.js`, `src/core/skills.ts`
+- Build and packaging: `types.d.ts`
+
 ## v11.4.0 — 2026-12-16
 
 ### Operations
