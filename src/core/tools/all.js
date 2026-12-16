@@ -3949,8 +3949,19 @@ export default [
     "path": "/api/v2/direct/verifications/active",
     "inputSchema": {
       "type": "object",
-      "properties": {},
-      "required": []
+      "properties": {
+        "domains": {
+          "type": "array",
+          "description": "Domains to get verification details for, e.g. `domains[]=example.com`.",
+          "items": {
+            "type": "string",
+            "description": "domains parameter"
+          }
+        }
+      },
+      "required": [
+        "domains"
+      ]
     },
     "security": [
       {

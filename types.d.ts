@@ -2151,7 +2151,10 @@ If no matching RRs are found, they are created.
    */
   "domains_verifications_direct": {
     params: {
-
+      /**
+       * Domains to get verification details for, e.g. `domains[]=example.com`.
+       */
+      domains: array;
     };
     response: any; // Response structure will depend on the API
   };

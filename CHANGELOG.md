@@ -4,6 +4,17 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v11.5.1 — 2026-12-16
+
+### Operations
+
+- Changed the input schema of `domains_verifications_direct`
+
+### Also in this release
+
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v11.5.0 — 2026-12-16
 
 No changes to the published artifact.
