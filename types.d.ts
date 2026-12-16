@@ -13587,6 +13587,25 @@ Use this endpoint to view VPS operation history and troubleshoot issues.
   };
 
   /**
+   * Retrieve the action currently running on a specified virtual machine and whether new actions are locked.
+
+`data` is `null` when no action is running. `actions_lock` is `locked` while the virtual machine
+cannot accept a new action.
+
+Use this endpoint before starting a new action, or while waiting for one to finish
+(backups, restores, recreate, etc.).
+   */
+  "vps_actions_ongoing": {
+    params: {
+      /**
+       * Virtual Machine ID
+       */
+      virtualMachineId: number;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Retrieve backups for a specified virtual machine.
 
 Use this endpoint to view available backup points for VPS data recovery.
@@ -13624,6 +13643,52 @@ Use this endpoint to recover VPS data from backup points.
        * Backup ID
        */
       backupId: number;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Remove the CPU limit (throttling) applied to a specified virtual machine after sustained high CPU usage.
+
+Only one manual removal is allowed per 7 days per virtual machine. Once that quota is used, the
+limit is lifted automatically after CPU usage stays well below the limit; no exact time can be given.
+
+Use this endpoint to restore full CPU performance after fixing what caused the high CPU usage.
+
+400 `[VPS:2057]`: no CPU limit is applied to the virtual machine.
+400 `[VPS:2006]`: the manual removal was already used in the last 7 days.
+   */
+  "vps_virtual-machines_remove-cpu-limit": {
+    params: {
+      /**
+       * Virtual Machine ID
+       */
+      virtualMachineId: number;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Retrieve the processes recorded when a specified virtual machine reached high CPU usage.
+
+Returns up to 3 latest snapshots from the last 30 days, newest first. A snapshot is recorded
+when the virtual machine hits high CPU usage (CPU limit applied, or the virtual machine stopped
+or suspended for CPU overuse). Processes of one snapshot share the same `created_at` and are
+ordered by CPU usage, highest first.
+
+This is not live `ps` output, and long command lines are truncated. An empty list means no
+snapshot was recorded in the last 30 days.
+
+Use this endpoint to find which processes caused a CPU limit.
+
+400 `[VPS:2012]`: process snapshots are temporarily unavailable, retry later.
+   */
+  "vps_virtual-machines_cpu-usage-process-snapshots": {
+    params: {
+      /**
+       * Virtual Machine ID
+       */
+      virtualMachineId: number;
     };
     response: any; // Response structure will depend on the API
   };

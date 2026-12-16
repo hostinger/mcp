@@ -4,6 +4,20 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v11.5.2 — 2026-12-16
+
+### Operations
+
+- Added `vps_actions_ongoing` — Get ongoing action
+- Added `vps_virtual-machines_remove-cpu-limit` — Remove CPU limit
+- Added `vps_virtual-machines_cpu-usage-process-snapshots` — Get CPU usage process snapshots
+
+### Also in this release
+
+- Documentation: `README.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v11.5.1 — 2026-12-16
 
 ### Operations

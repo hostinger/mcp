@@ -23680,6 +23680,36 @@ const tools: OpenApiTool[] = [
     "group": "vps"
   },
   {
+    "name": "vps_actions_ongoing",
+    "title": "Get ongoing action",
+    "annotations": {
+      "title": "Get ongoing action",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Retrieve the action currently running on a specified virtual machine and whether new actions are locked.\n\n`data` is `null` when no action is running. `actions_lock` is `locked` while the virtual machine\ncannot accept a new action.\n\nUse this endpoint before starting a new action, or while waiting for one to finish\n(backups, restores, recreate, etc.).",
+    "method": "GET",
+    "path": "/api/vps/v1/virtual-machines/{virtualMachineId}/ongoing-action",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "integer",
+          "description": "Virtual Machine ID"
+        }
+      },
+      "required": [
+        "virtualMachineId"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "vps"
+  },
+  {
     "name": "vps_backups_list",
     "title": "Get backups",
     "annotations": {
@@ -23739,6 +23769,67 @@ const tools: OpenApiTool[] = [
       "required": [
         "virtualMachineId",
         "backupId"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "vps"
+  },
+  {
+    "name": "vps_virtual-machines_remove-cpu-limit",
+    "title": "Remove CPU limit",
+    "annotations": {
+      "title": "Remove CPU limit",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true
+    },
+    "description": "Remove the CPU limit (throttling) applied to a specified virtual machine after sustained high CPU usage.\n\nOnly one manual removal is allowed per 7 days per virtual machine. Once that quota is used, the\nlimit is lifted automatically after CPU usage stays well below the limit; no exact time can be given.\n\nUse this endpoint to restore full CPU performance after fixing what caused the high CPU usage.\n\n400 `[VPS:2057]`: no CPU limit is applied to the virtual machine.\n400 `[VPS:2006]`: the manual removal was already used in the last 7 days.",
+    "method": "DELETE",
+    "path": "/api/vps/v1/virtual-machines/{virtualMachineId}/cpu-limit",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "integer",
+          "description": "Virtual Machine ID"
+        }
+      },
+      "required": [
+        "virtualMachineId"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "vps"
+  },
+  {
+    "name": "vps_virtual-machines_cpu-usage-process-snapshots",
+    "title": "Get CPU usage process snapshots",
+    "annotations": {
+      "title": "Get CPU usage process snapshots",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Retrieve the processes recorded when a specified virtual machine reached high CPU usage.\n\nReturns up to 3 latest snapshots from the last 30 days, newest first. A snapshot is recorded\nwhen the virtual machine hits high CPU usage (CPU limit applied, or the virtual machine stopped\nor suspended for CPU overuse). Processes of one snapshot share the same `created_at` and are\nordered by CPU usage, highest first.\n\nThis is not live `ps` output, and long command lines are truncated. An empty list means no\nsnapshot was recorded in the last 30 days.\n\nUse this endpoint to find which processes caused a CPU limit.\n\n400 `[VPS:2012]`: process snapshots are temporarily unavailable, retry later.",
+    "method": "GET",
+    "path": "/api/vps/v1/virtual-machines/{virtualMachineId}/cpu-usage-processes",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "integer",
+          "description": "Virtual Machine ID"
+        }
+      },
+      "required": [
+        "virtualMachineId"
       ]
     },
     "security": [

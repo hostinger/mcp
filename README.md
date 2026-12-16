@@ -106,7 +106,7 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (549 total)
+- `hostinger-api-mcp` — unified server over every operation (552 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-ai-router-mcp` — 12 operations for ai-router
@@ -121,7 +121,7 @@ This package installs the following MCP server commands:
 - `hostinger-mail-mcp` — 41 operations for mail
 - `hostinger-managed-apps-mcp` — 46 operations for managed-apps
 - `hostinger-reach-mcp` — 78 operations for reach
-- `hostinger-vps-mcp` — 65 operations for vps
+- `hostinger-vps-mcp` — 68 operations for vps
 - `hostinger-wordpress-mcp` — 43 operations for wordpress
 
 Every binary exposes the same seven tools; a scoped binary only searches and executes its own group's operations. `hostinger-api-mcp` remains the backwards-compatible default.
@@ -6411,6 +6411,19 @@ Use this endpoint to view VPS operation history and troubleshoot issues.
 - **Method**: `GET`
 - **Path**: `/api/vps/v1/virtual-machines/{virtualMachineId}/actions`
 
+#### vps_actions_ongoing
+
+Retrieve the action currently running on a specified virtual machine and whether new actions are locked.
+
+`data` is `null` when no action is running. `actions_lock` is `locked` while the virtual machine
+cannot accept a new action.
+
+Use this endpoint before starting a new action, or while waiting for one to finish
+(backups, restores, recreate, etc.).
+
+- **Method**: `GET`
+- **Path**: `/api/vps/v1/virtual-machines/{virtualMachineId}/ongoing-action`
+
 #### vps_backups_list
 
 Retrieve backups for a specified virtual machine.
@@ -6432,6 +6445,40 @@ Use this endpoint to recover VPS data from backup points.
 
 - **Method**: `POST`
 - **Path**: `/api/vps/v1/virtual-machines/{virtualMachineId}/backups/{backupId}/restore`
+
+#### vps_virtual-machines_remove-cpu-limit
+
+Remove the CPU limit (throttling) applied to a specified virtual machine after sustained high CPU usage.
+
+Only one manual removal is allowed per 7 days per virtual machine. Once that quota is used, the
+limit is lifted automatically after CPU usage stays well below the limit; no exact time can be given.
+
+Use this endpoint to restore full CPU performance after fixing what caused the high CPU usage.
+
+400 `[VPS:2057]`: no CPU limit is applied to the virtual machine.
+400 `[VPS:2006]`: the manual removal was already used in the last 7 days.
+
+- **Method**: `DELETE`
+- **Path**: `/api/vps/v1/virtual-machines/{virtualMachineId}/cpu-limit`
+
+#### vps_virtual-machines_cpu-usage-process-snapshots
+
+Retrieve the processes recorded when a specified virtual machine reached high CPU usage.
+
+Returns up to 3 latest snapshots from the last 30 days, newest first. A snapshot is recorded
+when the virtual machine hits high CPU usage (CPU limit applied, or the virtual machine stopped
+or suspended for CPU overuse). Processes of one snapshot share the same `created_at` and are
+ordered by CPU usage, highest first.
+
+This is not live `ps` output, and long command lines are truncated. An empty list means no
+snapshot was recorded in the last 30 days.
+
+Use this endpoint to find which processes caused a CPU limit.
+
+400 `[VPS:2012]`: process snapshots are temporarily unavailable, retry later.
+
+- **Method**: `GET`
+- **Path**: `/api/vps/v1/virtual-machines/{virtualMachineId}/cpu-usage-processes`
 
 #### vps_virtual-machines_set-hostname
 
