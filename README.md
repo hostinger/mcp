@@ -106,7 +106,7 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (552 total)
+- `hostinger-api-mcp` — unified server over every operation (555 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-ai-router-mcp` — 12 operations for ai-router
@@ -117,7 +117,7 @@ This package installs the following MCP server commands:
 - `hostinger-feedback-mcp` — 2 operations for feedback
 - `hostinger-gpu-mcp` — 12 operations for gpu
 - `hostinger-horizons-mcp` — 11 operations for horizons
-- `hostinger-hosting-mcp` — 74 operations for hosting
+- `hostinger-hosting-mcp` — 77 operations for hosting
 - `hostinger-mail-mcp` — 41 operations for mail
 - `hostinger-managed-apps-mcp` — 46 operations for managed-apps
 - `hostinger-reach-mcp` — 78 operations for reach
@@ -3966,6 +3966,58 @@ minute per API client (429 above that).
 
 - **Method**: `POST`
 - **Path**: `/api/hosting/v1/accounts/{username}/ssh/enable`
+
+#### hosting_ssh_list-keys
+
+Lists the SSH public keys that can log in to the hosting account over SSH and SFTP, with the
+name each key is deleted by. These are login keys for the account, not the deploy key of
+`Get Git SSH public key`.
+
+Keys found on the server that were not added through hPanel or the API are listed too,
+named `Default-1`, `Default-2` and so on, with `created_at` null. Logging in with a key also
+needs SSH access to be on: check `Get SSH access status`.
+
+Returns 404 when the hosting account does not exist or does not belong to the customer.
+
+- **Method**: `GET`
+- **Path**: `/api/hosting/v1/accounts/{username}/ssh/keys`
+
+#### hosting_ssh_add-key
+
+Authorizes an SSH public key to log in to the hosting account over SSH and SFTP without a
+password, and returns the stored key. Confirm with the user before calling it, because
+whoever holds the matching private key gets shell access to the account and its files.
+
+Send only the public key (one line, as in a `.pub` file). Never ask the user for, send or
+show a private key. Only ssh-ed25519, ecdsa-sha2-nistp256 and ssh-rsa of at least 3072 bits
+are accepted; DSA keys and shorter RSA keys are refused. Logging in with the key also needs
+SSH access to be on: check `Get SSH access status`.
+
+Returns 422 when the key is not a valid or strong enough public key, when the account
+already has the same key or a key with the same name, on free trial plans, when the account
+is disabled and for demo accounts. Returns 404 when the hosting account does not exist or
+does not belong to the customer. Adding and deleting keys share one limit of 10 calls per
+minute per API client (429 above that).
+
+- **Method**: `POST`
+- **Path**: `/api/hosting/v1/accounts/{username}/ssh/keys`
+
+#### hosting_ssh_delete-key
+
+Removes an SSH public key from the hosting account, so it can no longer log in over SSH and
+SFTP. Confirm with the user before calling it, because anyone using that key, including the
+user, loses access with it.
+
+Identify the key with the required `name` query parameter, exactly as returned by
+`List SSH keys`. When no key has that name the call succeeds and changes nothing, so list
+the keys first.
+
+Returns 422 on free trial plans and for demo accounts. Returns 404 when the hosting account
+does not exist or does not belong to the customer. Adding and deleting keys share one limit
+of 10 calls per minute per API client (429 above that).
+
+- **Method**: `DELETE`
+- **Path**: `/api/hosting/v1/accounts/{username}/ssh/keys`
 
 #### hosting_ssh_status
 

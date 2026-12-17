@@ -4,6 +4,21 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v11.6.0 — 2026-12-17
+
+### Operations
+
+- Added `hosting_ssh_list-keys` — List SSH keys
+- Added `hosting_ssh_add-key` — Add SSH key
+- Added `hosting_ssh_delete-key` — Delete SSH key
+
+### Also in this release
+
+- Documentation: `README.md`
+- Bundled agent skills: `skills/headless/VERSION`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v11.5.3 — 2026-12-16
 
 ### Also in this release

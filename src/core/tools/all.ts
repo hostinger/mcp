@@ -14360,6 +14360,119 @@ const tools: OpenApiTool[] = [
     "group": "hosting"
   },
   {
+    "name": "hosting_ssh_list-keys",
+    "title": "List SSH keys",
+    "annotations": {
+      "title": "List SSH keys",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Lists the SSH public keys that can log in to the hosting account over SSH and SFTP, with the\nname each key is deleted by. These are login keys for the account, not the deploy key of\n`Get Git SSH public key`.\n\nKeys found on the server that were not added through hPanel or the API are listed too,\nnamed `Default-1`, `Default-2` and so on, with `created_at` null. Logging in with a key also\nneeds SSH access to be on: check `Get SSH access status`.\n\nReturns 404 when the hosting account does not exist or does not belong to the customer.",
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/{username}/ssh/keys",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
+        }
+      },
+      "required": [
+        "username"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "hosting"
+  },
+  {
+    "name": "hosting_ssh_add-key",
+    "title": "Add SSH key",
+    "annotations": {
+      "title": "Add SSH key",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Authorizes an SSH public key to log in to the hosting account over SSH and SFTP without a\npassword, and returns the stored key. Confirm with the user before calling it, because\nwhoever holds the matching private key gets shell access to the account and its files.\n\nSend only the public key (one line, as in a `.pub` file). Never ask the user for, send or\nshow a private key. Only ssh-ed25519, ecdsa-sha2-nistp256 and ssh-rsa of at least 3072 bits\nare accepted; DSA keys and shorter RSA keys are refused. Logging in with the key also needs\nSSH access to be on: check `Get SSH access status`.\n\nReturns 422 when the key is not a valid or strong enough public key, when the account\nalready has the same key or a key with the same name, on free trial plans, when the account\nis disabled and for demo accounts. Returns 404 when the hosting account does not exist or\ndoes not belong to the customer. Adding and deleting keys share one limit of 10 calls per\nminute per API client (429 above that).",
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/{username}/ssh/keys",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name for the key, unique within the hosting account (compared without case).",
+          "maxLength": 255
+        },
+        "public_key": {
+          "type": "string",
+          "description": "SSH public key in OpenSSH format on one line, as in a `.pub` file: ssh-ed25519, ecdsa-sha2-nistp256 or ssh-rsa of at least 3072 bits. Never send a private key.",
+          "maxLength": 16384
+        }
+      },
+      "required": [
+        "username",
+        "name",
+        "public_key"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "hosting",
+    "bodyParameters": [
+      "name",
+      "public_key"
+    ]
+  },
+  {
+    "name": "hosting_ssh_delete-key",
+    "title": "Delete SSH key",
+    "annotations": {
+      "title": "Delete SSH key",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true
+    },
+    "description": "Removes an SSH public key from the hosting account, so it can no longer log in over SSH and\nSFTP. Confirm with the user before calling it, because anyone using that key, including the\nuser, loses access with it.\n\nIdentify the key with the required `name` query parameter, exactly as returned by\n`List SSH keys`. When no key has that name the call succeeds and changes nothing, so list\nthe keys first.\n\nReturns 422 on free trial plans and for demo accounts. Returns 404 when the hosting account\ndoes not exist or does not belong to the customer. Adding and deleting keys share one limit\nof 10 calls per minute per API client (429 above that).",
+    "method": "DELETE",
+    "path": "/api/hosting/v1/accounts/{username}/ssh/keys",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the key to delete, exactly as returned by `List SSH keys`.",
+          "maxLength": 255
+        }
+      },
+      "required": [
+        "username",
+        "name"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "hosting"
+  },
+  {
     "name": "hosting_ssh_status",
     "title": "Get SSH access status",
     "annotations": {
