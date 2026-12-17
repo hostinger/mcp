@@ -130,6 +130,8 @@ export const META_TOOLS = [
 
 const byteOrder = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
+const words = (text: string): string[] => text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+
 function toSummary(op: CatalogOperation): OperationSummary {
   return {
     operation: op.name,
@@ -145,11 +147,12 @@ function toSummary(op: CatalogOperation): OperationSummary {
 
 export function searchOperations(operations: CatalogOperation[], query: unknown, limit: unknown = DEFAULT_SEARCH_LIMIT): OperationSummary[] {
   if (typeof query !== 'string') throw new ToolInputError('query must be a string');
-  const tokens = query.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  const tokens = words(query);
   if (tokens.length === 0) throw new ToolInputError('query must contain at least one letter or digit');
   if (typeof limit !== 'number' || !Number.isInteger(limit) || limit < 1 || limit > MAX_SEARCH_LIMIT) {
     throw new ToolInputError(`limit must be an integer from 1 to ${MAX_SEARCH_LIMIT}`);
   }
+  const askedNames = query.toLowerCase().split(/[^a-z0-9_-]+/).filter(Boolean);
 
   // Hidden operations stay executable (findOperation does not look at the flag) but are
   // never offered, so the model is steered to their replacement.
@@ -167,10 +170,20 @@ export function searchOperations(operations: CatalogOperation[], query: unknown,
         if (title.includes(t)) score += 2;
         if (description.includes(t)) score += 1;
       }
-      return { op, score };
+      const resource = name.split('_')[1] ?? '';
+      const askedGroupWords: string[] = tokens.some(t => resource.includes(t)) ? tokens : [];
+      return {
+        op,
+        score,
+        isAskedByName: askedNames.includes(name),
+        unaskedGroupWords: words(group).filter(word => !askedGroupWords.includes(word)).length,
+      };
     })
     .filter(s => s.score > 0)
-    .sort((a, b) => b.score - a.score || byteOrder(a.op.name, b.op.name))
+    .sort((a, b) => Number(b.isAskedByName) - Number(a.isAskedByName)
+      || b.score - a.score
+      || a.unaskedGroupWords - b.unaskedGroupWords
+      || byteOrder(a.op.name, b.op.name))
     .slice(0, limit)
     .map(s => toSummary(s.op));
 }

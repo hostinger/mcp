@@ -4,6 +4,13 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v11.9.1 — 2026-12-17
+
+### Also in this release
+
+- Bundled agent skills: `skills/headless/VERSION`
+- Request handling and authentication: `src/core/catalog.js`, `src/core/catalog.ts`
+
 ## v11.9.0 — 2026-12-17
 
 ### Operations
