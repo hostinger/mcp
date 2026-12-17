@@ -106,7 +106,7 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (555 total)
+- `hostinger-api-mcp` — unified server over every operation (557 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-ai-router-mcp` — 12 operations for ai-router
@@ -117,7 +117,7 @@ This package installs the following MCP server commands:
 - `hostinger-feedback-mcp` — 2 operations for feedback
 - `hostinger-gpu-mcp` — 12 operations for gpu
 - `hostinger-horizons-mcp` — 11 operations for horizons
-- `hostinger-hosting-mcp` — 77 operations for hosting
+- `hostinger-hosting-mcp` — 79 operations for hosting
 - `hostinger-mail-mcp` — 41 operations for mail
 - `hostinger-managed-apps-mcp` — 46 operations for managed-apps
 - `hostinger-reach-mcp` — 78 operations for reach
@@ -3131,8 +3131,74 @@ from when.
 Use `types` to list only snapshots of some types, e.g. `types=files,databases`. The list
 holds no download links.
 
+To restore from a snapshot, pass its `archive_id` and `snapshot_id` to `Restore files from
+backup` or `Restore database from backup`.
+
 - **Method**: `GET`
 - **Path**: `/api/hosting/v1/accounts/{username}/backups/snapshots`
+
+#### hosting_backups_restore-database-from
+
+Restores one database of the hosting account from a `databases` backup snapshot,
+replacing its current content. Everything written to the database since the snapshot
+(new posts, orders, users, settings) is lost. Confirm with the user before calling it:
+tell them which database will be restored and from which snapshot date.
+
+It restores no files, so website files (themes, plugins, uploads, wp-config.php) stay as
+they are now. For a full website restore, also call `Restore files from backup`.
+
+Take `archive_id` and `snapshot_id` of a `databases` snapshot from `List backup snapshots`
+(`types=databases`); `database_name` is that snapshot's `name` up to its first dot, e.g.
+`u123456789_wordpress`. A database that no longer exists is recreated only while the
+account is below its plan's database limit.
+
+The restore runs in the background: the response returns right away with the restore
+`id`. Poll `List account backup restores` every minute or so and find the restore by that
+`id` until its status is `completed` or `failed` (with the reason in `error`). Do not
+start the restore again while it is `processing`.
+
+Only one restore of an account can run at a time: while any restore is `processing` the
+endpoint returns 409. Returns 404 when the snapshot is not a `databases` snapshot of the
+account, and 422 when `database_name` does not match the snapshot, when the database
+limit is reached, for demo accounts and for accounts being transferred or removed. Files
+and database restores share one limit of 10 calls per minute (429 above that).
+Provide the hosting account username in the path; it can be obtained from
+`hosting_websites_list` (the `username` field).
+
+- **Method**: `POST`
+- **Path**: `/api/hosting/v1/accounts/{username}/backups/restores/databases`
+
+#### hosting_backups_restore-files-from
+
+Restores selected files and directories of the hosting account from a `files` backup
+snapshot, overwriting their current content. Changes made to those files since the
+snapshot are lost. Confirm with the user before calling it: tell them which paths will be
+restored and from which snapshot date.
+
+It restores no database, so database content (WordPress posts, orders, users, settings)
+stays as it is now. For a full website restore, also call `Restore database from backup`.
+
+Take `archive_id` and `snapshot_id` of a `files` snapshot from `List backup snapshots`
+(`types=files`). Each path starts with the account username, e.g.
+`u123456789/domains/example.com/public_html/`; directories end with `/`. The API cannot
+list a snapshot's contents, so pass only paths that existed when the snapshot was taken: a
+missing path fails the whole restore, and that shows only later as `failed` in
+`List account backup restores`.
+
+The restore runs in the background: the response returns right away with the restore
+`id`. Poll `List account backup restores` every minute or so and find the restore by that
+`id` until its status is `completed` or `failed` (with the reason in `error`). Do not
+start the restore again while it is `processing`.
+
+Only one restore of an account can run at a time: while any restore is `processing` the
+endpoint returns 409. Returns 404 when the snapshot is not a `files` snapshot of the
+account, and 422 for demo accounts and accounts being transferred or removed. Files and
+database restores share one limit of 10 calls per minute (429 above that).
+Provide the hosting account username in the path; it can be obtained from
+`hosting_websites_list` (the `username` field).
+
+- **Method**: `POST`
+- **Path**: `/api/hosting/v1/accounts/{username}/backups/restores/files`
 
 #### hosting_websites_generate-images
 

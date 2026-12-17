@@ -4,6 +4,20 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v11.11.0 — 2026-12-17
+
+### Operations
+
+- Added `hosting_backups_restore-database-from` — Restore database from backup
+- Added `hosting_backups_restore-files-from` — Restore files from backup
+- Changed the description of `hosting_backups_list-snapshots`
+
+### Also in this release
+
+- Documentation: `README.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v11.10.1 — 2026-12-17
 
 ### Also in this release

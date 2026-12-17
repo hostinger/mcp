@@ -892,7 +892,7 @@ const tools: OpenApiTool[] = [
       "idempotentHint": true,
       "openWorldHint": false
     },
-    "description": "Returns the snapshots of the hosting account's backups from the last 49 days, newest first.\nA backup is taken of the whole account at a point in time; each snapshot of it holds the\nfiles of the account or one database. Use it to tell which backups exist, of which type and\nfrom when.\n\nUse `types` to list only snapshots of some types, e.g. `types=files,databases`. The list\nholds no download links.",
+    "description": "Returns the snapshots of the hosting account's backups from the last 49 days, newest first.\nA backup is taken of the whole account at a point in time; each snapshot of it holds the\nfiles of the account or one database. Use it to tell which backups exist, of which type and\nfrom when.\n\nUse `types` to list only snapshots of some types, e.g. `types=files,databases`. The list\nholds no download links.\n\nTo restore from a snapshot, pass its `archive_id` and `snapshot_id` to `Restore files from\nbackup` or `Restore database from backup`.",
     "method": "GET",
     "path": "/api/hosting/v1/accounts/{username}/backups/snapshots",
     "inputSchema": {
@@ -925,6 +925,116 @@ const tools: OpenApiTool[] = [
       }
     ],
     "group": "hosting"
+  },
+  {
+    "name": "hosting_backups_restore-database-from",
+    "title": "Restore database from backup",
+    "annotations": {
+      "title": "Restore database from backup",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
+    },
+    "description": "Restores one database of the hosting account from a `databases` backup snapshot,\nreplacing its current content. Everything written to the database since the snapshot\n(new posts, orders, users, settings) is lost. Confirm with the user before calling it:\ntell them which database will be restored and from which snapshot date.\n\nIt restores no files, so website files (themes, plugins, uploads, wp-config.php) stay as\nthey are now. For a full website restore, also call `Restore files from backup`.\n\nTake `archive_id` and `snapshot_id` of a `databases` snapshot from `List backup snapshots`\n(`types=databases`); `database_name` is that snapshot's `name` up to its first dot, e.g.\n`u123456789_wordpress`. A database that no longer exists is recreated only while the\naccount is below its plan's database limit.\n\nThe restore runs in the background: the response returns right away with the restore\n`id`. Poll `List account backup restores` every minute or so and find the restore by that\n`id` until its status is `completed` or `failed` (with the reason in `error`). Do not\nstart the restore again while it is `processing`.\n\nOnly one restore of an account can run at a time: while any restore is `processing` the\nendpoint returns 409. Returns 404 when the snapshot is not a `databases` snapshot of the\naccount, and 422 when `database_name` does not match the snapshot, when the database\nlimit is reached, for demo accounts and for accounts being transferred or removed. Files\nand database restores share one limit of 10 calls per minute (429 above that).\nProvide the hosting account username in the path; it can be obtained from\n`hosting_websites_list` (the `username` field).",
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/{username}/backups/restores/databases",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
+        },
+        "archive_id": {
+          "type": "string",
+          "description": "`archive_id` of a `databases` snapshot, as returned by `List backup snapshots`"
+        },
+        "snapshot_id": {
+          "type": "string",
+          "description": "`snapshot_id` of the same `databases` snapshot, as returned by `List backup snapshots`"
+        },
+        "database_name": {
+          "type": "string",
+          "description": "Database stored in the snapshot: the snapshot `name` up to its first dot, e.g. `u123456789_wordpress` for `u123456789_wordpress.20261104194506.sql.gz`"
+        }
+      },
+      "required": [
+        "username",
+        "archive_id",
+        "snapshot_id",
+        "database_name"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "hosting",
+    "bodyParameters": [
+      "archive_id",
+      "snapshot_id",
+      "database_name"
+    ]
+  },
+  {
+    "name": "hosting_backups_restore-files-from",
+    "title": "Restore files from backup",
+    "annotations": {
+      "title": "Restore files from backup",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
+    },
+    "description": "Restores selected files and directories of the hosting account from a `files` backup\nsnapshot, overwriting their current content. Changes made to those files since the\nsnapshot are lost. Confirm with the user before calling it: tell them which paths will be\nrestored and from which snapshot date.\n\nIt restores no database, so database content (WordPress posts, orders, users, settings)\nstays as it is now. For a full website restore, also call `Restore database from backup`.\n\nTake `archive_id` and `snapshot_id` of a `files` snapshot from `List backup snapshots`\n(`types=files`). Each path starts with the account username, e.g.\n`u123456789/domains/example.com/public_html/`; directories end with `/`. The API cannot\nlist a snapshot's contents, so pass only paths that existed when the snapshot was taken: a\nmissing path fails the whole restore, and that shows only later as `failed` in\n`List account backup restores`.\n\nThe restore runs in the background: the response returns right away with the restore\n`id`. Poll `List account backup restores` every minute or so and find the restore by that\n`id` until its status is `completed` or `failed` (with the reason in `error`). Do not\nstart the restore again while it is `processing`.\n\nOnly one restore of an account can run at a time: while any restore is `processing` the\nendpoint returns 409. Returns 404 when the snapshot is not a `files` snapshot of the\naccount, and 422 for demo accounts and accounts being transferred or removed. Files and\ndatabase restores share one limit of 10 calls per minute (429 above that).\nProvide the hosting account username in the path; it can be obtained from\n`hosting_websites_list` (the `username` field).",
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/{username}/backups/restores/files",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
+        },
+        "archive_id": {
+          "type": "string",
+          "description": "`archive_id` of a `files` snapshot, as returned by `List backup snapshots`"
+        },
+        "snapshot_id": {
+          "type": "string",
+          "description": "`snapshot_id` of the same `files` snapshot, as returned by `List backup snapshots`"
+        },
+        "paths": {
+          "type": "array",
+          "description": "Files and directories to restore. Each path starts with the account username followed by `/`, directories end with `/`, and no path contains `..`.",
+          "minItems": 1,
+          "maxItems": 500,
+          "items": {
+            "type": "string",
+            "description": "paths parameter"
+          }
+        }
+      },
+      "required": [
+        "username",
+        "archive_id",
+        "snapshot_id",
+        "paths"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "hosting",
+    "bodyParameters": [
+      "archive_id",
+      "snapshot_id",
+      "paths"
+    ]
   },
   {
     "name": "hosting_cache_clear-website",
