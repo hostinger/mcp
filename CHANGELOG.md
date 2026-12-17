@@ -4,6 +4,19 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v11.7.0 — 2026-12-17
+
+### Operations
+
+- Changed the input schema of `billing_catalog_list`
+- Changed the description of `billing_orders_create-purchase`
+
+### Also in this release
+
+- Documentation: `README.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v11.6.0 — 2026-12-17
 
 ### Operations
