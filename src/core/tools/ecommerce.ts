@@ -26,7 +26,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List changelog and roadmap entries (what's new, what's coming)",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "topic": "common",
     "description": "What's new and what's coming at Hostinger: list entries of the public Hostinger changelog (release notes, product updates, recent changes, new features and improvements) and of the public roadmap (upcoming features not released yet). Released entries come newest first; upcoming items come soonest expected release first. Reads released changelog entries by default; pick upcoming for the roadmap or all for both. Filter by product or date. Each entry has its title, summary, product, URL, status (released or upcoming), and plan when the entry states one; released entries have their date, upcoming items their expected release date when set. Needs no API token.",
@@ -77,7 +79,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List discounts",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "List a store's discounts. Filter by free text over code and name, or by disabled state.\nAmounts for fixed discounts are integers in the smallest currency unit; percentage\ndiscounts carry a whole-number value between 1 and 100.",
     "method": "GET",
@@ -123,7 +127,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Create a discount",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Create a discount for a store. Fixed discounts take an amount in the smallest currency\nunit (e.g. $10 is 1000); percentage discounts take a whole-number value between 1 and 100.\nFree-shipping discounts ignore value. Returns the created discount.",
     "method": "POST",
@@ -226,7 +232,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Email invoice archive",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Email the store owner a link to a ZIP of the invoices the store issued from `from` to `to`\n(inclusive days): the stored PDFs, cancellation documents included, and a CSV register with each\ninvoice's buyer and net, tax and gross per tax rate. Returns at once; the emailed link works for 48\nhours. It does not return the archive or the link and emails no one but the owner. A range spans at\nmost 366 days and 10000 invoices. 400 codes: invoice_archive_range_too_long,\ninvoice_archive_no_documents, invoice_archive_too_many_documents. 409 invoice_archive_no_owner_email.\nErrors return the upstream code in `message`, as `[Ecommerce:<code>] <reason>`.",
     "method": "POST",
@@ -275,7 +283,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get custom storefront setup instructions",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve step-by-step setup instructions, formatted as Markdown, for connecting a custom sales\nchannel to your store and keeping your catalog, orders, shipping and payments in sync through\nthe Ecommerce API.",
     "method": "GET",
@@ -298,7 +308,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Cancel an order",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Cancel the order and optionally email the customer. Returns the updated order summary.",
     "method": "POST",
@@ -340,7 +352,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Create order downloads link",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Return a link to the buyer's download page for one order with digital products, to see what the\nbuyer sees or to paste into a reply to them. Sends nothing. The page shows the order's real state:\nits files when paid, otherwise that it is not paid, refunded or canceled. Each file's download\nperiod counts from when this link is created. The link works for one year and anyone with it can\ndownload the files. 409 order_digital_items_missing: the order has no digital products. Errors\nreturn the upstream code in `message`, as `[Ecommerce:<code>] <reason>`.",
     "method": "POST",
@@ -375,7 +389,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Fulfil an order",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Create a fulfilment for the order and attach tracking in one call. Omit items to fulfil\nevery remaining unfulfilled item. Returns the updated order summary.",
     "method": "POST",
@@ -453,7 +469,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List order invoices",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "List the invoices issued for an order, oldest first, with each one's number, type, issue date and\ncancellation date. An empty list means the order has no invoice yet. Returns no PDF and issues,\ncancels or sends nothing.",
     "method": "GET",
@@ -488,7 +506,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List store orders",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "List a store's orders newest first as summaries. Filter by status, payment or fulfilment\nstatus, customer email, order number or a free-text query. Amounts are in the smallest\ncurrency unit. Retrieve a single order for its line items, addresses and fulfilments.",
     "method": "GET",
@@ -594,7 +614,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Resend order digital products email",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Email the customer of one paid order the download links of its digital products again, with fresh\nlinks, to the address on the order and in the language they checked out in. Sends only the digital\nproducts email, never the order confirmation, and cannot send to another address. An email cannot be\nunsent. 409 codes: order_email_missing, order_digital_items_missing, order_not_paid (unpaid,\nrefunded or canceled). 429 order_digital_email_resend_rate_limited: at most 5 resends per order in\n10 minutes; wait instead of retrying. Returns the address the email was sent to. Errors return the\nupstream code in `message`, as `[Ecommerce:<code>] <reason>`.",
     "method": "POST",
@@ -629,7 +651,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Retrieve an order",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve one order in full: line items (each with the id the fulfil endpoint needs),\naddresses, the totals breakdown and fulfilments with tracking. Amounts are in the\nsmallest currency unit.",
     "method": "GET",
@@ -664,8 +688,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Update order tracking",
       "readOnlyHint": false,
-      "destructiveHint": true,
-      "idempotentHint": true
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Replace the tracking numbers and URLs of one fulfilment of an order. Use it to add or correct\ntracking after fulfilment instead of cancelling and fulfilling again, which emails the customer a\nsecond shipping confirmation. `tracking` is the complete list: numbers left out are removed. The\ncustomer is emailed the new tracking unless `notify_customer` is false. Omit `fulfillment_id` unless\nthe order has several fulfilments that are not canceled (otherwise 409); take the ID from the order\ndetail `fulfillments`. Tracking that TikTok Shop, Shiprocket, Printful or a bought shipping label\nsupplies cannot be edited (409). Returns the updated order detail. Errors return the upstream code\nin `message`, as `[Ecommerce:<code>] <reason>`.",
     "method": "PUT",
@@ -741,7 +766,8 @@ const tools: OpenApiTool[] = [
       "title": "Disable test payment method",
       "readOnlyHint": false,
       "destructiveHint": true,
-      "idempotentHint": true
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Disable the test payment method so shoppers can no longer place orders without paying. The owner\ncan enable it again in the store admin. 404 when the store has no test payment method.",
     "method": "DELETE",
@@ -771,7 +797,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Enable manual payment method",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Enable a manual payment method so the store can accept orders without an online payment provider.",
     "method": "POST",
@@ -809,7 +837,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Create a payment provider connect link",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Create an onboarding link for connecting a payment gateway to the store. Returns the gateway\nonboarding URL for the merchant to open and a deep-link into the store admin.",
     "method": "POST",
@@ -844,7 +874,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List store payment providers",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "List a store's payment providers, split into providers already connected to the store and\ngateways available to install. Never exposes gateway credentials, secrets, or configuration.",
     "method": "GET",
@@ -878,7 +910,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get Printful connection",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Report whether the store is connected to Printful (print on demand) and the product sync status of\neach connection. Printful cannot be connected through the API: when `connected` is false, or a\nconnection has `requires_reauth` true, send the owner `admin_url` to connect or reconnect it in the\nstore admin, then call this again to confirm. Call it after starting a Printful product sync to see\nwhen the sync finished.",
     "method": "GET",
@@ -908,7 +942,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List Printful product suggestions",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "List up to three of Printful's bestselling catalog products, one per category, with their image,\ncolors and sizes. The list is empty when the store has not connected Printful or Printful cannot be\nreached. Products cannot be designed or added through the API: the owner designs them in Printful,\nthen a Printful product sync brings them into the store.",
     "method": "GET",
@@ -938,7 +974,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Sync products from Printful",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Start a background sync of the products Printful still lists for the store. New products are added\nas active until the store reaches its plan's product limit (the rest are skipped), and are skipped\naltogether when the plan does not allow print-on-demand products. Changed products are updated, and\nvariants removed from a listed product are deleted (the product too once no variants are left). It\nreturns at once; get the Printful connection to see when it finished. 400 `printful_not_connected`:\nPrintful is not connected. 400 `printful_reauth_required`: Printful rejected the connection; send\nthe owner `admin_url` from the Printful connection to reconnect it. 409 `printful_sync_in_progress`:\na sync is already running. Errors return the upstream code in `message`, as `[Ecommerce:<code>]\n<reason>`.",
     "method": "POST",
@@ -968,7 +1006,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Change product type",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Change existing products between physical, service and digital, keeping their ID, name, description,\nmedia, prices and links. Changes all listed products or none: if any is blocked (more than one\nvariant to digital, a free price to physical or service) nothing changes and 400\nproduct_type_change_blocked is returned; preview the change first to see the reasons per product.\nProducts leave sales channels that do not sell the new type, and a product turning digital without a\nfile becomes Inactive. Booking, subscription, print on demand, gift card and donation products are\nnot supported. 402 product_type_not_allowed: the store's plan does not allow the type. 409\nproduct_type_change_conflict: a product changed type at the same time; retry. Errors return the\nupstream code in `message`, as `[Ecommerce:<code>] <reason>`.",
     "method": "POST",
@@ -1023,7 +1063,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Create a product image upload URL",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Returns a signed URL to upload a product image to (multipart/form-data POST). Then call the\nattach-image endpoint with the returned object_name to scan and attach it to the product.",
     "method": "POST",
@@ -1059,7 +1101,8 @@ const tools: OpenApiTool[] = [
       "title": "Delete a product",
       "readOnlyHint": false,
       "destructiveHint": true,
-      "idempotentHint": true
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Delete a product and its variants from the store. A subscription product with active\nsubscribers is archived instead of deleted so its data stays available.",
     "method": "DELETE",
@@ -1094,8 +1137,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Update a product",
       "readOnlyHint": false,
-      "destructiveHint": true,
-      "idempotentHint": true
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Update a product's name, description, status, SEO settings or collections. Set status to\npublished to make it buyable, draft to hide it, or archived to retire it. SEO settings (title,\ndescription, slug) left out keep their values. collection_changes adds or removes collections\nwithout touching the others. Variants, prices and inventory are managed through the variant\nendpoints, not here. Returns the updated product summary.",
     "method": "PATCH",
@@ -1224,7 +1268,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Create digital product",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Create a published digital product with a single variant and an optional external download link.",
     "method": "POST",
@@ -1289,7 +1335,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Create product export link",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Create a download link for a CSV of every product in the store, in any status or type, with one row\nper variant, for a backup, a spreadsheet copy or moving the catalogue elsewhere. The export always\ncovers the whole store and cannot be filtered; editing the file changes nothing in the store. The\nlink works for 15 minutes and at most 3 downloads. 429 product_export_cooldown: an export link was\ncreated moments ago or an export is downloading; try again later instead of retrying in a loop.\nErrors return the upstream code in `message`, as `[Ecommerce:<code>] <reason>`.",
     "method": "POST",
@@ -1319,7 +1367,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List products",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "List a store's products newest first as lean summaries (name, status, thumbnail, variant\ncount and price range). Prices are integers in the smallest currency unit and live on\nvariants. Filter by status, free text or a set of product ids. Use include=variants to\nembed each product's variants with prices and inventory, and include=media to embed its media.",
     "method": "GET",
@@ -1392,7 +1442,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Create physical product",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Create a published physical product with a single variant priced in the store currency.",
     "method": "POST",
@@ -1477,7 +1529,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Preview product type change",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Show, without changing anything, what changing products between physical, service and digital would\ndo: which are blocked and why, which become Inactive, which sales channels they leave and which data\nstays stored but unused. Call it before changing the type. Booking, subscription, print on demand,\ngift card and donation products are not supported. 402 product_type_not_allowed: the store's plan\ndoes not allow the type. Errors return the upstream code in `message`, as `[Ecommerce:<code>]\n<reason>`.",
     "method": "POST",
@@ -1532,7 +1586,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Sort all products",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Set how the store's All products list (the whole catalogue, not one category) is ordered: `sort`\npicks a sort (title, price, inventory, date added or bestsellers) or `custom` for the hand-arranged\norder, and `moves` place products right after another one. Choosing a sort keeps the hand-arranged\norder, so `custom` brings it back. `moves` act on the order currently shown (the sent `sort`, else\nthe store's sort, else the hand-arranged order), save the result as the new hand-arranged order and\nswitch the list to `custom`. Returns the sort now in effect.",
     "method": "POST",
@@ -1606,7 +1662,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Upload and attach a product image",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Fetch a raster image (JPEG, PNG, GIF or WebP, max 15MB) from a URL and attach it to a product in a\nsingle call. Image downloads require HTTPS on port 443 without embedded credentials. At most one redirect\nis allowed, and its destination must meet the same requirements. Private or reserved network\ndestinations, unsupported URLs and longer redirect chains are rejected. The image is virus-scanned\nand validated by content, then stored on the CDN. Set is_thumbnail to make it the product's primary image.",
     "method": "POST",
@@ -1660,7 +1718,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List sales channels",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "List a store's active sales channels with their full metadata.",
     "method": "GET",
@@ -1690,7 +1750,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Create a sales channel",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Create a sales channel for a store. A \"custom\" channel is headless: build your own frontend and keep\nyour catalog, orders, shipping and payments in sync through the Ecommerce API. A \"quick-link\" channel\nis a hosted one-page store whose handle is auto-generated.",
     "method": "POST",
@@ -1744,8 +1806,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Update sales channel",
       "readOnlyHint": false,
-      "destructiveHint": true,
-      "idempotentHint": true
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Update a custom sales channel. The merchant-facing `name` and the public `url`\n(returned as the channel `domain`) can be changed. Pass `null` to clear a value.",
     "method": "PATCH",
@@ -1794,7 +1857,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List shipping providers",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "List who can deliver a shipping rate of this store: `manual` (the store's own rate) and the carriers\navailable for the store's country, e.g. Omniva or LP Express. Pass an `id` as `provider_id` when\ncreating or updating a shipping rate. Connecting a carrier account is done in the store admin.",
     "method": "GET",
@@ -1824,8 +1889,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Update a shipping rate",
       "readOnlyHint": false,
-      "destructiveHint": true,
-      "idempotentHint": true
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Change a rate of a shipping zone. Omitted fields keep their value. The subtotal and weight\nconditions are replaced as a whole when any of them is sent: send every condition the rate should\nkeep, because an omitted one is removed and the rate is then offered to more carts. Amounts are in\nthe smallest currency unit, weights in grams. 400 codes: shipping_rate_provider_unavailable,\nshipping_rate_name_required (moving a carrier rate to `manual` without a name). 404:\nshipping_zone_not_found, shipping_rate_not_found. 409: shipping_rate_provider_managed (the rate\nbelongs to a provider changed only in the store admin). Errors return the upstream code in\n`message`, as `[Ecommerce:<code>] <reason>`.",
     "method": "PATCH",
@@ -1914,7 +1980,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Create a shipping rate",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Add a flat shipping rate to a shipping zone. Shoppers in the zone's countries can pick it at\ncheckout. Amounts are in the smallest unit of the zone currency and weights in grams. Limit the rate\nto a cart subtotal range or a cart weight range, not both. `preselected: true` makes it the default\nand clears the default from other rates whose subtotal range overlaps. Carrier rates use a\n`provider_id` from the shipping providers list; prices calculated by a carrier at checkout are not\nsupported. 400 codes: shipping_rate_provider_unavailable. 404: shipping_zone_not_found. 409:\nshipping_rate_limit_reached (a zone holds at most 25 rates). Errors return the upstream code in\n`message`, as `[Ecommerce:<code>] <reason>`.",
     "method": "POST",
@@ -1999,7 +2067,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Set store shipping",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Set the flat-rate shipping price for a store, creating the shipping zone if it does not exist yet.",
     "method": "POST",
@@ -2038,8 +2108,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Update a shipping zone",
       "readOnlyHint": false,
-      "destructiveHint": true,
-      "idempotentHint": true
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Rename a shipping zone, replace its countries, or both; its rates stay unchanged. `countries`\nreplaces the zone's whole list: a country or province left out stops shipping through this zone, and\nshoppers there can no longer check out unless another zone covers it. Send the zone's current\ncountries with the change applied. A country or province another zone covers returns 409\nshipping_zone_country_taken and nothing changes; remove it from that zone first. Errors return the\nupstream code in `message`, as `[Ecommerce:<code>] <reason>`.",
     "method": "PATCH",
@@ -2093,7 +2164,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List shipping zones",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "List the store's shipping zones, oldest first: the countries each ships to and its rates with price,\nsubtotal and weight conditions and default selection. Use it to see where the store ships and at\nwhat cost, and to get zone and rate IDs. A rate with a non-null `managed_by` from a provider the\nshipping providers list does not return is changed only in the store admin. Amounts are in the\nsmallest currency unit.",
     "method": "GET",
@@ -2127,7 +2200,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Create a shipping zone",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Create a shipping zone for countries or provinces no zone of the store covers yet, with one flat\nrate at `price` charged in the store's default currency. Omit `provinces` to cover the whole\ncountry. Other zones are not changed. A country or province can belong to only one zone: one already\ncovered returns 409 shipping_zone_country_taken and nothing is created; list the shipping zones to\nsee which zone covers it. Errors return the upstream code in `message`, as `[Ecommerce:<code>]\n<reason>`.",
     "method": "POST",
@@ -2186,7 +2261,8 @@ const tools: OpenApiTool[] = [
       "title": "Delete store",
       "readOnlyHint": false,
       "destructiveHint": true,
-      "idempotentHint": true
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Soft-delete a store owned by your account.\n\nThe underlying store data is preserved; only the store is marked as deleted.",
     "method": "DELETE",
@@ -2216,8 +2292,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Update store",
       "readOnlyHint": false,
-      "destructiveHint": true,
-      "idempotentHint": true
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Update a store. Only the name can be changed for now: it is trimmed and must be 1-255 characters;\nno other store field changes. To change the legal company name or contact details, update the store\ndetails instead. Plans are managed in hPanel only.",
     "method": "PATCH",
@@ -2257,8 +2334,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Update store settings",
       "readOnlyHint": false,
-      "destructiveHint": true,
-      "idempotentHint": true
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Change the store's legal company name, contact email, language, business address, invoice logo or\nmeasurement system. Send at least one field; omitted fields keep their values. In `company_address`\nonly the sent fields change, and null clears one. The store name (rename the store instead) and the\nstore country cannot be changed here. The contact email receives order notifications and is shown to\nshoppers. Returns the store details after the change. 400: the logo is not an image on the store\nCDN, the email is refused, or the store has no contact email yet and none was sent. 403: delegated\naccess cannot change store details. Errors return the upstream code in `message`, as\n`[Ecommerce:<code>] <reason>`.",
     "method": "PATCH",
@@ -2354,7 +2432,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get stores",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve the stores associated with your account.",
     "method": "GET",
@@ -2382,7 +2462,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Create store",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Create a new store for your account.\n\nA primary sales channel is created alongside the store.",
     "method": "POST",
@@ -2457,7 +2539,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get store metadata",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Get a store's readiness metadata: whether payment methods and shipping are configured,\nplus its default currency. Useful to verify prerequisites before building a storefront.",
     "method": "GET",
@@ -2487,7 +2571,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get Quick Link social profiles",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Get the public Facebook, Instagram and TikTok profile URLs shown on the store's Quick Link page.\n`social_profiles` is null when the store has no Quick Link.",
     "method": "GET",
@@ -2517,8 +2603,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Update Quick Link social profiles",
       "readOnlyHint": false,
-      "destructiveHint": true,
-      "idempotentHint": true
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Add, change or clear the Facebook, Instagram and TikTok links on the store's Quick Link page. Send a\nfull HTTP or HTTPS profile URL, or null to remove a link; omitted networks keep their links. Returns\nall three saved values. 403: the store has no Quick Link, or delegated access cannot change store\ndetails.",
     "method": "PATCH",
@@ -2568,8 +2655,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Set store tax model",
       "readOnlyHint": false,
-      "destructiveHint": true,
-      "idempotentHint": true
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Set how the store collects tax: `included_in_product_price` (the shopper pays the product price and\nthe tax is part of it) or `calculated_on_top` (tax is added as a separate line at checkout). It\napplies to the rates of the store's tax regions; shoppers outside every region pay no tax either\nway. Open checkouts pick up the change when their items, address, discounts or shipping change;\nplaced orders keep their totals. Returns the store details after the change. 403: delegated access\ncannot change the tax model.",
     "method": "PATCH",
@@ -2611,7 +2699,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List tax region countries",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "List the countries a tax region can contain, each with the province codes to send for it. For a\ncountry with a non-empty `provinces` list send the province codes the region covers; otherwise send\n`provinces: []`. The list does not exclude countries another region already covers.",
     "method": "GET",
@@ -2641,8 +2731,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Update a tax region",
       "readOnlyHint": false,
-      "destructiveHint": true,
-      "idempotentHint": true
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Rename a tax region and replace its countries. `countries` replaces the saved list: a country or\nprovince left out is removed from the region and its shoppers stop paying tax until another region\ncovers it. Read the region first and send its full list with the change applied. The region's tax\nrate is kept. Errors return the upstream code in `message`, as `[Ecommerce:<code>] <reason>`.",
     "method": "PATCH",
@@ -2697,7 +2788,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List tax regions",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "List all of the store's tax regions. A tax region is a named group of countries, or of provinces\nsuch as `us-ca`, that share one tax rate; a shopper is taxed by the region covering their billing\ncountry, and shoppers outside every region pay no tax. Each region returns its countries and\n`tax_rates` (empty when no rate is set). A country or province belongs to at most one region.",
     "method": "GET",
@@ -2727,7 +2820,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Create a tax region",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Create a tax region for countries no other region of the store covers, with codes from the tax\nregion countries list. The region charges no tax until its rate is set. 400: a country not allowed\nin tax regions (tax_region_country_not_allowed), or a country or province already in another region.\nErrors return the upstream code in `message`, as `[Ecommerce:<code>] <reason>`.",
     "method": "POST",
@@ -2778,8 +2873,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Set a tax region rate",
       "readOnlyHint": false,
-      "destructiveHint": true,
-      "idempotentHint": true
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Set the rate shoppers from a tax region pay. A region has one rate: this creates it when the region\nhas none and otherwise replaces its code and rate. Open checkouts pick up the new rate when their\nitems, address, discounts or shipping change; placed orders keep their tax. To stop charging tax in\na region, delete it. 409 tax_region_has_multiple_tax_rates: the region already has more than one\nrate; delete and recreate it. Errors return the upstream code in `message`, as `[Ecommerce:<code>]\n<reason>`.",
     "method": "PUT",
@@ -2838,8 +2934,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Update product variants in batch",
       "readOnlyHint": false,
-      "destructiveHint": true,
-      "idempotentHint": true
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Update up to 100 existing variants in place by id — title, SKU, inventory, stock tracking\nand prices. Variants omitted from the request are left untouched. Prices replace the variant's\nexisting prices in full. Returns the updated variants.",
     "method": "PATCH",
@@ -2949,7 +3046,8 @@ const tools: OpenApiTool[] = [
       "title": "Delete a product variant",
       "readOnlyHint": false,
       "destructiveHint": true,
-      "idempotentHint": true
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Delete a single variant from the product.",
     "method": "DELETE",
@@ -2989,7 +3087,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List product variants",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "List a product's variants, ordered by rank, with their options, prices and inventory.\nPrices are integers in the smallest currency unit and live on variants.",
     "method": "GET",
@@ -3028,7 +3128,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Create a product variant",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Add a variant to a product along one or more option dimensions (e.g. Size, Color). Options\nmissing from the product are created automatically; provide a value for every option the\nproduct already has. Prices are integers in the smallest currency unit and default to the\nstore currency. Returns the created variant.",
     "method": "POST",
@@ -3150,7 +3252,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List ecommerce webhook deliveries",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "List an endpoint's deliveries, newest first, with their status, attempt count, latest error and\ncancellation reason. Deliveries are not ordered by event time and may repeat an event for a retry.\nUse it to see whether a receiver got an event and why a delivery failed.",
     "method": "GET",
@@ -3189,7 +3293,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get an ecommerce webhook delivery",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Return one delivery with every attempt: receiver status code, duration, the first 2048 bytes of the\nresponse and the failure code. 404 webhook_delivery_not_found. Errors return the upstream code in\n`message`, as `[Ecommerce:<code>] <reason>`.",
     "method": "GET",
@@ -3229,7 +3335,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get an ecommerce webhook",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Get a subscription owned by your store, without signing secrets.",
     "method": "GET",
@@ -3265,7 +3373,8 @@ const tools: OpenApiTool[] = [
       "title": "Delete an ecommerce webhook",
       "readOnlyHint": false,
       "destructiveHint": true,
-      "idempotentHint": true
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Delete a subscription owned by your store, retaining delivery audit records.",
     "method": "DELETE",
@@ -3300,7 +3409,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get an ecommerce webhook event payload",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Return the full event envelope captured when the event happened, byte for byte as stored. For a truncated\ndelivery this is the full payload its pointer refers to. Never rebuilt from current product or order\nstate. Payloads are kept for 30 days after the event; reading does not extend that. 404\nwebhook_event_not_found. 410 webhook_payload_expired: the 30-day retention has ended. 503\nwebhook_payload_unavailable: retry later. Errors return the upstream code in `message`, as\n`[Ecommerce:<code>] <reason>`.",
     "method": "GET",
@@ -3335,7 +3446,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List ecommerce webhooks",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "List your store's subscriptions for external automation systems, without signing secrets.",
     "method": "GET",
@@ -3365,7 +3478,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List ecommerce webhook samples",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Build example events of one type from the store's newest matching orders, fulfillments or products,\nshaped exactly like real deliveries, for setting up an integration. Orders match by state:\n`order.paid` by captured or refunded payment, `order.refunded` by refunded payment,\n`order.cancelled` by cancellation, `order.fulfilled` by fulfilled, shipped or returned fulfillment\nstatus; `fulfillment.cancelled` by cancelled fulfillments; `product.deleted` by deleted products,\nwith only their ID. When nothing matches, returns one static example with this store's ID. Samples\nare unsigned and not stored: nothing is sent, no delivery history is added, and `data` is always\ncomplete.",
     "method": "GET",
@@ -3420,7 +3535,8 @@ const tools: OpenApiTool[] = [
       "title": "Send a test ecommerce webhook event",
       "readOnlyHint": false,
       "destructiveHint": false,
-      "idempotentHint": false
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Send one signed test event with static example content to the endpoint's saved URL and return the\nreceiver's answer with the exact payload sent. This is a real HTTP request that can trigger the\nreceiver's automation. Signed like real deliveries, with every live signing secret. Disabled\nendpoints can be tested; testing never enables an endpoint, changes its health, retries, or adds\ndelivery history. A receiver failure or timeout is reported in `test.error` with status 200. 409\ncodes: webhook_endpoint_revoked, webhook_store_inactive. 429 webhook_test_rate_limited: ten tests\nper endpoint per minute; retry after `Retry-After` seconds. 503 webhook_test_unavailable: retry\nlater. Errors return the upstream code in `message`, as `[Ecommerce:<code>] <reason>`.",
     "method": "POST",

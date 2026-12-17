@@ -26,7 +26,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List changelog and roadmap entries (what's new, what's coming)",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "topic": "common",
     "description": "What's new and what's coming at Hostinger: list entries of the public Hostinger changelog (release notes, product updates, recent changes, new features and improvements) and of the public roadmap (upcoming features not released yet). Released entries come newest first; upcoming items come soonest expected release first. Reads released changelog entries by default; pick upcoming for the roadmap or all for both. Filter by product or date. Each entry has its title, summary, product, URL, status (released or upcoming), and plan when the entry states one; released entries have their date, upcoming items their expected release date when set. Needs no API token.",
@@ -77,7 +79,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get action",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve one action run on a Managed apps virtual machine, with its state.\n\nUse this endpoint to follow an action you started until it reaches `success` or `error`.",
     "method": "GET",
@@ -113,7 +117,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List actions",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve the actions run on a Managed apps virtual machine, such as setup, start, restart, app deploys and\nchanges, newest first, 50 per page, each with its state.\n\nUse this endpoint to see what happened to a virtual machine and whether its last change finished.",
     "method": "GET",
@@ -148,7 +154,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get application containers",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Read the state of every container of an installed app, such as `redis` restarting or the app `unhealthy`.\nThe main service decides whether the app is ready; other services never fail an app action.\nThe virtual machine must be running.\n\nUse this endpoint to find which service keeps an app from working.",
     "method": "GET",
@@ -186,7 +194,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get application settings",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Read an installed app's docker-compose.yaml and current .env from its virtual machine.\nOnly non-empty .env values whose key name contains TOKEN, KEY, SECRET or PASSWORD (in any letter case)\ncome back hidden. All other .env values and the whole docker-compose.yaml are returned as stored.\nThe virtual machine must be running.\n\nUse this endpoint to review an app's configuration before changing it.",
     "method": "GET",
@@ -225,7 +235,8 @@ const tools: OpenApiTool[] = [
       "title": "Delete application",
       "readOnlyHint": false,
       "destructiveHint": true,
-      "idempotentHint": true
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Remove an installed app from its virtual machine with its containers, data volumes and project files,\nthe .env included. The data cannot be restored.\nThe virtual machine must be running.\n\nFollow the returned action ID until it reaches `success` or `error`;\nthe app is then gone from the installed apps.",
     "method": "DELETE",
@@ -263,7 +274,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Deploy application",
       "readOnlyHint": false,
-      "destructiveHint": true
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Deploy a catalog app on a Managed apps virtual machine that has no app,\nor redeploy the installed app with a new .env.\nA virtual machine runs one app, so do not deploy a different app next to the installed one:\nto switch apps, change the virtual machine's app instead.\nA redeploy keeps the docker-compose.yaml on the virtual machine. Settings the catalog generates\nget a new value when left out, so send the full current .env on a redeploy. A hidden secret line sent\nback exactly as Get application settings returned it keeps its current value on a redeploy and is\nrefused on a new install.\n\nFollow the returned action ID until it reaches `success` or `error`.",
     "method": "POST",
@@ -307,7 +320,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List applications",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve the complete list of apps installed on a Managed apps virtual machine, with their Docker Compose\nproject name, state and catalog app.\n\nUse this endpoint to find the `project_name` of an installed app.",
     "method": "GET",
@@ -338,7 +353,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get application logs",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Read the last 300 log lines of every container of an installed app, grouped by container and oldest first.\nWhen the logs are too large, a container keeps only its most recent lines behind a truncation notice;\nwhen Docker could not read them, an `[error]` item says why.\nThe virtual machine must be running.\n\nUse this endpoint to find out why an app does not start or misbehaves.",
     "method": "GET",
@@ -376,7 +393,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Restart application",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Restart an installed app's containers on its virtual machine. The containers are kept,\nso changes to the .env or images are not applied; save the settings or update the app for that.\nThe virtual machine must be running.\n\nThe action finishes once the app is ready to use, which can take a few minutes.\nFollow it with the returned action ID until it reaches `success` or `error`.",
     "method": "POST",
@@ -414,7 +433,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Run application action",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Run one action inside an installed app and get the app's answer, within about 45 seconds.\n\n- OpenClaw: `gateway.status`, `gateway.restart`, `channels.{telegram|whatsapp}.status`,\n  `channels.{telegram|whatsapp}.settings.get`, `channels.{telegram|whatsapp}.settings.update`,\n  `channels.{telegram|whatsapp}.disconnect`, `channels.telegram.pairing.list`,\n  `channels.telegram.pairing.approve` (`params.code`) and `channels.whatsapp.pairing.{start|poll|cancel}`.\n- Hermes: `gateway.status` and `channels.telegram.{status|settings.get|settings.update|disconnect}`.\n- OpenClaw and Hermes: `models.auth.openai.{start|status|cancel|logout}`, the ChatGPT sign-in.\n- n8n: `gateway.status` and `owner.reset` (`params.email`, `params.password`: the owner's new sign-in;\n  the app is redeployed with it).\n- Paperclip: `gateway.status`.\n\n`gateway.status` answers `offline` instead of an error when the virtual machine or the app is not running;\nother actions need a running virtual machine. A change waits up to 5 seconds for another change to the\nsame app to finish.",
     "method": "POST",
@@ -466,7 +487,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Save application settings",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Save an installed app's docker-compose.yaml, .env or both, and redeploy the app with them.\nRead both with Get application settings first and send each file whole, with hidden secret lines\nexactly as returned.\nThe virtual machine must be running.\n\nAll containers are recreated, so the app is down for a few seconds; data volumes keep their data.\nFollow the returned action ID until it reaches `success` or `error`: on `error` the files are\nsaved but the deploy failed, and the app's logs say why.",
     "method": "POST",
@@ -518,7 +541,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Start application",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Start an installed app's stopped containers on its virtual machine.\nThe virtual machine must be running.\n\nThe action finishes once the app is ready to use, which can take a few minutes.\nFollow it with the returned action ID until it reaches `success` or `error`.",
     "method": "POST",
@@ -556,7 +581,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Stop application",
       "readOnlyHint": false,
-      "destructiveHint": true
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Stop an installed app's containers on its virtual machine. Files, the .env and data volumes are kept,\nand a stopped app stays stopped when the virtual machine restarts.\nThe virtual machine must be running.\n\nFollow the returned action ID until it reaches `success` or `error`.",
     "method": "POST",
@@ -594,7 +621,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Update application",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Pull the latest images of an installed app and recreate its containers. Settings are not changed,\nand services pinned to an image tag keep that tag.\nThe virtual machine must be running.\n\nFollow the returned action ID until it reaches `success` or `error`.",
     "method": "POST",
@@ -632,7 +661,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List virtual machine backups",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve the backups of a Managed apps virtual machine, newest first: queued, running and completed ones,\nand failed or cancelled ones for two days.\n\nUse the ID of a `completed` backup to restore it.",
     "method": "GET",
@@ -671,7 +702,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Restore virtual machine backup",
       "readOnlyHint": false,
-      "destructiveHint": true
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Restore the disk of a Managed apps virtual machine to a backup. The disk goes back to the day the backup was\ntaken: **every change made on the virtual machine since then is lost** and cannot be recovered. The snapshot\nof the virtual machine is deleted too, and the virtual machine restarts.\n\nOnly `completed` backups can be restored; any other answers 404. The virtual machine must be running,\nstopped or in error, with no unfinished actions.\n\nReturns the restore action. Follow it with its ID until it reaches `success` or `error`.",
     "method": "POST",
@@ -707,7 +740,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get catalog app",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve a catalog app with the variables its .env takes. Each variable's `default` is the value generated\nfor this virtual machine, such as a fresh access key, or the catalog default.\n\nUse this endpoint to see which variables an app needs before deploying it.",
     "method": "GET",
@@ -743,7 +778,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List catalog apps",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve the complete list of Managed apps catalog apps, ordered by name; the list is the same for every\nvirtual machine.\n\nUse this endpoint to choose an app and find its catalog app ID.",
     "method": "GET",
@@ -774,7 +811,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List data centers",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve the complete list of data centers a Managed apps virtual machine can be set up in or moved to,\nordered by name.\n\nUse this endpoint to choose a location before setting up or moving a virtual machine.",
     "method": "GET",
@@ -797,8 +836,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Rename firewall",
       "readOnlyHint": false,
-      "destructiveHint": true,
-      "idempotentHint": true
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Rename a firewall of a Managed apps virtual machine.",
     "method": "PUT",
@@ -844,7 +884,8 @@ const tools: OpenApiTool[] = [
       "title": "Remove firewall",
       "readOnlyHint": false,
       "destructiveHint": true,
-      "idempotentHint": true
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Delete a firewall of a Managed apps virtual machine with all its rules, and apply the rules of the firewalls\nleft. **The firewall and its rules cannot be restored.** With no enabled firewall left, all inbound traffic is\nallowed. The virtual machine must be running or stopped.\n\nReturns the action that applies the change. Follow it with its ID until it reaches `success` or `error`.",
     "method": "DELETE",
@@ -880,7 +921,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Deactivate firewall on virtual machine",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Deactivate a firewall of a Managed apps virtual machine, keeping its rules. With every firewall deactivated, all\ninbound traffic is allowed. The virtual machine must be running or stopped.\n\nReturns the action that applies the change. Follow it with its ID until it reaches `success` or `error`.",
     "method": "POST",
@@ -916,7 +959,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Activate firewall on virtual machine",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Activate a firewall of a Managed apps virtual machine and apply its rules. From then on, inbound traffic that no\nrule allows is dropped; **a firewall without rules blocks all inbound traffic**, including the app's web\naddress. The virtual machine must be running or stopped.\n\nReturns the action that applies the rules. Follow it with its ID until it reaches `success` or `error`.",
     "method": "POST",
@@ -952,7 +997,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List firewalls",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve the firewalls of a Managed apps virtual machine with their rules.\n\nWhile any firewall is enabled, inbound traffic that no rule of an enabled firewall allows is dropped: both\ndirect connections to the virtual machine and its web address.",
     "method": "GET",
@@ -983,7 +1030,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Create firewall",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Create a firewall on a Managed apps virtual machine. The firewall starts disabled and without rules. A virtual\nmachine can have one firewall.",
     "method": "POST",
@@ -1023,8 +1072,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Edit firewall rule",
       "readOnlyHint": false,
-      "destructiveHint": true,
-      "idempotentHint": true
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Replace a rule of a firewall of a Managed apps virtual machine. On an enabled firewall the change is not\napplied until you sync the firewalls.\n\nReturns the firewall with its rules.",
     "method": "PUT",
@@ -1109,7 +1159,8 @@ const tools: OpenApiTool[] = [
       "title": "Remove firewall rule",
       "readOnlyHint": false,
       "destructiveHint": true,
-      "idempotentHint": true
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Delete a rule of a firewall of a Managed apps virtual machine. **The rule cannot be restored.** On an enabled\nfirewall the change is not applied until you sync the firewalls.\n\nReturns the firewall with its rules.",
     "method": "DELETE",
@@ -1150,7 +1201,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Add firewall rule",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Add an allow rule to a firewall of a Managed apps virtual machine, up to 100 rules. On an enabled firewall the\nrule is not applied until you sync the firewalls.\n\nReturns the firewall with its rules.",
     "method": "POST",
@@ -1229,7 +1282,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Sync firewalls",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Apply the current rules of every enabled firewall of a Managed apps virtual machine, after rule changes left a\nfirewall not synced. The virtual machine must be running or stopped.\n\nReturns the sync action. Follow it with its ID until it reaches `success` or `error`.",
     "method": "POST",
@@ -1260,7 +1315,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get virtual machine snapshot",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve the snapshot of a Managed apps virtual machine. A virtual machine keeps one snapshot at most, for one\nday after it is taken.\n\nReturns 404 when the virtual machine has no snapshot.",
     "method": "GET",
@@ -1291,7 +1348,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Take virtual machine snapshot",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Take a snapshot of the disk of a Managed apps virtual machine, to restore it to this point later. The\nsnapshot is kept for one day.\n\n**Taking a snapshot replaces the existing one**, which cannot be restored afterwards.\n\nReturns the snapshot action. Follow it with its ID until it reaches `success` or `error`.",
     "method": "POST",
@@ -1323,7 +1382,8 @@ const tools: OpenApiTool[] = [
       "title": "Delete virtual machine snapshot",
       "readOnlyHint": false,
       "destructiveHint": true,
-      "idempotentHint": true
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Delete the snapshot of a Managed apps virtual machine. A deleted snapshot cannot be restored.\n\nReturns the delete action. Follow it with its ID until it reaches `success` or `error`.",
     "method": "DELETE",
@@ -1354,7 +1414,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Restore virtual machine snapshot",
       "readOnlyHint": false,
-      "destructiveHint": true
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Restore the disk of a Managed apps virtual machine to its snapshot. **Every change made on the virtual\nmachine since the snapshot was taken is lost** and cannot be recovered. The virtual machine restarts; the\nsnapshot is kept.\n\nReturns the restore action. Follow it with its ID until it reaches `success` or `error`.",
     "method": "POST",
@@ -1385,7 +1447,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List SSH keys on virtual machine",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve the SSH public keys that can log in as `root` on a Managed apps virtual machine, read from the virtual\nmachine itself. Keys added by hand inside the virtual machine are listed too. The virtual machine must be\nrunning.",
     "method": "GET",
@@ -1416,7 +1480,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Add SSH keys to virtual machine",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Add SSH public keys to the `root` user of a Managed apps virtual machine, so their owners can log in with\n`ssh root@<IP address>`. Adding a key grants root access, right away. Adding a key that is already there\nreplaces its comment. If any key is invalid, nothing is added. RSA and DSA keys are refused. The virtual\nmachine must be running.\n\nReturns every SSH key on the virtual machine after the change.",
     "method": "POST",
@@ -1462,7 +1528,8 @@ const tools: OpenApiTool[] = [
       "title": "Remove SSH keys from virtual machine",
       "readOnlyHint": false,
       "destructiveHint": true,
-      "idempotentHint": true
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Remove SSH public keys from the `root` user of a Managed apps virtual machine, so they can no longer log in. The\nchange is immediate and cannot be undone; add the key again to restore access. Removing a key that is not there\nchanges nothing. The virtual machine must be running.\n\nReturns every SSH key left on the virtual machine.",
     "method": "DELETE",
@@ -1507,7 +1574,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get virtual machine",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve a Managed apps virtual machine with its domains, IP addresses and installed apps.\n\nUse this endpoint to follow the virtual machine `state` and `action_lock`.",
     "method": "GET",
@@ -1538,7 +1607,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List virtual machines",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve the complete list of your Managed apps virtual machines, newest first, with their domains,\nIP addresses and installed apps. Virtual machines waiting for setup are included in the `initial` state,\nand destroyed ones stay listed in the `destroyed` state.\n\nUse this endpoint to find a virtual machine and the app running on it.",
     "method": "GET",
@@ -1561,7 +1632,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get virtual machine metrics",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve CPU, memory, disk and network usage of a Managed apps virtual machine over a trailing period.\nA value is `null` when no data was collected for that interval.\n\nUse this endpoint to check whether an app is short of CPU, memory or disk.",
     "method": "GET",
@@ -1603,7 +1676,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Recreate virtual machine with application",
       "readOnlyHint": false,
-      "destructiveHint": true
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Change the app of a Managed apps virtual machine: the virtual machine is wiped, booted again for the\ncatalog app and the app is deployed. The IP addresses and the domain stay; every file, app and the\nsnapshot on the virtual machine are removed and cannot be restored. Also works for the app it already runs.\n\nReturns the recreate action. Follow it with its ID until it reaches `success` or `error`; the app deploy\nruns as a second action after it, listed in the virtual machine's actions.",
     "method": "POST",
@@ -1648,7 +1723,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Recreate virtual machine in another data center",
       "readOnlyHint": false,
-      "destructiveHint": true
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Moves the virtual machine to another data center, for when it was set up in the wrong one. It is wiped and\ncreated again there: **its disk is erased, so the app's data and every file on it, the SSH keys, the root\npassword and the snapshot are lost and cannot be restored.** The app is deployed again with its settings\nand compose file, without its data; **when the virtual machine is stopped or not answering, its app settings\ncannot be read and the app is removed instead.** The IP addresses change; the plan, hostname and temporary\ndomain stay. Backups stay in the old data center: they cannot be restored after the move and are deleted\nafter 9 days.\n\nA virtual machine can be moved once every 30 days (error 2064); a move that ends in `error` does not count.\nIts `state` must be `running`, `stopped` or `error`. Take the data center ID from List data centers; the\ndata center it already runs in, shown by Get virtual machine, and a data center without free capacity are\nrefused.\n\nReturns the move action. Follow it with its ID until it reaches `success` or `error`; the app deploy runs\nas a second action after it, listed in the virtual machine's actions.",
     "method": "POST",
@@ -1687,7 +1764,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Restart virtual machine without shutdown",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Restart a Managed apps virtual machine. This is a hard restart: the apps on it are not shut down first,\nso work they have not saved is lost. A stopped virtual machine is started.\n\nReturns the restart action. Follow it with its ID until it reaches `success` or `error`.",
     "method": "POST",
@@ -1719,7 +1798,8 @@ const tools: OpenApiTool[] = [
       "title": "Set virtual machine root password",
       "readOnlyHint": false,
       "destructiveHint": true,
-      "idempotentHint": true
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Set the password of the `root` user on a Managed apps virtual machine. The virtual machine must be running.\nA password that does not meet the rules, or that appears in known data leaks, is refused before anything\nchanges.\n\nReturns the action that sets the password. Follow it with its ID until it reaches `success` or `error`.",
     "method": "PUT",
@@ -1761,7 +1841,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Setup virtual machine",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Set up a new Managed apps virtual machine, one that is waiting for setup, in a data center. With a catalog\napp, the app is deployed once the virtual machine is running, settings the catalog generates are filled in,\nand the time zone comes from the data center.\n\nLeave `catalog_application_id` out to get a virtual machine running Debian 13 with Docker and no app, to use\nover SSH; `environment` is refused without it. A catalog app can be deployed onto it later.\n\nReturns the create action. Follow it with its ID until it reaches `success` or `error`; when an app is\ngiven, the app deploy runs as a second action after it, listed in the virtual machine's actions.",
     "method": "POST",
@@ -1811,7 +1893,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Power on virtual machine",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Start a stopped Managed apps virtual machine. Its apps start with it.\n\nReturns the start action. Follow it with its ID until it reaches `success` or `error`.",
     "method": "POST",

@@ -26,7 +26,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List changelog and roadmap entries (what's new, what's coming)",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "topic": "common",
     "description": "What's new and what's coming at Hostinger: list entries of the public Hostinger changelog (release notes, product updates, recent changes, new features and improvements) and of the public roadmap (upcoming features not released yet). Released entries come newest first; upcoming items come soonest expected release first. Reads released changelog entries by default; pick upcoming for the roadmap or all for both. Filter by product or date. Each entry has its title, summary, product, URL, status (released or upcoming), and plan when the entry states one; released entries have their date, upcoming items their expected release date when set. Needs no API token.",
@@ -77,7 +79,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get data center list",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve all available data centers.\n\nUse this endpoint to view location options before deploying VPS instances.",
     "method": "GET",
@@ -100,7 +104,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get project containers",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieves a list of all containers belonging to a specific Docker Compose project on the virtual machine. \n\nThis endpoint returns detailed information about each container including\ntheir current status, port mappings, and runtime configuration.\n\nUse this to monitor the health and state of all services within your Docker Compose project.",
     "method": "GET",
@@ -137,7 +143,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get project contents",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieves the complete project information including the docker-compose.yml\nfile contents, project metadata, and current deployment status.\n\nThis endpoint provides the full configuration and state details of a specific Docker Compose project. \n\nUse this to inspect project settings, review the compose file, or check the overall project health.",
     "method": "GET",
@@ -175,7 +183,8 @@ const tools: OpenApiTool[] = [
       "title": "Delete project",
       "readOnlyHint": false,
       "destructiveHint": true,
-      "idempotentHint": true
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Completely removes a Docker Compose project from the virtual machine, stopping all containers and cleaning up \nassociated resources including networks, volumes, and images. \n\nThis operation is irreversible and will delete all project data. \n\nUse this when you want to permanently remove a project and free up system resources.",
     "method": "DELETE",
@@ -212,7 +221,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get project list",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieves a list of all Docker Compose projects currently deployed on the virtual machine. \n\nThis endpoint returns basic information about each project including name,\nstatus, file path and list of containers with details about their names,\nimage, status, health and ports. Container stats are omitted in this\nendpoint. If you need to get detailed information about container with\nstats included, use the `Get project containers` endpoint.\n\nUse this to get an overview of all Docker projects on your VPS instance.",
     "method": "GET",
@@ -242,7 +253,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Create new project",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Deploy new project from docker-compose.yaml contents or download contents from URL. \n\nURL can be Github repository url in format https://github.com/[user]/[repo]\nand it will be automatically resolved to docker-compose.yaml file in\nmaster branch. Any other URL provided must return docker-compose.yaml\nfile contents.\n\nIf project with the same name already exists, existing project will be replaced.\n\nImages must be prebuilt: services with a `build` section are not supported and fail to deploy.\nUse `image` instead.\n\nThis operation is asynchronous and returns an action. A `success` action does not yet guarantee\nthat the containers are running: after the action finishes, check the project with the\n`Get project containers` endpoint. An empty container list means the deploy failed.",
     "method": "POST",
@@ -295,7 +308,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get project logs",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieves aggregated log entries from all services within a Docker Compose project. \n\nThis endpoint returns recent log output from each container, organized by service name with timestamps. \nThe response contains the last 300 log entries across all services. \n\nUse this for debugging, monitoring application behavior, and\ntroubleshooting issues across your entire project stack.",
     "method": "GET",
@@ -332,7 +347,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Restart project",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Restarts all services in a Docker Compose project by stopping and starting\ncontainers in the correct dependency order.\n\nThis operation preserves data volumes and network configurations while refreshing the running containers. \n\nUse this to apply configuration changes or recover from service failures.",
     "method": "POST",
@@ -369,7 +386,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Start project",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Starts all services in a Docker Compose project that are currently stopped. \n\nThis operation brings up containers in the correct dependency order as defined in the compose file. \n\nUse this to resume a project that was previously stopped or to start services after a system reboot.",
     "method": "POST",
@@ -406,7 +425,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Stop project",
       "readOnlyHint": false,
-      "destructiveHint": true
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Stops all running services in a Docker Compose project while preserving\ncontainer configurations and data volumes.\n\nThis operation gracefully shuts down containers in reverse dependency order. \n\nUse this to temporarily halt a project without removing data or configurations.",
     "method": "POST",
@@ -443,7 +464,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Update project",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Updates a Docker Compose project by pulling the latest image versions and\nrecreating containers with new configurations.\n\nThis operation preserves data volumes while applying changes from the compose file. \n\nUse this to deploy application updates, apply configuration changes, or\nrefresh container images to their latest versions.",
     "method": "POST",
@@ -480,7 +503,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Activate firewall",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Activate a firewall for a specified virtual machine.\n\nOnly one firewall can be active for a virtual machine at a time.\n\nUse this endpoint to apply firewall rules to VPS instances.",
     "method": "POST",
@@ -515,7 +540,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Deactivate firewall",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Deactivate a firewall for a specified virtual machine.\n\nUse this endpoint to remove firewall protection from VPS instances.",
     "method": "POST",
@@ -550,7 +577,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get firewall details",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve firewall by its ID and rules associated with it.\n\nUse this endpoint to view specific firewall configuration and rules.",
     "method": "GET",
@@ -581,7 +610,8 @@ const tools: OpenApiTool[] = [
       "title": "Delete firewall",
       "readOnlyHint": false,
       "destructiveHint": true,
-      "idempotentHint": true
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Delete a specified firewall.\n\nAny virtual machine that has this firewall activated will automatically have it deactivated.\n\nUse this endpoint to remove unused firewall configurations.",
     "method": "DELETE",
@@ -611,7 +641,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get firewall list",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve all available firewalls.\n\nUse this endpoint to view existing firewall configurations.",
     "method": "GET",
@@ -639,7 +671,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Create new firewall",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Create a new firewall.\n\nUse this endpoint to set up new firewall configurations for VPS security.",
     "method": "POST",
@@ -672,8 +706,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Update firewall rule",
       "readOnlyHint": false,
-      "destructiveHint": true,
-      "idempotentHint": true
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Update a specific firewall rule from a specified firewall.\n\nAny virtual machine that has this firewall activated will lose sync with the firewall\nand will have to be synced again manually.\n\nUse this endpoint to modify existing firewall rules.",
     "method": "PUT",
@@ -754,7 +789,8 @@ const tools: OpenApiTool[] = [
       "title": "Delete firewall rule",
       "readOnlyHint": false,
       "destructiveHint": true,
-      "idempotentHint": true
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Delete a specific firewall rule from a specified firewall.\n\nAny virtual machine that has this firewall activated will lose sync with the firewall\nand will have to be synced again manually.\n\nUse this endpoint to remove specific firewall rules.",
     "method": "DELETE",
@@ -790,7 +826,8 @@ const tools: OpenApiTool[] = [
       "title": "Replace all firewall rules in group",
       "readOnlyHint": false,
       "destructiveHint": true,
-      "idempotentHint": true
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Replaces all firewall rules within a specified firewall group with the provided set of rules\nin a single atomic operation, instead of creating or deleting rules one by one.\n\nAny virtual machine using this firewall group will need to be synchronized after replacing rules;\npass the \"sync\" parameter to trigger synchronization immediately.",
     "method": "PUT",
@@ -837,7 +874,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Create firewall rule",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Create new firewall rule for a specified firewall.\n\nBy default, the firewall drops all incoming traffic,\nwhich means you must add accept rules for all ports you want to use.\n\nAny virtual machine that has this firewall activated will lose sync with the firewall\nand will have to be synced again manually.\n\nUse this endpoint to add new security rules to firewalls.",
     "method": "POST",
@@ -912,7 +951,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Sync firewall to all assigned VMs",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Sync a firewall's rules to every virtual machine it's assigned to.\n\nFirewall can lose sync with a virtual machine if the firewall has new rules added, removed or updated.\n\nUse this endpoint to apply updated firewall rules to all VPS instances assigned to the firewall.",
     "method": "POST",
@@ -942,7 +983,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Sync firewall",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Deprecated: use `vps_firewall_sync-to-all-assigned-v-ms` instead, which syncs the firewall\nto all virtual machines assigned to it.\n\nSync a firewall for a specified virtual machine.\n\nFirewall can lose sync with virtual machine if the firewall has new rules added, removed or updated.\n\nUse this endpoint to apply updated firewall rules to VPS instances.",
     "method": "POST",
@@ -977,7 +1020,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get post-install script",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve post-install script by its ID.\n\nUse this endpoint to view specific automation script details.",
     "method": "GET",
@@ -1007,8 +1052,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Update post-install script",
       "readOnlyHint": false,
-      "destructiveHint": true,
-      "idempotentHint": true
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Update a specific post-install script.\n\nUse this endpoint to modify existing automation scripts.",
     "method": "PUT",
@@ -1053,7 +1099,8 @@ const tools: OpenApiTool[] = [
       "title": "Delete post-install script",
       "readOnlyHint": false,
       "destructiveHint": true,
-      "idempotentHint": true
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Delete a post-install script from your account.\n       \nUse this endpoint to remove unused automation scripts.",
     "method": "DELETE",
@@ -1083,7 +1130,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get post-install scripts",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve post-install scripts associated with your account.\n\nUse this endpoint to view available automation scripts for VPS deployment.",
     "method": "GET",
@@ -1111,7 +1160,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Create post-install script",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Add a new post-install script to your account, which can then be used after virtual machine installation.\n\nThe script contents will be saved to the file `/post_install` with executable attribute set\nand will be executed once virtual machine is installed.\nThe output of the script will be redirected to `/post_install.log`. Maximum script size is 48KB.\n\nUse this endpoint to create automation scripts for VPS setup tasks.",
     "method": "POST",
@@ -1151,7 +1202,8 @@ const tools: OpenApiTool[] = [
       "title": "Delete public key",
       "readOnlyHint": false,
       "destructiveHint": true,
-      "idempotentHint": true
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Deprecated: account-level public keys have no direct replacement. Root SSH keys are now managed per\nvirtual machine via `vps_ssh-keys_remove-virtual-machine`.\n\nDelete a public key from your account. \n\n**Deleting public key from account does not remove it from virtual machine** \n       \nUse this endpoint to remove unused SSH keys from account.",
     "method": "DELETE",
@@ -1181,7 +1233,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get public keys",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Deprecated: account-level public keys have no direct replacement. Root SSH keys are now managed per\nvirtual machine via `vps_ssh-keys_list-virtual-machine`.\n\nRetrieve public keys associated with your account.\n\nUse this endpoint to view available SSH keys for VPS authentication.",
     "method": "GET",
@@ -1209,7 +1263,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Create public key",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Deprecated: account-level public keys have no direct replacement. Root SSH keys are now managed per\nvirtual machine via `vps_ssh-keys_add-virtual-machine`.\n\nAdd a new public key to your account.\n\nUse this endpoint to register SSH keys for VPS authentication.",
     "method": "POST",
@@ -1248,7 +1304,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List virtual machine SSH keys",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve SSH public keys currently configured on a specified virtual machine.\n\nOnly keys of the `root` user are listed.\n\nUse this endpoint to view SSH keys that can be used for authentication on VPS instances.",
     "method": "GET",
@@ -1278,7 +1336,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Add virtual machine SSH keys",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Add one or more SSH public keys to a specified virtual machine.\n\nKeys are added to the `root` user and can be used for passwordless SSH authentication.\nReturns the complete list of SSH keys currently configured on the virtual machine.\n\nUse this endpoint to enable SSH key authentication for VPS instances.",
     "method": "POST",
@@ -1321,7 +1381,8 @@ const tools: OpenApiTool[] = [
       "title": "Remove virtual machine SSH keys",
       "readOnlyHint": false,
       "destructiveHint": true,
-      "idempotentHint": true
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Remove one or more SSH public keys from a specified virtual machine.\n\nRemoved keys can no longer be used to authenticate via SSH as the `root` user.\nReturns the remaining list of SSH keys configured on the virtual machine.\n\nUse this endpoint to revoke SSH key access to VPS instances.",
     "method": "DELETE",
@@ -1363,7 +1424,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get template details",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve detailed information about a specific OS template for virtual machines.\n\nUse this endpoint to view specific template specifications before deployment.",
     "method": "GET",
@@ -1393,7 +1456,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get templates",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve available OS templates for virtual machines.\n\nUse this endpoint to view operating system options before creating or recreating VPS instances.",
     "method": "GET",
@@ -1416,7 +1481,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get action details",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve detailed information about a specific action performed on a specified virtual machine.\n\nUse this endpoint to monitor specific VPS operation status and details.",
     "method": "GET",
@@ -1451,7 +1518,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get actions",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve actions performed on a specified virtual machine.\n\nActions are operations or events that have been executed on the virtual\nmachine, such as starting, stopping, or modifying the machine. This endpoint\nallows you to view the history of these actions, providing details about\neach action, such as the action name, timestamp, and status.\n\nUse this endpoint to view VPS operation history and troubleshoot issues.",
     "method": "GET",
@@ -1485,7 +1554,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get ongoing action",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve the action currently running on a specified virtual machine and whether new actions are locked.\n\n`data` is `null` when no action is running. `actions_lock` is `locked` while the virtual machine\ncannot accept a new action.\n\nUse this endpoint before starting a new action, or while waiting for one to finish\n(backups, restores, recreate, etc.).",
     "method": "GET",
@@ -1515,7 +1586,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get backups",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve backups for a specified virtual machine.\n\nUse this endpoint to view available backup points for VPS data recovery.",
     "method": "GET",
@@ -1549,7 +1622,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Restore backup",
       "readOnlyHint": false,
-      "destructiveHint": true
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Restore a backup for a specified virtual machine.\n\nThe system will then initiate the restore process, which may take some time depending on the size of the backup.\n\n**All data on the virtual machine will be overwritten with the data from the backup.**\n\nUse this endpoint to recover VPS data from backup points.",
     "method": "POST",
@@ -1585,7 +1660,8 @@ const tools: OpenApiTool[] = [
       "title": "Remove CPU limit",
       "readOnlyHint": false,
       "destructiveHint": true,
-      "idempotentHint": true
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Remove the CPU limit (throttling) applied to a specified virtual machine after sustained high CPU usage.\n\nOnly one manual removal is allowed per 7 days per virtual machine. Once that quota is used, the\nlimit is lifted automatically after CPU usage stays well below the limit; no exact time can be given.\n\nUse this endpoint to restore full CPU performance after fixing what caused the high CPU usage.\n\n400 `[VPS:2057]`: no CPU limit is applied to the virtual machine.\n400 `[VPS:2006]`: the manual removal was already used in the last 7 days.",
     "method": "DELETE",
@@ -1615,7 +1691,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get CPU usage process snapshots",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve the processes recorded when a specified virtual machine reached high CPU usage.\n\nReturns up to 3 latest snapshots from the last 30 days, newest first. A snapshot is recorded\nwhen the virtual machine hits high CPU usage (CPU limit applied, or the virtual machine stopped\nor suspended for CPU overuse). Processes of one snapshot share the same `created_at` and are\nordered by CPU usage, highest first.\n\nThis is not live `ps` output, and long command lines are truncated. An empty list means no\nsnapshot was recorded in the last 30 days.\n\nUse this endpoint to find which processes caused a CPU limit.\n\n400 `[VPS:2012]`: process snapshots are temporarily unavailable, retry later.",
     "method": "GET",
@@ -1646,7 +1724,8 @@ const tools: OpenApiTool[] = [
       "title": "Set hostname",
       "readOnlyHint": false,
       "destructiveHint": true,
-      "idempotentHint": true
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Set hostname for a specified virtual machine.\n\nChanging hostname does not update PTR record automatically.\nIf you want your virtual machine to be reachable by a hostname, \nyou need to point your domain A/AAAA records to virtual machine IP as well.\n\nUse this endpoint to configure custom hostnames for VPS instances.",
     "method": "PUT",
@@ -1685,7 +1764,8 @@ const tools: OpenApiTool[] = [
       "title": "Reset hostname",
       "readOnlyHint": false,
       "destructiveHint": true,
-      "idempotentHint": true
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Reset hostname and PTR record of a specified virtual machine to default value.\n\nUse this endpoint to restore default hostname configuration for VPS instances.",
     "method": "DELETE",
@@ -1715,7 +1795,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get virtual machine details",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve detailed information about a specified virtual machine.\n\nUse this endpoint to view comprehensive VPS configuration and status.",
     "method": "GET",
@@ -1745,7 +1827,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get virtual machines",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve all available virtual machines.\n\nUse this endpoint to view available VPS instances.",
     "method": "GET",
@@ -1768,7 +1852,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get scan metrics",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve scan metrics for the [Monarx](https://www.monarx.com/) malware scanner\ninstalled on a specified virtual machine.\n\nThe scan metrics provide detailed information about malware scans performed\nby Monarx, including number of scans, detected threats, and other relevant\nstatistics. This information is useful for monitoring security status of the\nvirtual machine and assessing effectiveness of the malware scanner.\n\nUse this endpoint to monitor VPS security scan results and threat detection.",
     "method": "GET",
@@ -1798,7 +1884,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Install Monarx",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Install the Monarx malware scanner on a specified virtual machine.\n\n[Monarx](https://www.monarx.com/) is a security tool designed to detect and\nprevent malware infections on virtual machines. By installing Monarx, users\ncan enhance the security of their virtual machines, ensuring that they are\nprotected against malicious software.\n\nUse this endpoint to enable malware protection on VPS instances.",
     "method": "POST",
@@ -1829,7 +1917,8 @@ const tools: OpenApiTool[] = [
       "title": "Uninstall Monarx",
       "readOnlyHint": false,
       "destructiveHint": true,
-      "idempotentHint": true
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Uninstall the Monarx malware scanner on a specified virtual machine.\n\nIf Monarx is not installed, the request will still be processed without any effect.\n\nUse this endpoint to remove malware scanner from VPS instances.",
     "method": "DELETE",
@@ -1860,7 +1949,8 @@ const tools: OpenApiTool[] = [
       "title": "Set nameservers",
       "readOnlyHint": false,
       "destructiveHint": true,
-      "idempotentHint": true
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Set nameservers for a specified virtual machine.\n\nBe aware, that improper nameserver configuration can lead to the virtual\nmachine being unable to resolve domain names.\n\nUse this endpoint to configure custom DNS resolvers for VPS instances.",
     "method": "PUT",
@@ -1908,7 +1998,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Create PTR record",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Create or update a PTR (Pointer) record for a specified virtual machine.\n\nUse this endpoint to configure reverse DNS lookup for VPS IP addresses.",
     "method": "POST",
@@ -1952,7 +2044,8 @@ const tools: OpenApiTool[] = [
       "title": "Delete PTR record",
       "readOnlyHint": false,
       "destructiveHint": true,
-      "idempotentHint": true
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Delete a PTR (Pointer) record for a specified virtual machine.\n\nOnce deleted, reverse DNS lookups to the virtual machine's IP address will\nno longer return the previously configured hostname.\n\nUse this endpoint to remove reverse DNS configuration from VPS instances.",
     "method": "DELETE",
@@ -1988,7 +2081,8 @@ const tools: OpenApiTool[] = [
       "title": "Set panel password",
       "readOnlyHint": false,
       "destructiveHint": true,
-      "idempotentHint": true
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Set panel password for a specified virtual machine.\n\nIf virtual machine does not use panel OS, the request will still be processed without any effect.\nRequirements for password are same as in the [recreate virtual machine\nendpoint](/#tag/vps-virtual-machine/POST/api/vps/v1/virtual-machines/{virtualMachineId}/recreate).\n\nUse this endpoint to configure control panel access credentials for VPS instances.",
     "method": "PUT",
@@ -2029,7 +2123,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Start recovery mode",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Initiate recovery mode for a specified virtual machine.\n\nRecovery mode is a special state that allows users to perform system rescue operations, \nsuch as repairing file systems, recovering data, or troubleshooting issues that prevent the virtual machine \nfrom booting normally. \n\nVirtual machine will boot recovery disk image and original disk image will be mounted in `/mnt` directory.\n\nUse this endpoint to enable system rescue operations on VPS instances.",
     "method": "POST",
@@ -2068,7 +2164,8 @@ const tools: OpenApiTool[] = [
       "title": "Stop recovery mode",
       "readOnlyHint": false,
       "destructiveHint": true,
-      "idempotentHint": true
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Stop recovery mode for a specified virtual machine.\n\nIf virtual machine is not in recovery mode, this operation will fail.\n\nUse this endpoint to exit system rescue mode and return VPS to normal operation.",
     "method": "DELETE",
@@ -2098,7 +2195,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Recreate virtual machine",
       "readOnlyHint": false,
-      "destructiveHint": true
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Recreate a virtual machine from scratch.\n\nThe recreation process involves reinstalling the operating system and\nresetting the virtual machine to its initial state.\nSnapshots, if there are any, will be deleted.\n\n## Password Requirements\nPassword will be checked against leaked password databases. \nRequirements for the password are:\n- At least 12 characters long\n- At least one uppercase letter\n- At least one lowercase letter\n- At least one number\n- Is not leaked publicly\n\n**This operation is irreversible and will result in the loss of all data stored on the virtual machine!**\n\nUse this endpoint to completely rebuild VPS instances with fresh OS installation.",
     "method": "POST",
@@ -2166,7 +2265,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Restart virtual machine",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Restart a specified virtual machine by fully stopping and starting it.\n\nIf the virtual machine was stopped, it will be started.\n\nUse this endpoint to reboot VPS instances.",
     "method": "POST",
@@ -2197,7 +2298,8 @@ const tools: OpenApiTool[] = [
       "title": "Set root password",
       "readOnlyHint": false,
       "destructiveHint": true,
-      "idempotentHint": true
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Set root password for a specified virtual machine.\n\nRequirements for password are same as in the [recreate virtual machine\nendpoint](/#tag/vps-virtual-machine/POST/api/vps/v1/virtual-machines/{virtualMachineId}/recreate).\n\nUse this endpoint to update administrator credentials for VPS instances.",
     "method": "PUT",
@@ -2238,7 +2340,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Setup purchased virtual machine",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Setup newly purchased virtual machine with `initial` state.\n\nUse this endpoint to configure and initialize purchased VPS instances.",
     "method": "POST",
@@ -2344,7 +2448,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get snapshot",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve snapshot for a specified virtual machine.\n\nUse this endpoint to view current VPS snapshot information.\n\nReturns 404 when the virtual machine has no snapshot.",
     "method": "GET",
@@ -2374,7 +2480,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Create snapshot",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Create a snapshot of a specified virtual machine.\n\nA snapshot captures the state and data of the virtual machine at a specific point in time, \nallowing users to restore the virtual machine to that state if needed. \nThis operation is useful for backup purposes, system recovery, \nand testing changes without affecting the current state of the virtual machine.\n\n**Creating new snapshot will overwrite the existing snapshot!**\n\nUse this endpoint to capture VPS state for backup and recovery purposes.",
     "method": "POST",
@@ -2405,7 +2513,8 @@ const tools: OpenApiTool[] = [
       "title": "Delete snapshot",
       "readOnlyHint": false,
       "destructiveHint": true,
-      "idempotentHint": true
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Delete a snapshot of a specified virtual machine.\n\nUse this endpoint to remove VPS snapshots.",
     "method": "DELETE",
@@ -2435,7 +2544,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Restore snapshot",
       "readOnlyHint": false,
-      "destructiveHint": true
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Restore a specified virtual machine to a previous state using a snapshot.\n\nRestoring from a snapshot allows users to revert the virtual machine to that state,\nwhich is useful for system recovery, undoing changes, or testing.\n\nUse this endpoint to revert VPS instances to previous saved states.",
     "method": "POST",
@@ -2465,7 +2576,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Start virtual machine",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Start a specified virtual machine.\n\nIf the virtual machine is already running, the request will still be processed without any effect.\n\nUse this endpoint to power on stopped VPS instances.",
     "method": "POST",
@@ -2495,7 +2608,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Stop virtual machine",
       "readOnlyHint": false,
-      "destructiveHint": true
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Stop a specified virtual machine.\n\nIf the virtual machine is already stopped, the request will still be processed without any effect.\n\nThis is a compute-only power state change and does not affect billing. To stop future charges,\ndisable auto-renewal on the owning subscription.\n\nUse this endpoint to power off running VPS instances.",
     "method": "POST",
@@ -2525,7 +2640,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get metrics",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve time-series usage metrics for a specified virtual machine for the requested trailing period.\n\nIt includes the following metrics: \n- CPU usage, including throttling\n- Memory usage\n- Disk usage\n- Bandwidth\n- Uptime\n- CPU limit\n\nUse this endpoint to monitor VPS performance and resource utilization over time.",
     "method": "GET",

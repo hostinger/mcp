@@ -6,7 +6,9 @@ export default [
     "annotations": {
       "title": "List changelog and roadmap entries (what's new, what's coming)",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "topic": "common",
     "description": "What's new and what's coming at Hostinger: list entries of the public Hostinger changelog (release notes, product updates, recent changes, new features and improvements) and of the public roadmap (upcoming features not released yet). Released entries come newest first; upcoming items come soonest expected release first. Reads released changelog entries by default; pick upcoming for the roadmap or all for both. Filter by product or date. Each entry has its title, summary, product, URL, status (released or upcoming), and plan when the entry states one; released entries have their date, upcoming items their expected release date when set. Needs no API token.",
@@ -57,7 +59,9 @@ export default [
     "annotations": {
       "title": "Generate images",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Start generating one or more images from a prompt and an image type for the specified\nWordPress installation. The generation runs asynchronously: the response is returned\nright away with `status: in-progress` and a `generation_id`. Poll\n`wordpress_ai-content_generation-result`\nevery few seconds until `status` is `completed` or `failed`.\n\nA completed generation returns temporary image URLs together with the time they expire;\ndownload the images before then. Images match the requested aspect ratio and are never\nsmaller than the requested size; logos are transparent images cropped to the mark.\n\nOnly one image generation can run per installation at a time: while one is still in\nprogress the endpoint returns 409 without the ID of the running generation, so a caller\nthat did not receive the `202` has to wait for it to finish (up to a few minutes) before\nstarting a new one. The endpoint is limited to 10 requests per minute.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).",
     "method": "POST",
@@ -150,7 +154,9 @@ export default [
     "annotations": {
       "title": "Get generation result",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Get the result of an AI content generation started for the specified WordPress\ninstallation, such as an image generation started with\n`wordpress_ai-content_generate-images`.\n\nWhile the generation is still running only `status: in-progress` is returned; poll every\nfew seconds. Once `completed`, `result` holds the generated content shaped according to\n`type`: temporary image URLs together with the time they expire for `image-generation`,\nthe post title, HTML content and SEO metadata for `post-generation`, or the generated\nwebsite document for `website-generation`. Post and website generations are started\nfrom the Hostinger WordPress plugin. A `failed` generation has no `result`. Unknown or\nexpired generation IDs return 404.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).",
     "method": "GET",
@@ -201,7 +207,9 @@ export default [
     "annotations": {
       "title": "Show AI option status",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Show the current AI option status for the Hostinger Tools plugin on the\nspecified WordPress installation. Filter by `option` to return a single\noption, or omit it to return all options.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).",
     "method": "GET",
@@ -245,8 +253,9 @@ export default [
     "annotations": {
       "title": "Set AI option status",
       "readOnlyHint": false,
-      "destructiveHint": true,
-      "idempotentHint": true
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Enable or disable an AI option for the Hostinger Tools plugin on the specified\nWordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).",
     "method": "PATCH",
@@ -300,7 +309,9 @@ export default [
     "annotations": {
       "title": "Check if WordPress installations are valid",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Check whether one or more WordPress installations are valid. An installation\nis valid when WordPress core is intact: its files are present and WordPress\nloads with plugins and themes skipped.\n\nAn error in a plugin or theme does not make an installation invalid, so a\nwebsite that answers with an error can still be valid. To look for such an\nerror, read the website's error log with\n`hosting_websites_error-logs`.\n\nProvide the WordPress installation (software) identifiers in the body. They\ncan be obtained from `wordpress_installations_list` (the `id`\nfield).",
     "method": "POST",
@@ -349,7 +360,9 @@ export default [
     "annotations": {
       "title": "Detect WordPress installations",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Trigger a background scan to detect WordPress installations for the account.\n\nThis operation is asynchronous: a successful response only means the scan has\nbeen queued. Poll `wordpress_installations_list` to fetch the\ndetected installations once the scan completes.",
     "method": "POST",
@@ -379,7 +392,9 @@ export default [
     "annotations": {
       "title": "Import WordPress website",
       "readOnlyHint": false,
-      "destructiveHint": true
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Import WordPress website to the specified domain.\n\nWARNING: this overwrites the website's existing contents and cannot be undone —\nverify this is intended before calling this endpoint.\n\nThis endpoint allows you to import a WordPress website from archive and\ndatabase files that have been uploaded to the website's directory.",
     "method": "POST",
@@ -428,7 +443,9 @@ export default [
     "annotations": {
       "title": "Install WordPress",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Install WordPress on an existing website.\n\nThe website must already exist before calling this endpoint. To create a new\nwebsite first, use `hosting_websites_create` and poll `hosting_websites_list-setups` with the `domain` filter until its `status` is\n`completed`.\n\nSend `type: headless` to turn a headless website (for example one created by\n`hosting_websites_create` with `type: headless_empty`) into a headless WordPress\nwebsite: WordPress is installed into the `cms` directory with the Hostinger headless\nMU plugin and the website is marked as a headless WordPress website. `directory` is\nnot allowed with it. The target website must be an empty headless website\n(`headless_empty`): the headless install rewrites the root `.htaccess`, so any other\nwebsite, including a headless website that already has WordPress or a PocketBase\nbackend, is rejected with 422. To replace a PocketBase backend with WordPress, delete\nit first with `Delete PocketBase backend`.\n\nWhen `overwrite` is false (the default), the target directory (the document root,\n`directory` inside it, or `cms` for `type: headless`) must be empty: a directory\nholding any file other than Hostinger's placeholder `default.php` is rejected with\n422, with the error under `errors.directory`. A directory that does not exist yet\ncounts as empty and is created by the install.\n\nWARNING: `overwrite: true` replaces the directory's existing files, including an\nexisting WordPress site, and cannot be undone. Before sending it, check\n`wordpress_installations_list`\nfiltered by username and domain to make sure nothing there needs to be kept.\n\nThis operation is asynchronous: a successful response only means the install\njob has been queued, not that WordPress is ready. Installation typically\ntakes 1-2 minutes. Poll `wordpress_installations_list` filtered by username and domain to track\nprogress. When the installation appears in that list, WordPress is ready.\n\nReturns 422 when the account already uses all the databases its plan allows,\nunless `database.name` is an existing database on the account.",
     "method": "POST",
@@ -553,7 +570,9 @@ export default [
     "annotations": {
       "title": "List WordPress installations",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "List WordPress installations on shared and cloud web hosting accounts (the\n`/api/hosting/v1` family, identified by `username`) accessible to the\nauthenticated client.\n\nAgency Plan websites are not included. To work with WordPress on an Agency Plan\nwebsite, list them with `agency-hosting_websites_list-plan` (`website_types=wordpress`)\nand read their details with\n`agency-hosting_wordpress_settings`. An account\nthat only has Agency Plan websites receives an empty list from this endpoint.\n\nUse this endpoint to discover existing WordPress installations and to poll\nfor installation status after calling the install endpoint. When a newly\nrequested installation appears in this list, WordPress is ready. Filter by\nusername and domain to narrow results to a specific website.\n\nEach installation includes a `valid` flag and, when invalid, a\n`validationError` describing why.",
     "method": "GET",
@@ -594,7 +613,9 @@ export default [
     "annotations": {
       "title": "List available WordPress core updates",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "List available WordPress core updates for the specified installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).",
     "method": "GET",
@@ -630,7 +651,9 @@ export default [
     "annotations": {
       "title": "Reset WordPress site URL",
       "readOnlyHint": false,
-      "destructiveHint": true
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Resets the site URL of the WordPress installation: `site_url` and `home` are set to the\ndomain and directory the installation is registered on. Use it when the site still links to\nanother domain, for example after a domain change or a migration. It cannot be undone, so do\nnot reset a site that is deliberately served from another domain. A disabled (suspended)\naccount is refused.\n\nWhen the old address is on another domain, it is also replaced across the database of the\nsite. When the old address is on the domain of the installation and only its directory\ndiffers, the database content is left as it is. Nothing changes when neither of the two\nvalues is a valid URL.\n\nThe request is accepted and the reset runs afterwards; no result is returned. Confirm it\nafter a minute or two with `wordpress_installations_show-site-url`:\n`site_url` and `home` then hold the domain and directory of the installation. If they have\nnot changed after a few minutes, the reset did not apply and can be run again. That\noperation confirms the two values only: the database content is replaced after them and the\noutcome of that replacement is not reported.\n\nProvide the WordPress installation (software) identifier in the path. It can be obtained\nfrom `wordpress_installations_list` (the `id` field).",
     "method": "POST",
@@ -666,7 +689,9 @@ export default [
     "annotations": {
       "title": "Get installation JWT token",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Return a JWT token used to authenticate requests against the specified\nWordPress installation, including its MCP (Model Context Protocol) endpoint.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).",
     "method": "GET",
@@ -702,7 +727,9 @@ export default [
     "annotations": {
       "title": "Show WordPress site URL",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Returns the addresses the WordPress installation is set to use: `site_url` and `home`.\nCompare both with the domain of the installation to find one that still points to another\ndomain, for example after a domain change or a migration. Such an installation can be reset\nwith `wordpress_installations_reset-site-url`.\n\nProvide the WordPress installation (software) identifier in the path. It can be obtained\nfrom `wordpress_installations_list` (the `id` field).",
     "method": "GET",
@@ -738,7 +765,9 @@ export default [
     "annotations": {
       "title": "Show WordPress core version",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Show the WordPress core version for the specified installation, along with\nknown vulnerabilities affecting it.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).",
     "method": "GET",
@@ -774,7 +803,9 @@ export default [
     "annotations": {
       "title": "Update WordPress core",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Update the WordPress core for the specified installation (minor update or a\nspecific version).\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).\n\nThis operation is asynchronous: the 202 response means the update is queued, not\nfinished, and returns a `job_id`. Poll `Get job status` with it every few seconds\nuntil `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a core update of the same installation is already\nqueued or running. Poll that job until it finishes, then retry the request.",
     "method": "POST",
@@ -823,7 +854,8 @@ export default [
       "title": "Purge LiteSpeed Cache",
       "readOnlyHint": false,
       "destructiveHint": false,
-      "idempotentHint": true
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Purge the LiteSpeed Cache for the specified WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).",
     "method": "POST",
@@ -859,7 +891,9 @@ export default [
     "annotations": {
       "title": "Show LiteSpeed Cache status",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Show the LiteSpeed Cache status for the specified WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).",
     "method": "GET",
@@ -895,7 +929,9 @@ export default [
     "annotations": {
       "title": "Create login links",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Create temporary auto-login links for the specified WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).",
     "method": "POST",
@@ -931,7 +967,9 @@ export default [
     "annotations": {
       "title": "Show maintenance status",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Show the maintenance mode status for the specified WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).",
     "method": "GET",
@@ -967,8 +1005,9 @@ export default [
     "annotations": {
       "title": "Toggle maintenance mode",
       "readOnlyHint": false,
-      "destructiveHint": true,
-      "idempotentHint": true
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Enable or disable maintenance mode for the specified WordPress installation,\nbased on the `enabled` flag.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).\n\nThis operation is asynchronous: the 202 response means the change is queued, not\nfinished, and returns a `job_id`. Poll `Get job status` with it every few seconds\nuntil `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a maintenance mode change of the same installation\nis already queued or running. Poll that job until it finishes, then retry the request.",
     "method": "PATCH",
@@ -1012,7 +1051,9 @@ export default [
     "annotations": {
       "title": "Show Memcached object cache status",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Show the Memcached object cache status for the specified WordPress\ninstallation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).",
     "method": "GET",
@@ -1048,7 +1089,9 @@ export default [
     "annotations": {
       "title": "Deactivate WordPress plugin",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Deactivate an installed plugin on a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).\n\nThis operation is asynchronous: a successful response only means the\ndeactivation job has been queued.",
     "method": "POST",
@@ -1094,7 +1137,9 @@ export default [
     "annotations": {
       "title": "List available WordPress plugins",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "List plugins recommended for installation on a WordPress installation that are\nnot yet installed.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).\n\nTo list the plugins already installed, use\n`wordpress_plugins_list-installed`.",
     "method": "GET",
@@ -1130,7 +1175,9 @@ export default [
     "annotations": {
       "title": "List installed WordPress plugins",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "List plugins installed on a WordPress installation, including their status,\navailable updates and known vulnerabilities.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).",
     "method": "GET",
@@ -1173,7 +1220,9 @@ export default [
     "annotations": {
       "title": "Search WordPress plugins",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Search the WordPress.org plugin directory for plugins available to install.\n\nUse the returned `slug` values with\n`wordpress_plugins_install`.",
     "method": "GET",
@@ -1204,7 +1253,9 @@ export default [
     "annotations": {
       "title": "List suggested WordPress plugins",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "List curated plugin suggestions grouped by website type.\n\nUse the returned `slug` values with\n`wordpress_plugins_install`.",
     "method": "GET",
@@ -1232,7 +1283,9 @@ export default [
     "annotations": {
       "title": "Check if WooCommerce is installed",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Check whether WooCommerce is installed on any of your WordPress installations,\nor only on the one at the given domain.",
     "method": "GET",
@@ -1261,7 +1314,9 @@ export default [
     "annotations": {
       "title": "Update WordPress plugins",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Update one or more installed plugins to their latest version on a WordPress\ninstallation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).\n\nThis operation is asynchronous: a successful response only means the update job\nhas been queued.",
     "method": "POST",
@@ -1311,7 +1366,9 @@ export default [
     "annotations": {
       "title": "Activate WordPress theme",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Activate an installed theme on a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).\n\nThis operation is asynchronous: a successful response only means the activation\njob has been queued.",
     "method": "POST",
@@ -1357,7 +1414,9 @@ export default [
     "annotations": {
       "title": "Install WordPress theme",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Install a theme on an existing WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id`\nfield).\n\nWhen the theme is one of the Hostinger themes (hostinger-blog,\nhostinger-affiliate-theme, hostinger-ai-theme), the optional `palette`,\n`layout`, and `font` fields are forwarded to the custom installer (defaults:\npalette1, layout1, default). For any other theme they are ignored.\n\nThis operation is asynchronous: a successful response only means the install\njob has been queued, not that the theme is ready.",
     "method": "POST",
@@ -1430,7 +1489,9 @@ export default [
     "annotations": {
       "title": "List installed WordPress themes",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "List themes installed on a WordPress installation, including their status,\navailable updates and known vulnerabilities.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).",
     "method": "GET",
@@ -1466,7 +1527,9 @@ export default [
     "annotations": {
       "title": "List WordPress themes",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "List WordPress themes available to install.\n\nUse the returned `slug` values with\n`wordpress_themes_install`.\n\nTo list the themes already installed on a WordPress installation, use\n`wordpress_themes_list-installed`.",
     "method": "GET",
@@ -1498,7 +1561,9 @@ export default [
     "annotations": {
       "title": "Update WordPress themes",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Update one or more installed themes to their latest version on a WordPress\ninstallation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).\n\nThis operation is asynchronous: a successful response only means the update job\nhas been queued.",
     "method": "POST",
@@ -1549,7 +1614,8 @@ export default [
       "title": "Delete WordPress installation",
       "readOnlyHint": false,
       "destructiveHint": true,
-      "idempotentHint": true
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Delete the specified WordPress installation, with optional file and database\nremoval. This removes all associated components including plugins, themes,\nstaging websites and any other related data.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).\n\nThis operation is asynchronous: the 202 response means the deletion is queued, not\nfinished, and returns a `job_id`. Poll `Get job status` with it every few seconds\nuntil `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a deletion of the same installation is already\nqueued or running. Poll that job until it finishes, then retry the request.\n\nThe deletion job fails if another change to the installation, such as a core\nupdate, is still running. Wait for that job to finish, then retry the deletion.",
     "method": "DELETE",
@@ -1597,8 +1663,9 @@ export default [
     "annotations": {
       "title": "Toggle Memcached object cache",
       "readOnlyHint": false,
-      "destructiveHint": true,
-      "idempotentHint": true
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Activate or deactivate the Memcached object cache for the specified WordPress\ninstallation, based on the `enabled` flag.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).\n\nThis operation is asynchronous: the 202 response means the change is queued, not\nfinished, and returns a `job_id`. Poll `Get job status` with it every few seconds\nuntil `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a Memcached change of the same installation is\nalready queued or running. Poll that job until it finishes, then retry the\nrequest.",
     "method": "PATCH",
@@ -1642,7 +1709,9 @@ export default [
     "annotations": {
       "title": "Activate WordPress plugin",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Activate an installed plugin on a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).\n\nThis operation is asynchronous: the 202 response means the activation is queued,\nnot finished, and returns a `job_id`. Poll `Get job status` with it every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while an activation of the same plugin on the same\ninstallation is already queued or running. Poll that job until it finishes, then\nretry the request.",
     "method": "POST",
@@ -1688,7 +1757,9 @@ export default [
     "annotations": {
       "title": "Deploy WordPress plugin",
       "readOnlyHint": false,
-      "destructiveHint": true
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Deploy a WordPress plugin from an already uploaded directory.\n\nThis endpoint allows you to deploy a WordPress plugin that has been uploaded to the website's directory.\nThe plugin will be activated and made available in the WordPress admin panel.\n\nThis operation is asynchronous: the 202 response means the deploy is queued, not\nfinished, and returns a `job_id`. Poll `Get job status` with it every few seconds\nuntil `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a deploy of the same plugin to the same website\nis already queued or running. Poll that job until it finishes, then retry the\nrequest.",
     "method": "POST",
@@ -1737,7 +1808,9 @@ export default [
     "annotations": {
       "title": "Install WordPress plugins",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Install one or more plugins on an existing WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id`\nfield). Use `wordpress_plugins_search` to discover the plugin\nslugs available for installation.\n\nThis operation is asynchronous: the 202 response means the install is queued,\nnot finished, and returns a `job_id`. Poll `Get job status` with it every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while an install of the same set of plugins on the\nsame installation is already queued or running. Poll that job until it finishes,\nthen retry the request.",
     "method": "POST",
@@ -1787,7 +1860,9 @@ export default [
     "annotations": {
       "title": "Uninstall WordPress plugins",
       "readOnlyHint": false,
-      "destructiveHint": true
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Uninstall one or more plugins from a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).\n\nThis operation is asynchronous: the 202 response means the uninstall is queued,\nnot finished, and returns a `job_id`. Poll `Get job status` with it every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while an uninstall of the same set of plugins on the\nsame installation is already queued or running. Poll that job until it finishes,\nthen retry the request.",
     "method": "POST",
@@ -1837,7 +1912,9 @@ export default [
     "annotations": {
       "title": "Update Hostinger WordPress plugin",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Update a Hostinger plugin to its latest version on a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).\n\nThis operation is asynchronous: the 202 response means the update is queued, not\nfinished, and returns a `job_id`. Poll `Get job status` with it every few seconds\nuntil `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while an update of the same plugin on the same\ninstallation is already queued or running. Poll that job until it finishes, then\nretry the request.",
     "method": "POST",
@@ -1888,7 +1965,9 @@ export default [
     "annotations": {
       "title": "Deploy WordPress theme",
       "readOnlyHint": false,
-      "destructiveHint": true
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Deploy a WordPress theme from an already uploaded directory.\n\nThis endpoint allows you to deploy a WordPress theme that has been uploaded to the website's directory.\nThe theme can be optionally activated after deployment.\n\nThis operation is asynchronous: the 202 response means the deploy is queued, not\nfinished, and returns a `job_id`. Poll `Get job status` with it every few seconds\nuntil `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a deploy of the same theme to the same website\nis already queued or running. Poll that job until it finishes, then retry the\nrequest.",
     "method": "POST",
@@ -1942,7 +2021,9 @@ export default [
     "annotations": {
       "title": "Uninstall WordPress themes",
       "readOnlyHint": false,
-      "destructiveHint": true
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Uninstall one or more themes from a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).\n\nThis operation is asynchronous: the 202 response means the uninstall is queued,\nnot finished, and returns a `job_id`. Poll `Get job status` with it every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while an uninstall of the same set of themes on the\nsame installation is already queued or running. Poll that job until it finishes,\nthen retry the request.",
     "method": "POST",

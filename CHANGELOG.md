@@ -4,6 +4,18 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v11.10.0 — 2026-12-17
+
+### Operations
+
+- Updated the annotations of 602 tools (all)
+
+### Also in this release
+
+- Bundled agent skills: `skills/headless/VERSION`, `skills/secure-managed-app/SKILL.md`, `skills/troubleshoot-managed-app/SKILL.md`
+- Request handling and authentication: `src/core/catalog.js`, `src/core/catalog.ts`
+- Other files: `src/core/skills.js`, `src/core/skills.ts`
+
 ## v11.9.1 — 2026-12-17
 
 ### Also in this release

@@ -26,7 +26,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List changelog and roadmap entries (what's new, what's coming)",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "topic": "common",
     "description": "What's new and what's coming at Hostinger: list entries of the public Hostinger changelog (release notes, product updates, recent changes, new features and improvements) and of the public roadmap (upcoming features not released yet). Released entries come newest first; upcoming items come soonest expected release first. Reads released changelog entries by default; pick upcoming for the roadmap or all for both. Filter by product or date. Each entry has its title, summary, product, URL, status (released or upcoming), and plan when the entry states one; released entries have their date, upcoming items their expected release date when set. Needs no API token.",
@@ -77,7 +79,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Create alias",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Create an alias for the given mailbox. The alias address is formed\nfrom the given local part and the domain of the mailbox. Messages\nsent to the alias are delivered to the mailbox.",
     "method": "POST",
@@ -117,7 +121,8 @@ const tools: OpenApiTool[] = [
       "title": "Delete alias",
       "readOnlyHint": false,
       "destructiveHint": true,
-      "idempotentHint": true
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Delete an alias. Messages sent to the alias address are no longer\ndelivered to the mailbox.",
     "method": "DELETE",
@@ -147,7 +152,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List aliases",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve a paginated list of aliases across all mailboxes of a mail\norder.",
     "method": "GET",
@@ -186,7 +193,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Create API token",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Create an API token for the given mail order. Through the\n[Hostinger Mail API](https://api.mail.hostinger.com/), the token\ngrants access to the mailboxes it is scoped to (for example, to read,\nsearch, send and organise email messages), without signing in with a\nmailbox password over IMAP, SMTP or webmail.\n\nA token covers either all mailboxes of the order or only the ones you\nchoose. Set `scope.has_all_mailboxes` to `true` to cover all current\nand future mailboxes, or to `false` and list specific mailboxes in\n`scope.mailbox_ids`.\n\nThe plaintext token is returned only in this response, never again.\nStore it securely, because anyone who has it gets the same access. A\nmaximum of 10 tokens can exist per order.",
     "method": "POST",
@@ -249,7 +258,8 @@ const tools: OpenApiTool[] = [
       "title": "Revoke API token",
       "readOnlyHint": false,
       "destructiveHint": true,
-      "idempotentHint": true
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Revoke an API token. The token immediately loses access to the\n[Hostinger Mail API](https://api.mail.hostinger.com/). This action\ncannot be undone.",
     "method": "DELETE",
@@ -279,7 +289,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List API tokens",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve a paginated list of\n[Hostinger Mail API](https://api.mail.hostinger.com/) tokens across\nall your mail orders, optionally filtered by order. Plaintext tokens\nare never included; they are returned only when a token is created.",
     "method": "GET",
@@ -316,7 +328,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Create autoreply",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Create an automatic reply for the given mailbox. A mailbox can have\nonly one autoreply. Omit `starts_at` to activate the autoreply\nimmediately and omit `ends_at` to keep it active indefinitely.",
     "method": "POST",
@@ -378,8 +392,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Update autoreply",
       "readOnlyHint": false,
-      "destructiveHint": true,
-      "idempotentHint": true
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Replace the autoreply with the given content and schedule. Omitted\noptional fields are cleared: omit `starts_at` to activate the\nautoreply immediately and omit `ends_at` to keep it active\nindefinitely.",
     "method": "PUT",
@@ -442,7 +457,8 @@ const tools: OpenApiTool[] = [
       "title": "Delete autoreply",
       "readOnlyHint": false,
       "destructiveHint": true,
-      "idempotentHint": true
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Delete the autoreply of a mailbox. The mailbox stops sending\nautomatic replies immediately.",
     "method": "DELETE",
@@ -472,7 +488,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List autoreplies",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve a paginated list of autoreplies across all mailboxes of a\nmail order.",
     "method": "GET",
@@ -511,7 +529,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Create catch-all",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Create a catch-all that routes all messages sent to unknown addresses\nof the domain to the given mailbox. The mailbox address receives a\nconfirmation email and the catch-all becomes active only after it is\nconfirmed. A domain can have only one catch-all.",
     "method": "POST",
@@ -542,7 +562,8 @@ const tools: OpenApiTool[] = [
       "title": "Delete catch-all",
       "readOnlyHint": false,
       "destructiveHint": true,
-      "idempotentHint": true
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Delete a catch-all. Messages sent to unknown addresses of the domain\nare no longer routed to the mailbox.",
     "method": "DELETE",
@@ -572,7 +593,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List catch-alls",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve a paginated list of catch-alls across all mailboxes of a\nmail order.",
     "method": "GET",
@@ -611,7 +634,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Resend catch-all confirmation",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Resend the confirmation email to the mailbox address of an\nunconfirmed catch-all.",
     "method": "POST",
@@ -641,7 +666,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Verify mail domain ownership",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Check whether you own a domain before attaching it to a mail order, and get the\nDNS records that prove ownership when you do not own it yet.\n\nA domain registered in your Hostinger account, or one whose ownership was proven\nbefore, returns `is_verified: true` and needs nothing else. For any other domain\nthe response has `is_verified: false` together with a TXT record and a list of\nnameservers: add the TXT record to the domain's DNS zone, or point the domain to\nthe nameservers, then call this endpoint again. Each call re-checks the domain.\nDNS changes take time to propagate, so wait about a minute between calls.\n\nOnce the domain is verified, attach it to the order with the set up order domain\nendpoint (`mail_orders_set-up-domain`).",
     "method": "POST",
@@ -674,7 +701,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Create forwarder",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Create a forwarder from the given mailbox to the destination address.\nThe destination receives a confirmation email and forwarding becomes\nactive only after it is confirmed.",
     "method": "POST",
@@ -718,7 +747,8 @@ const tools: OpenApiTool[] = [
       "title": "Delete forwarder",
       "readOnlyHint": false,
       "destructiveHint": true,
-      "idempotentHint": true
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Delete a forwarder. The mailbox stops forwarding messages to the\ndestination address immediately.",
     "method": "DELETE",
@@ -748,7 +778,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List forwarders",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve a paginated list of forwarders across all mailboxes of a\nmail order.",
     "method": "GET",
@@ -787,7 +819,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Resend forwarder confirmation",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Resend the confirmation email to the destination address of an\nunconfirmed forwarder.",
     "method": "POST",
@@ -817,8 +851,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Update forwarder keep-copy setting",
       "readOnlyHint": false,
-      "destructiveHint": true,
-      "idempotentHint": true
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Enable or disable keeping a copy of forwarded messages in the\nmailbox.",
     "method": "PATCH",
@@ -856,7 +891,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List access logs",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve paginated access logs for the domain attached to the given\nmail order. Supports filtering by account, date range, protocol,\nstatus, and deletion flag. Results are sorted by timestamp descending.",
     "method": "GET",
@@ -936,7 +973,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List action logs",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve paginated account action logs (administrative and user\nactions) for the given mail order. Supports filtering by account,\ndate range, and status. Results are sorted by timestamp descending.",
     "method": "GET",
@@ -1003,7 +1042,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List inbound logs",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve paginated inbound (received mail) delivery logs for the\ndomain attached to the given mail order. Supports filtering by\naccount, date range, status, sender, and recipient. Results are\nsorted by timestamp descending.",
     "method": "GET",
@@ -1078,7 +1119,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List mailbox action logs",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve paginated mailbox action logs (message and mailbox events)\nfor a mailbox in the given mail order. The mailbox email must belong\nto the order's domain. Supports date range and event type filters.\nResults are sorted by timestamp descending.",
     "method": "GET",
@@ -1151,7 +1194,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List outbound logs",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve paginated outbound (sent mail) delivery logs for the domain\nattached to the given mail order. Supports filtering by account, date\nrange, status, sender, and recipient. Results are sorted by timestamp\ndescending.",
     "method": "GET",
@@ -1226,7 +1271,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List mailboxes",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve a paginated list of mailboxes belonging to a mail order.\n\nUse this endpoint to monitor mailboxes of your mail service, including\ntheir status, enabled protocols, attached resource counts, and\nperiodically synced usage numbers (usage may lag behind live values).",
     "method": "GET",
@@ -1278,7 +1325,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Create mailbox",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Create a mailbox under the given mail order. The full email address is\ncomposed from the given local part and the domain of the order.",
     "method": "POST",
@@ -1328,7 +1377,8 @@ const tools: OpenApiTool[] = [
       "title": "Delete mailbox",
       "readOnlyHint": false,
       "destructiveHint": true,
-      "idempotentHint": true
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Delete a mailbox. The mailbox is soft-deleted and stays restorable\nfor a limited period before it is permanently removed.",
     "method": "DELETE",
@@ -1359,7 +1409,8 @@ const tools: OpenApiTool[] = [
       "title": "Change mailbox password",
       "readOnlyHint": false,
       "destructiveHint": true,
-      "idempotentHint": true
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Change the password of a mailbox.",
     "method": "PATCH",
@@ -1400,7 +1451,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List orders",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve a paginated list of mail orders associated with your account.\n\nUse this endpoint to monitor your mail services, including their status,\nplan, attached domain, and expiration details.",
     "method": "GET",
@@ -1460,7 +1513,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get order plan",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve the plan the given mail order was purchased with, including\ndomain-level and mailbox-level quotas, limits, and protocol\navailability.",
     "method": "GET",
@@ -1490,7 +1545,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Set up order domain",
       "readOnlyHint": false,
-      "destructiveHint": true
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Attach a domain to a mail order that is waiting for setup, which activates the\norder. A mail plan bought through the billing endpoints starts in the\n`pending_setup` status without a domain, and mailboxes cannot be created until\nthis step is done.\n\nFind the order with the list orders endpoint (`mail_orders_list`) filtered\nby `status=pending_setup`; a newly purchased order can take a short while to\nappear. Once this call succeeds the order is `active` and mailboxes can be created\nwith the create mailbox endpoint (`mail_mailboxes_create-mailbox`).\nThe domain of an order cannot be changed through the API afterwards, so confirm\nthe order and the domain with the user before calling this endpoint.\n\nThe domain must be in your Hostinger account or have its ownership proven. A\ndomain that is neither returns 422 with `ERR_DOMAIN_PENDING_VERIFICATION`: use\nthe verify domain ownership endpoint (`mail_domains_verify-ownership`)\nto get the DNS records to add, then retry once the domain is verified.\n\nReturns 404 when the order does not exist or is not accessible to you, and 409\nwhen the order already has a domain (`ERR_ORDER_SETUP_ALREADY_COMPLETED`) or the\ndomain is already used by another active email service (`ERR_ORDER_EXISTS`).",
     "method": "POST",
@@ -1528,7 +1585,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Create webhook",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Create a webhook for the given mailbox. The generated secret is\nreturned only in this response and is sent as a bearer token with\nevery delivery.",
     "method": "POST",
@@ -1602,7 +1661,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List webhook delivery logs",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve a paginated list of webhook delivery logs for the given mail\norder, including delivery outcome, duration, and retry counts.\nSupports filtering by mailbox.",
     "method": "GET",
@@ -1645,7 +1706,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Get webhook",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve the details of a single webhook. The webhook secret is never\nincluded; it is returned only when a webhook is created or its secret\nis regenerated.",
     "method": "GET",
@@ -1676,7 +1739,8 @@ const tools: OpenApiTool[] = [
       "title": "Delete webhook",
       "readOnlyHint": false,
       "destructiveHint": true,
-      "idempotentHint": true
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Permanently delete a webhook. This action cannot be undone. After\ndeletion the URL no longer receives event notifications.",
     "method": "DELETE",
@@ -1706,8 +1770,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Update webhook",
       "readOnlyHint": false,
-      "destructiveHint": true,
-      "idempotentHint": true
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
     },
     "description": "Partially update a webhook. Only the fields included in the request\nbody are changed; omitted fields retain their current values. Pass\n`\"description\": null` to clear the description.",
     "method": "PATCH",
@@ -1778,7 +1843,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "List webhooks",
       "readOnlyHint": true,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "description": "Retrieve a paginated list of webhooks belonging to the given mail\norder. Supports filtering by mailbox and status. The webhook secret\nis never included; it is returned only when a webhook is created or\nits secret is regenerated.",
     "method": "GET",
@@ -1830,7 +1897,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Regenerate webhook secret",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Regenerate the secret of a webhook. The previous secret is\nimmediately invalidated. The new secret is returned only in this\nresponse and is sent as a bearer token with every delivery.",
     "method": "POST",
@@ -1860,7 +1929,9 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Test webhook",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "description": "Send a test delivery to the webhook URL and return the result. Test\nrequests are rate limited upstream.",
     "method": "POST",

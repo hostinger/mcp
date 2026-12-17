@@ -21,12 +21,15 @@ export class ToolInputError extends Error {
     }
 }
 
-const meta = (name, title, description, inputSchema, readOnly, destructive) => ({
+// All four hints are stated: search and the read tools only read the user's account, so a retry is
+// safe (idempotent) and nothing outside the session changes (closed world). The write tools run any
+// operation of their tier, so neither holds.
+const meta = (name, title, description, inputSchema, readOnly, destructive, idempotent, openWorld) => ({
     name,
     title,
     description,
     inputSchema,
-    annotations: { title, readOnlyHint: readOnly, destructiveHint: destructive },
+    annotations: { title, readOnlyHint: readOnly, destructiveHint: destructive, idempotentHint: idempotent, openWorldHint: openWorld },
 });
 
 /** Risk tiers, least to most risky. A tool runs operations at or below its own tier. */
@@ -83,25 +86,25 @@ export const META_TOOLS = [
             },
             required: ['query'],
         },
-        true, false),
+        true, false, true, false),
     meta('execute-read', 'Run a read-only API operation',
         `Run one read-only API operation found with search: one whose tool is execute-read. ${PARAMS_TEXT} Operations that change anything are refused; run them with the tool search names.`,
-        EXECUTE_SCHEMA, true, false),
+        EXECUTE_SCHEMA, true, false, true, false),
     meta('execute-write', 'Run an API operation that changes something',
         `Run one API operation found with search whose tool is execute-read or execute-write: reads and changes that are not destructive. ${PARAMS_TEXT} Destructive operations are refused; run them with execute-destructive.`,
-        EXECUTE_SCHEMA, false, false),
+        EXECUTE_SCHEMA, false, false, false, true),
     meta('execute-destructive', 'Run a destructive API operation',
         `Run one API operation found with search, including those whose tool is execute-destructive (deletes, stops, overwrites). ${PARAMS_TEXT} Prefer execute-read or execute-write when search names one of them.`,
-        EXECUTE_SCHEMA, false, true),
+        EXECUTE_SCHEMA, false, true, false, true),
     meta('multi-execute-read', 'Run read-only API operations in sequence',
         `Run a batch of read-only API operations: every step's tool in search is execute-read. ${STEPS_TEXT} A batch with any other operation is refused before any step runs.`,
-        STEPS_SCHEMA, true, false),
+        STEPS_SCHEMA, true, false, true, false),
     meta('multi-execute-write', 'Run API operations that change something in sequence',
         `Run a batch of API operations whose tool in search is execute-read or execute-write: reads and changes that are not destructive. ${STEPS_TEXT} A batch with a destructive operation is refused before any step runs; run it with multi-execute-destructive.`,
-        STEPS_SCHEMA, false, false),
+        STEPS_SCHEMA, false, false, false, true),
     meta('multi-execute-destructive', 'Run destructive API operations in sequence',
         `Run a batch of any API operations, including those whose tool in search is execute-destructive. ${STEPS_TEXT} Prefer multi-execute-read or multi-execute-write when no step is destructive.`,
-        STEPS_SCHEMA, false, true),
+        STEPS_SCHEMA, false, true, false, true),
 ];
 
 const byteOrder = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
