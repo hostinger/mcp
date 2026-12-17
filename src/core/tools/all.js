@@ -14286,7 +14286,8 @@ export default [
     "annotations": {
       "title": "Disable SSH access",
       "readOnlyHint": false,
-      "destructiveHint": true
+      "destructiveHint": true,
+      "idempotentHint": true
     },
     "description": "Turns off SSH access for the hosting account. SSH and SFTP logins to the account and\nrunning commands on it stop working until SSH is turned on again. Confirm with the user\nbefore calling it, because their own SSH and SFTP connections stop working too.\n\nCheck `Get SSH access status` first and skip the call when SSH is already off: a repeated\ncall succeeds and applies the setting again. Turning SSH off closes an open terminal in\nhPanel.\n\nReturns 422 on free trial plans and for demo accounts. Returns 404 when the hosting account\ndoes not exist or does not belong to the customer. Enabling and disabling share one limit\nof 10 calls per minute per API client (429 above that).",
     "method": "POST",
