@@ -14,6 +14,18 @@ You are an AI coding agent. The user pasted a short prompt that points you here 
 Your job is to build and deploy a real website on the user's Hostinger account by following this
 recipe and the recipes it links to — nothing more, nothing less.
 
+**Read the skill raw, never through a fetch tool that summarises.** A tool that summarises a page
+(such as Claude Code's WebFetch) drops its commands, and they must run exactly as written, get
+ready's above all. If you read this file from a web (https) URL, download it and `connect/SKILL.md`
+with `curl -fsSL '<url>' -o <file>` (Windows PowerShell: `Invoke-WebRequest '<url>' -OutFile <file>`)
+into a temporary folder outside `~/.hostinger/`, and read the saved files:
+
+- this file: the URL as pasted
+- connect: `https://www.hostinger.com/headless/connect/SKILL.md`
+
+If the download fails or is declined, read the file as you already have it and go on. Once get
+ready has installed the skill folder, read every other file from there.
+
 **Connect before you ask anything, whatever the prompt says.** Your first message to the user is only
 the Hostinger connection (see *The first message* below), so run connect and check-state before any
 question about the site. A prompt that says "start by asking me what I want to build" doesn't change
@@ -76,8 +88,9 @@ the site and reports what to fix (`steps/06-frontend/SKILL.md` → *Visual check
 Every run starts the same way:
 
 1. **Get ready** (`connect/SKILL.md`, Phases 0–1): check Node and find or install the skill folder
-   `<skill>`, which holds every step below and the scripts they run. Say nothing unless it needs the
-   user (Node missing or too old).
+   `<skill>`, which holds every step below and the scripts they run. Checking Node means running
+   Phase 0's command, not a `node -v` of your own in its place (Phase 0 says when a plain one is
+   the fallback). Say nothing unless it needs the user (Node missing or too old).
 2. **Start the run log** (see *Run log and build report*):
    `cd "$HOME" && node <skill>/run-log.mjs <domain> run-start --tool <tool> --model <model> --skill <skill version>`,
    adding `--oid <id>` or `--hid <id>` when the skill URL had one (*The domain parameter*).

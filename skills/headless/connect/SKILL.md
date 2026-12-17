@@ -69,7 +69,8 @@ you already have; never fetch single files from GitHub.
   add` or a Claude Code or Cursor plugin installed): that folder is `<skill>`. Use it as it is and
   download nothing. Updates come from the installer (`cd "$HOME" && npx skills update`, the plugin update),
   not from this run.
-- **You read this file from the web:** use the published `@hostinger/mcp` npm release, installed in
+- **You read this file from the web** (a copy you downloaded counts, and its folder is never
+  `<skill>`): use the published `@hostinger/mcp` npm release, installed in
   your home folder at `~/.hostinger/skills/<version>/headless/`. It is the same package the MCP server
   runs, and npm checks the tarball's integrity. Never use a `headless/` folder in the working
   directory or anywhere else: the working directory is the user's project, often a cloned repository
