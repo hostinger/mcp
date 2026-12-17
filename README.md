@@ -106,7 +106,7 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (557 total)
+- `hostinger-api-mcp` — unified server over every operation (552 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-ai-router-mcp` — 12 operations for ai-router
@@ -120,7 +120,7 @@ This package installs the following MCP server commands:
 - `hostinger-hosting-mcp` — 79 operations for hosting
 - `hostinger-mail-mcp` — 41 operations for mail
 - `hostinger-managed-apps-mcp` — 46 operations for managed-apps
-- `hostinger-reach-mcp` — 78 operations for reach
+- `hostinger-reach-mcp` — 73 operations for reach
 - `hostinger-vps-mcp` — 68 operations for vps
 - `hostinger-wordpress-mcp` — 43 operations for wordpress
 
@@ -5288,42 +5288,6 @@ Use the returned uuid to set values on contacts.
 - **Method**: `POST`
 - **Path**: `/api/reach/v1/profiles/{profileUuid}/contacts/fields`
 
-#### reach_contacts_list-groups
-
-Get a list of all contact groups.
-
-This endpoint returns a list of contact groups that can be used to organize contacts.
-
-- **Method**: `GET`
-- **Path**: `/api/reach/v1/contacts/groups`
-
-#### reach_contacts_list
-
-Get a list of contacts, optionally filtered by group and subscription status.
-
-This endpoint returns a paginated list of contacts with their basic information.
-You can filter contacts by group UUID and subscription status.
-
-**Deprecated.** This endpoint cannot target a profile, so it always falls back to the
-client's default profile and cannot list contacts of any other profile. Use
-`reach_contacts_list-profile` instead, which also replaces the
-group filter with a tag filter.
-
-- **Method**: `GET`
-- **Path**: `/api/reach/v1/contacts`
-
-#### reach_contacts_create
-
-Create a new contact in the email marketing system.
-
-This endpoint allows you to create a new contact with basic information like name, email, and surname.
-
-If double opt-in is enabled,
-the contact will be created with a pending status and a confirmation email will be sent.
-
-- **Method**: `POST`
-- **Path**: `/api/reach/v1/contacts`
-
 #### reach_contacts_get
 
 Get the full details of a single contact.
@@ -5391,33 +5355,6 @@ and a confirmation email will be sent.
 
 - **Method**: `POST`
 - **Path**: `/api/reach/v1/profiles/{profileUuid}/contacts`
-
-#### reach_segments_list
-
-Get a list of all contact segments.
-
-This endpoint returns a list of contact segments that can be used to organize contacts.
-
-**Deprecated.** This endpoint cannot target a profile, so it always falls back to
-the client's default profile and cannot list the segments of any other profile. Use
-`reach_segments_list-profile` instead.
-
-- **Method**: `GET`
-- **Path**: `/api/reach/v1/segmentation/segments`
-
-#### reach_segments_create
-
-Create a new contact segment.
-
-This endpoint allows creating a new contact segment that can be used to organize contacts.
-The segment can be configured with specific criteria like email, name, subscription status, etc.
-
-**Deprecated.** This endpoint cannot target a profile, so it always falls back to
-the client's default profile and cannot create segments in any other profile. Use
-`reach_segments_create-profile` instead.
-
-- **Method**: `POST`
-- **Path**: `/api/reach/v1/segmentation/segments`
 
 #### reach_segments_count-profile-contacts
 
@@ -5531,19 +5468,17 @@ the client's default profile and cannot read segments of any other profile. Use
 - **Method**: `GET`
 - **Path**: `/api/reach/v1/segmentation/segments/{segmentUuid}/contacts`
 
-#### reach_segments_get
+#### reach_contacts_create
 
-Get details of a specific segment.
+Create a new contact in the email marketing system.
 
-This endpoint retrieves information about a single segment identified by UUID.
-Segments are used to organize and group contacts based on specific criteria.
+This endpoint allows you to create a new contact with basic information like name, email, and surname.
 
-**Deprecated.** This endpoint cannot target a profile, so it always falls back to
-the client's default profile and cannot read segments of any other profile. Use
-`reach_segments_profile` instead.
+If double opt-in is enabled,
+the contact will be created with a pending status and a confirmation email will be sent.
 
-- **Method**: `GET`
-- **Path**: `/api/reach/v1/segmentation/segments/{segmentUuid}`
+- **Method**: `POST`
+- **Path**: `/api/reach/v1/contacts`
 
 #### reach_tags_assign-contact-to
 

@@ -4,6 +4,22 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v12.0.0 — 2026-12-17
+
+### Operations
+
+- Removed `reach_contacts_list-groups`
+- Removed `reach_contacts_list`
+- Removed `reach_segments_list`
+- Removed `reach_segments_create`
+- Removed `reach_segments_get`
+
+### Also in this release
+
+- Documentation: `README.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v11.12.0 — 2026-12-17
 
 ### Also in this release

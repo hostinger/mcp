@@ -11309,91 +11309,6 @@ Use the returned uuid to set values on contacts.
   };
 
   /**
-   * Get a list of all contact groups.
-
-This endpoint returns a list of contact groups that can be used to organize contacts.
-   */
-  "reach_contacts_list-groups": {
-    params: {
-
-    };
-    response: any; // Response structure will depend on the API
-  };
-
-  /**
-   * Get a list of contacts, optionally filtered by group and subscription status.
-
-This endpoint returns a paginated list of contacts with their basic information.
-You can filter contacts by group UUID and subscription status.
-
-**Deprecated.** This endpoint cannot target a profile, so it always falls back to the
-client's default profile and cannot list contacts of any other profile. Use
-`reach_contacts_list-profile` instead, which also replaces the
-group filter with a tag filter.
-   */
-  "reach_contacts_list": {
-    params: {
-      /**
-       * Filter contacts by group UUID
-       */
-      group_uuid?: string;
-      /**
-       * Filter contacts by subscription status
-       */
-      subscription_status?: string;
-      /**
-       * Page number
-       */
-      page?: number;
-    };
-    response: any; // Response structure will depend on the API
-  };
-
-  /**
-   * Create a new contact in the email marketing system.
-
-This endpoint allows you to create a new contact with basic information like name, email, and surname.
-
-If double opt-in is enabled,
-the contact will be created with a pending status and a confirmation email will be sent.
-   */
-  "reach_contacts_create": {
-    params: {
-      /**
-       * email parameter
-       */
-      email: string;
-      /**
-       * name parameter
-       */
-      name?: string;
-      /**
-       * surname parameter
-       */
-      surname?: string;
-      /**
-       * Phone number in E.164 format (leading "+" then 7-15 digits)
-       */
-      phone?: string;
-      /**
-       * note parameter
-       */
-      note?: string;
-      /**
-       * Existing tags to attach to the created contact
-       */
-      tag_uuids?: array;
-      /**
-       * Custom field values to set on the contact. When a contact with this email already exists,
-only fields that have no value yet are filled. Unknown field UUIDs and values that do not
-match the field type are skipped.
-       */
-      fields?: array;
-    };
-    response: any; // Response structure will depend on the API
-  };
-
-  /**
    * Get the full details of a single contact.
 
 Alongside the contact's own attributes this returns the tags assigned to it and the
@@ -11595,50 +11510,6 @@ only fields that have no value yet are filled. Unknown field UUIDs and values th
 match the field type are skipped.
        */
       fields?: array;
-    };
-    response: any; // Response structure will depend on the API
-  };
-
-  /**
-   * Get a list of all contact segments.
-
-This endpoint returns a list of contact segments that can be used to organize contacts.
-
-**Deprecated.** This endpoint cannot target a profile, so it always falls back to
-the client's default profile and cannot list the segments of any other profile. Use
-`reach_segments_list-profile` instead.
-   */
-  "reach_segments_list": {
-    params: {
-
-    };
-    response: any; // Response structure will depend on the API
-  };
-
-  /**
-   * Create a new contact segment.
-
-This endpoint allows creating a new contact segment that can be used to organize contacts.
-The segment can be configured with specific criteria like email, name, subscription status, etc.
-
-**Deprecated.** This endpoint cannot target a profile, so it always falls back to
-the client's default profile and cannot create segments in any other profile. Use
-`reach_segments_create-profile` instead.
-   */
-  "reach_segments_create": {
-    params: {
-      /**
-       * name parameter
-       */
-      name: string;
-      /**
-       * conditions parameter
-       */
-      conditions: array;
-      /**
-       * logic parameter
-       */
-      logic: string;
     };
     response: any; // Response structure will depend on the API
   };
@@ -11916,21 +11787,45 @@ the client's default profile and cannot read segments of any other profile. Use
   };
 
   /**
-   * Get details of a specific segment.
+   * Create a new contact in the email marketing system.
 
-This endpoint retrieves information about a single segment identified by UUID.
-Segments are used to organize and group contacts based on specific criteria.
+This endpoint allows you to create a new contact with basic information like name, email, and surname.
 
-**Deprecated.** This endpoint cannot target a profile, so it always falls back to
-the client's default profile and cannot read segments of any other profile. Use
-`reach_segments_profile` instead.
+If double opt-in is enabled,
+the contact will be created with a pending status and a confirmation email will be sent.
    */
-  "reach_segments_get": {
+  "reach_contacts_create": {
     params: {
       /**
-       * Segment uuid parameter
+       * email parameter
        */
-      segmentUuid: string;
+      email: string;
+      /**
+       * name parameter
+       */
+      name?: string;
+      /**
+       * surname parameter
+       */
+      surname?: string;
+      /**
+       * Phone number in E.164 format (leading "+" then 7-15 digits)
+       */
+      phone?: string;
+      /**
+       * note parameter
+       */
+      note?: string;
+      /**
+       * Existing tags to attach to the created contact
+       */
+      tag_uuids?: array;
+      /**
+       * Custom field values to set on the contact. When a contact with this email already exists,
+only fields that have no value yet are filled. Unknown field UUIDs and values that do not
+match the field type are skipped.
+       */
+      fields?: array;
     };
     response: any; // Response structure will depend on the API
   };

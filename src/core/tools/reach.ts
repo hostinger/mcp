@@ -814,171 +814,6 @@ const tools: OpenApiTool[] = [
     ]
   },
   {
-    "name": "reach_contacts_list-groups",
-    "title": "List contact groups",
-    "annotations": {
-      "title": "List contact groups",
-      "readOnlyHint": true,
-      "destructiveHint": false,
-      "idempotentHint": true,
-      "openWorldHint": false
-    },
-    "description": "Get a list of all contact groups.\n\nThis endpoint returns a list of contact groups that can be used to organize contacts.",
-    "method": "GET",
-    "path": "/api/reach/v1/contacts/groups",
-    "inputSchema": {
-      "type": "object",
-      "properties": {},
-      "required": []
-    },
-    "security": [
-      {
-        "apiToken": []
-      }
-    ],
-    "group": "reach"
-  },
-  {
-    "name": "reach_contacts_list",
-    "title": "List contacts",
-    "annotations": {
-      "title": "List contacts",
-      "readOnlyHint": true,
-      "destructiveHint": false,
-      "idempotentHint": true,
-      "openWorldHint": false
-    },
-    "description": "Get a list of contacts, optionally filtered by group and subscription status.\n\nThis endpoint returns a paginated list of contacts with their basic information.\nYou can filter contacts by group UUID and subscription status.\n\n**Deprecated.** This endpoint cannot target a profile, so it always falls back to the\nclient's default profile and cannot list contacts of any other profile. Use\n`reach_contacts_list-profile` instead, which also replaces the\ngroup filter with a tag filter.",
-    "method": "GET",
-    "path": "/api/reach/v1/contacts",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "group_uuid": {
-          "type": "string",
-          "description": "Filter contacts by group UUID"
-        },
-        "subscription_status": {
-          "type": "string",
-          "description": "Filter contacts by subscription status",
-          "enum": [
-            "subscribed",
-            "unsubscribed",
-            "confirmed",
-            "pending"
-          ]
-        },
-        "page": {
-          "type": "integer",
-          "description": "Page number"
-        }
-      },
-      "required": []
-    },
-    "security": [
-      {
-        "apiToken": []
-      }
-    ],
-    "group": "reach"
-  },
-  {
-    "name": "reach_contacts_create",
-    "title": "Create a new contact",
-    "annotations": {
-      "title": "Create a new contact",
-      "readOnlyHint": false,
-      "destructiveHint": false,
-      "idempotentHint": false,
-      "openWorldHint": true
-    },
-    "description": "Create a new contact in the email marketing system.\n\nThis endpoint allows you to create a new contact with basic information like name, email, and surname.\n\nIf double opt-in is enabled,\nthe contact will be created with a pending status and a confirmation email will be sent.",
-    "method": "POST",
-    "path": "/api/reach/v1/contacts",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "email": {
-          "type": "string",
-          "description": "email parameter"
-        },
-        "name": {
-          "type": "string",
-          "description": "name parameter"
-        },
-        "surname": {
-          "type": "string",
-          "description": "surname parameter"
-        },
-        "phone": {
-          "type": "string",
-          "description": "Phone number in E.164 format (leading \"+\" then 7-15 digits)",
-          "maxLength": 20
-        },
-        "note": {
-          "type": "string",
-          "description": "note parameter",
-          "maxLength": 75
-        },
-        "tag_uuids": {
-          "type": "array",
-          "description": "Existing tags to attach to the created contact",
-          "items": {
-            "type": "string",
-            "description": "tag_uuids parameter"
-          }
-        },
-        "fields": {
-          "type": "array",
-          "description": "Custom field values to set on the contact. When a contact with this email already exists,\nonly fields that have no value yet are filled. Unknown field UUIDs and values that do not\nmatch the field type are skipped.",
-          "items": {
-            "type": "object",
-            "description": "fields parameter",
-            "properties": {
-              "uuid": {
-                "type": "string",
-                "description": "uuid parameter"
-              },
-              "value": {
-                "type": "string",
-                "description": "For the scalar field types"
-              },
-              "selected_option_uuids": {
-                "type": "array",
-                "description": "For the choice field types",
-                "items": {
-                  "type": "string",
-                  "description": "selected_option_uuids parameter"
-                }
-              }
-            },
-            "required": [
-              "uuid"
-            ]
-          }
-        }
-      },
-      "required": [
-        "email"
-      ]
-    },
-    "security": [
-      {
-        "apiToken": []
-      }
-    ],
-    "group": "reach",
-    "bodyParameters": [
-      "email",
-      "name",
-      "surname",
-      "phone",
-      "note",
-      "tag_uuids",
-      "fields"
-    ]
-  },
-  {
     "name": "reach_contacts_get",
     "title": "Get contact details",
     "annotations": {
@@ -1434,152 +1269,6 @@ const tools: OpenApiTool[] = [
       "note",
       "tag_uuids",
       "fields"
-    ]
-  },
-  {
-    "name": "reach_segments_list",
-    "title": "List segments",
-    "annotations": {
-      "title": "List segments",
-      "readOnlyHint": true,
-      "destructiveHint": false,
-      "idempotentHint": true,
-      "openWorldHint": false
-    },
-    "description": "Get a list of all contact segments.\n\nThis endpoint returns a list of contact segments that can be used to organize contacts.\n\n**Deprecated.** This endpoint cannot target a profile, so it always falls back to\nthe client's default profile and cannot list the segments of any other profile. Use\n`reach_segments_list-profile` instead.",
-    "method": "GET",
-    "path": "/api/reach/v1/segmentation/segments",
-    "inputSchema": {
-      "type": "object",
-      "properties": {},
-      "required": []
-    },
-    "security": [
-      {
-        "apiToken": []
-      }
-    ],
-    "group": "reach"
-  },
-  {
-    "name": "reach_segments_create",
-    "title": "Create a new contact segment",
-    "annotations": {
-      "title": "Create a new contact segment",
-      "readOnlyHint": false,
-      "destructiveHint": false,
-      "idempotentHint": false,
-      "openWorldHint": true
-    },
-    "description": "Create a new contact segment.\n\nThis endpoint allows creating a new contact segment that can be used to organize contacts.\nThe segment can be configured with specific criteria like email, name, subscription status, etc.\n\n**Deprecated.** This endpoint cannot target a profile, so it always falls back to\nthe client's default profile and cannot create segments in any other profile. Use\n`reach_segments_create-profile` instead.",
-    "method": "POST",
-    "path": "/api/reach/v1/segmentation/segments",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "name": {
-          "type": "string",
-          "description": "name parameter"
-        },
-        "conditions": {
-          "type": "array",
-          "description": "conditions parameter",
-          "minItems": 1,
-          "maxItems": 5,
-          "items": {
-            "type": "object",
-            "description": "conditions parameter",
-            "properties": {
-              "operator": {
-                "type": "string",
-                "description": "operator parameter",
-                "enum": [
-                  "equals",
-                  "not_equals",
-                  "contains",
-                  "not_contains",
-                  "gte",
-                  "lte",
-                  "exists",
-                  "within_last_days",
-                  "not_within_last_days",
-                  "older_than_days",
-                  "processed",
-                  "not_processed",
-                  "delivered",
-                  "not_delivered",
-                  "dropped",
-                  "not_dropped",
-                  "bounced",
-                  "not_bounced",
-                  "soft_bounced",
-                  "not_soft_bounced",
-                  "opened",
-                  "not_opened",
-                  "clicked",
-                  "not_clicked",
-                  "unsubscribed",
-                  "not_unsubscribed"
-                ]
-              },
-              "value": {
-                "type": "string",
-                "description": "value parameter"
-              },
-              "attribute": {
-                "type": "string",
-                "description": "attribute parameter",
-                "enum": [
-                  "note",
-                  "comment",
-                  "domain",
-                  "integration",
-                  "source",
-                  "name",
-                  "surname",
-                  "email",
-                  "subscribed_at",
-                  "unsubscribed_at",
-                  "subscription_status",
-                  "processed",
-                  "opened",
-                  "clicked",
-                  "delivered",
-                  "bounced",
-                  "unsubscribed",
-                  "dropped",
-                  "tag",
-                  "campaigns"
-                ]
-              }
-            }
-          }
-        },
-        "logic": {
-          "type": "string",
-          "description": "logic parameter",
-          "enum": [
-            "AND",
-            "OR"
-          ]
-        }
-      },
-      "required": [
-        "name",
-        "conditions",
-        "logic"
-      ]
-    },
-    "security": [
-      {
-        "apiToken": []
-      }
-    ],
-    "group": "reach",
-    "bodyParameters": [
-      "name",
-      "conditions",
-      "logic"
     ]
   },
   {
@@ -2226,28 +1915,83 @@ const tools: OpenApiTool[] = [
     "group": "reach"
   },
   {
-    "name": "reach_segments_get",
-    "title": "Get segment details",
+    "name": "reach_contacts_create",
+    "title": "Create a new contact",
     "annotations": {
-      "title": "Get segment details",
-      "readOnlyHint": true,
+      "title": "Create a new contact",
+      "readOnlyHint": false,
       "destructiveHint": false,
-      "idempotentHint": true,
-      "openWorldHint": false
+      "idempotentHint": false,
+      "openWorldHint": true
     },
-    "description": "Get details of a specific segment.\n\nThis endpoint retrieves information about a single segment identified by UUID.\nSegments are used to organize and group contacts based on specific criteria.\n\n**Deprecated.** This endpoint cannot target a profile, so it always falls back to\nthe client's default profile and cannot read segments of any other profile. Use\n`reach_segments_profile` instead.",
-    "method": "GET",
-    "path": "/api/reach/v1/segmentation/segments/{segmentUuid}",
+    "description": "Create a new contact in the email marketing system.\n\nThis endpoint allows you to create a new contact with basic information like name, email, and surname.\n\nIf double opt-in is enabled,\nthe contact will be created with a pending status and a confirmation email will be sent.",
+    "method": "POST",
+    "path": "/api/reach/v1/contacts",
     "inputSchema": {
       "type": "object",
       "properties": {
-        "segmentUuid": {
+        "email": {
           "type": "string",
-          "description": "Segment uuid parameter"
+          "description": "email parameter"
+        },
+        "name": {
+          "type": "string",
+          "description": "name parameter"
+        },
+        "surname": {
+          "type": "string",
+          "description": "surname parameter"
+        },
+        "phone": {
+          "type": "string",
+          "description": "Phone number in E.164 format (leading \"+\" then 7-15 digits)",
+          "maxLength": 20
+        },
+        "note": {
+          "type": "string",
+          "description": "note parameter",
+          "maxLength": 75
+        },
+        "tag_uuids": {
+          "type": "array",
+          "description": "Existing tags to attach to the created contact",
+          "items": {
+            "type": "string",
+            "description": "tag_uuids parameter"
+          }
+        },
+        "fields": {
+          "type": "array",
+          "description": "Custom field values to set on the contact. When a contact with this email already exists,\nonly fields that have no value yet are filled. Unknown field UUIDs and values that do not\nmatch the field type are skipped.",
+          "items": {
+            "type": "object",
+            "description": "fields parameter",
+            "properties": {
+              "uuid": {
+                "type": "string",
+                "description": "uuid parameter"
+              },
+              "value": {
+                "type": "string",
+                "description": "For the scalar field types"
+              },
+              "selected_option_uuids": {
+                "type": "array",
+                "description": "For the choice field types",
+                "items": {
+                  "type": "string",
+                  "description": "selected_option_uuids parameter"
+                }
+              }
+            },
+            "required": [
+              "uuid"
+            ]
+          }
         }
       },
       "required": [
-        "segmentUuid"
+        "email"
       ]
     },
     "security": [
@@ -2255,7 +1999,16 @@ const tools: OpenApiTool[] = [
         "apiToken": []
       }
     ],
-    "group": "reach"
+    "group": "reach",
+    "bodyParameters": [
+      "email",
+      "name",
+      "surname",
+      "phone",
+      "note",
+      "tag_uuids",
+      "fields"
+    ]
   },
   {
     "name": "reach_tags_assign-contact-to",
