@@ -14,7 +14,8 @@ The later stages drive the Hostinger connector through Cursor's native MCP tools
 Check **both** tool groups (hosting and ecommerce), as *Check both tool groups* in
 `connect/SKILL.md` says: one search tool of the hosted server finds both, "list websites" →
 `hosting_websites_list` and "list stores" → `ecommerce_stores_list`. Both found and the entry
-counts (*An existing Hostinger entry* in `connect/SKILL.md`) → use them and move on.
+counts (*An existing Hostinger entry* in `connect/tools/registering.md`) → use them and move on.
+Add or replace an entry only as `connect/tools/registering.md` says.
 
 Either missing → add the hosted server to `~/.cursor/mcp.json` (global, so every project and every
 later run has it). Merge it into any existing `mcpServers` rather than replacing the file, and skip it

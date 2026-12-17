@@ -14,7 +14,8 @@ The later stages drive the Hostinger connector through Antigravity's native MCP 
 Check **both** tool groups (hosting and ecommerce), as *Check both tool groups* in
 `connect/SKILL.md` says: one search tool of the hosted server finds both, "list websites" →
 `hosting_websites_list` and "list stores" → `ecommerce_stores_list`. Both found and the entry
-counts (*An existing Hostinger entry* in `connect/SKILL.md`) → use them and move on.
+counts (*An existing Hostinger entry* in `connect/tools/registering.md`) → use them and move on.
+Add or replace an entry only as `connect/tools/registering.md` says.
 
 Either missing → install the Hostinger plugin, which brings the hosted server; skip it when it is
 already there (`cd "$HOME" && agy plugin list --json`):

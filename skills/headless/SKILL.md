@@ -48,7 +48,9 @@ The pasted prompt contains two things that matter, and sometimes a third:
 
 The prompt does **not** say what kind of site to build. Do not assume or invent it. Discovering
 what the user wants is a step in the flow (**refine**), handled through conversation — not parsed
-from the prompt. If no domain is present, stop and ask for it before doing anything else.
+from the prompt. If no domain is present, stop and ask for it before doing anything else, unless
+the user only asked to connect to Hostinger: then run get ready and connect for
+`pending-new-site.invalid`, and stop after connect's one connected line, with no final report.
 
 **One workspace per run.** From your first command, connect's checks included, open only this
 site's workspace, by its exact path; never list or glob `~/.hostinger/` (not even an `ls` beside
@@ -131,7 +133,7 @@ The **Instance?** column says whether a stage touches the live backend:
 `push`/`data`/`yes` = a commit phase that joins the instance barrier;
 `bg` = provision itself: Hostinger runs the job while you do the prepare work.
 
-**Always end with the final report.** Whenever a run ends, give the user the final report defined
+**Always end with the final report.** Whenever a run ends (a request only to connect excepted), give the user the final report defined
 in `steps/09-done/SKILL.md`: an outcome paragraph, a *Steps completed* table (one row per stage that
 ran), the links, where state lives, and any gaps. That includes runs that stop early at a dummy or
 missing step, a failed provision, or a user pause. Every run also saves a **build report**
