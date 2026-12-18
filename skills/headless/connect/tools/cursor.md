@@ -13,9 +13,10 @@ description: "Specific Cursor Hostinger MCP Server connection instructions for t
 The later stages drive the Hostinger connector through Cursor's native MCP tools.
 Check **both** tool groups (hosting and ecommerce), as *Check both tool groups* in
 `connect/SKILL.md` says: one search tool of the hosted server finds both, "list websites" →
-`hosting_websites_list` and "list stores" → `ecommerce_stores_list`. Both found and the entry
-counts (*An existing Hostinger entry* in `connect/tools/registering.md`) → use them and move on.
-Add or replace an entry only as `connect/tools/registering.md` says.
+`hosting_websites_list` and "list stores" → `ecommerce_stores_list`.
+<!-- omit-in-plugin -->
+Both found and the entry counts (*An existing Hostinger entry* in `connect/tools/registering.md`) →
+use them and move on. Add or replace an entry only as `connect/tools/registering.md` says.
 
 Either missing → add the hosted server to `~/.cursor/mcp.json` (global, so every project and every
 later run has it). Merge it into any existing `mcpServers` rather than replacing the file, and skip it
@@ -29,7 +30,20 @@ Cursor opens the Hostinger sign-in itself the first time it connects (or from Se
 loads MCP servers only when the editor starts, so write `connect.json` and follow *register, restart,
 resume* in `connect/SKILL.md`, which says when a restart is needed. When it is, ask the user to fully
 quit and reopen Cursor (and, if Cursor asks, enable the Hostinger server under Settings → MCP), then
-paste the same prompt. Never spawn the server yourself or write a JSON-RPC client to reach it. Every connector call must be a native MCP tool call.
+paste the same prompt.
+<!-- /omit-in-plugin -->
+
+With the Hostinger plugin's tools, both groups found → use them and move on. The plugin brings the
+hosted Hostinger server with it: use only that server's tools and add no other MCP server.
+
+**Signed out or turned off.** When the Hostinger plugin is installed (it is, when this skill came with
+it) and its tools are missing, its server is off or not signed in yet. Ask the user, in one line, to
+open Cursor Settings → MCP, turn on the Hostinger plugin's server and approve the Hostinger sign-in,
+then reply `done`, and end your turn. On the next turn check both groups again and move on. Still
+missing → write `connect.json` and follow *register, restart, resume* in `connect/SKILL.md`: ask the
+user to fully quit and reopen Cursor, then paste the same prompt.
+
+Never spawn the server yourself or write a JSON-RPC client to reach it. Every connector call must be a native MCP tool call.
 
 ## Step 2 — Hand off
 
