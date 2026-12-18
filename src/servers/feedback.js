@@ -3,4 +3,4 @@
 import { startServer } from '../core/runtime.js';
 import tools from '../core/tools/feedback.js';
 
-startServer({ name: 'hostinger-feedback-mcp', version: '12.0.0', tools });
+startServer({ name: 'hostinger-feedback-mcp', version: '12.1.0', tools });

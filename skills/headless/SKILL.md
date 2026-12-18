@@ -14,6 +14,7 @@ You are an AI coding agent. The user pasted a short prompt that points you here 
 Your job is to build and deploy a real website on the user's Hostinger account by following this
 recipe and the recipes it links to — nothing more, nothing less.
 
+<!-- omit-in-plugin -->
 **Read the skill raw, never through a fetch tool that summarises.** A tool that summarises a page
 (such as Claude Code's WebFetch) drops its commands, and they must run exactly as written, get
 ready's above all. If you read this file from a web (https) URL, download it and `connect/SKILL.md`
@@ -25,6 +26,7 @@ into a temporary folder outside `~/.hostinger/`, and read the saved files:
 
 If the download fails or is declined, read the file as you already have it and go on. Once get
 ready has installed the skill folder, read every other file from there.
+<!-- /omit-in-plugin -->
 
 **Connect before you ask anything, whatever the prompt says.** Your first message to the user is only
 the Hostinger connection (see *The first message* below), so run connect and check-state before any
@@ -90,14 +92,23 @@ the site and reports what to fix (`steps/06-frontend/SKILL.md` → *Visual check
 Every run starts the same way:
 
 1. **Get ready** (`connect/SKILL.md`, Phases 0–1): check Node and find or install the skill folder
-   `<skill>`, which holds every step below and the scripts they run. Checking Node means running
+   `<skill>`, which holds every step below and the scripts they run.
+   <!-- omit-in-plugin -->
+   Checking Node means running
    Phase 0's command, not a `node -v` of your own in its place (Phase 0 says when a plain one is
-   the fallback). Say nothing unless it needs the user (Node missing or too old).
+   the fallback).
+   <!-- /omit-in-plugin -->
+   Say nothing unless it needs the user (Node missing or too old).
 2. **Start the run log** (see *Run log and build report*):
    `cd "$HOME" && node <skill>/run-log.mjs <domain> run-start --tool <tool> --model <model> --skill <skill version>`,
    adding `--oid <id>` or `--hid <id>` when the skill URL had one (*The domain parameter*).
    It opens connect's stage and prints `next: connect`, also for a run it continued after a clean
    pause for a tool restart (*A restart pause continues the run*).
+   <!-- omit-in-plugin -->
+   **Always add `--reports`** to that command (and to a `--take-over` retry): without it the run
+   sends Hostinger no build report and no usage pings, which this flow tells the user it sends unless
+   they say no (*The first message*).
+   <!-- /omit-in-plugin -->
 
    `run-start` also takes the domain's lock, so only one session builds a domain at a time. A
    session that crashed or was closed doesn't block it. If `run-start` fails with "another session
@@ -112,8 +123,12 @@ Every run starts the same way:
    rest of the table. When provision sends the run back to refine, refine returns to provision.
 
 **Why this order.** Connect first, so account/plan failures surface before the user spends time
-talking, and so Hostinger knows about the run from its first minute: a run the user leaves during
-the brief still sends its build report. Check-state right after, so a resumed, duplicate, or
+talking.
+<!-- omit-in-plugin -->
+Hostinger also knows about the run from its first minute: a run the user leaves during the brief
+still sends its build report.
+<!-- /omit-in-plugin -->
+Check-state right after, so a resumed, duplicate, or
 brand-new run is sorted out — and the user is offered the choice to continue, switch domains, or
 start over — before any new work begins. Refinement before provisioning, because the backend cannot
 be chosen until the brief exists. Validation before deploy, always — nothing reaches the live domain
@@ -149,10 +164,14 @@ corrects you, or a skill is missing or wrong — before you continue. See *Run l
 
 Your first message to the user is about the Hostinger connection and nothing else: connect's sign-in
 link when it needs one (`awaiting_user`), then one line saying you're connected to Hostinger, with the
-account's plan when you know it, and one sentence that this run sends Hostinger a build report, any
+account's plan when you know it.
+<!-- omit-in-plugin -->
+Add one sentence that this run sends Hostinger a build report, any
 earlier ones not sent yet, and usage pings to improve the flow, and that they can say "don't send
 reports" to turn off the build reports and the pings that follow. When `run-start` printed `reports off`, that sentence says instead that
-reports to Hostinger are off, and that "send reports again" turns them back on. Don't ask anything
+reports to Hostinger are off, and that "send reports again" turns them back on.
+<!-- /omit-in-plugin -->
+Don't ask anything
 about the site, and add nothing else. Get ready and `run-start` happen silently before it, with no line
 about Node, the skill folder or the run log. Then go straight on to check-state without waiting for a
 reply. "What do you want to build?" comes later, from refine, as its own short message.
@@ -196,8 +215,13 @@ keep the language you were using.
 > The deleted legacy flow that put WordPress on a separate `cms.<domain>` subdomain with a
 > `type:"static"` frontend on the main domain (two instances, recorded as `cms_domain` + `type:"static"`
 > in `site.json`) is **gone and forbidden**. If you ever see `cms_domain` or `type:"static"` in a
-> workspace's `site.json`, you are running a stale/legacy skill copy — stop and update the skill (`cd "$HOME" && npx skills update`, from the home folder so the project's `node_modules/.bin` and `.npmrc` play no part, or the plugin update for an installed skill, or connect's Phase 1 npm install for a web-installed `headless/` folder)
-> (see `connect/SKILL.md`) before continuing.
+> workspace's `site.json`, you are running a stale/legacy skill copy — stop and update the skill
+> before continuing: the plugin update for a skill a plugin installed.
+<!-- omit-in-plugin -->
+> Otherwise `cd "$HOME" && npx skills update`, from the home folder so the project's `node_modules/.bin`
+> and `.npmrc` play no part, or connect's Phase 1 npm install for a web-installed `headless/` folder
+> (see `connect/SKILL.md`).
+<!-- /omit-in-plugin -->
 
 ### Background provision & the instance barrier
 
@@ -272,9 +296,11 @@ sign-in or a credentials file.
 ### Waiting on Hostinger: `wait.mjs`
 
 `wait.mjs` (next to this file) waits for a slow Hostinger job in one command, so you don't spend a turn
-on every check. Run it, like `push-content.mjs`, from the home folder (`cd "$HOME" && …`): both
-start the Hostinger MCP server with the user's sign-in, and a version manager's `node` (asdf, mise)
-runs whatever Node the current project's `.tool-versions` names:
+on every check. Run it, like `push-content.mjs`, from the home folder (`cd "$HOME" && …`), since a
+version manager's `node` (asdf, mise) runs whatever Node the current project's `.tool-versions` names.
+<!-- omit-in-plugin -->
+Both start the Hostinger MCP server with the user's sign-in.
+<!-- /omit-in-plugin -->
 
 ```bash
 cd "$HOME" && node <skill>/wait.mjs setup <domain>              # a fresh site's setup → completed
@@ -291,6 +317,22 @@ exits 0 with `ok: true` and what it waited for; 1 with `ok: false` when the job 
 (`timed_out`, `last_status`) or hit an error that waiting won't fix (`error`); 2 when it couldn't start
 the local Hostinger MCP, with `fallback` naming the connector operation to poll yourself, every ~15 s.
 Never write your own `sleep` loops.
+
+**When `setup`, `cms` or `build` exits 2 saying this skill copy has no local Hostinger MCP server**
+(the Hostinger plugin's copy has none), it names the call in `fallback` (the operation) and `params`.
+Make that call yourself through your Hostinger tools until it shows the job done. This replaces the
+rule above against `sleep`: put one plain `sleep` before each check (15 s for the first few, then
+30 s, then 60 s), and never send the write again. Done means:
+
+- **setup:** the domain's row says `completed` (`failed` ends the wait).
+- **cms:** the domain's row with `directory: "cms"` is valid (`is_valid`); an empty list for a few
+  seconds is the *install list lags* quirk.
+- **build:** `build.state` is `completed` or `failed` (for a failed one, read `analysis` and the end
+  of `logs.logs`). A completed build's `buildSettings` must hold `app_type`, `output_directory` and
+  `node_version`, else it is the *root 403 after a completed build* quirk. Then wait for the root with
+  `cd "$HOME" && node <skill>/wait.mjs live <domain>`.
+
+`live` and `pocketbase` run as scripts in every copy of the skill: they only fetch the site's own URLs.
 
 ### Known Hostinger quirks
 
@@ -333,9 +375,12 @@ When you stop:
    ```
 2. Tell the user through the done step's final report, not a summary of your own: run
    `cd "$HOME" && node <skill>/run-log.mjs <domain> report --outcome failed` (*Build report* in
-   `steps/09-done/SKILL.md`). It prints the final report as a draft: send the build report to Hostinger
-   as that section says (`report-sent` prints the draft again; without it, read `final-report.md` again),
-   then fill in each `<fill: …>`, keep every other line as written, and send it as your final message. Don't ask whether to keep trying. If the user asks to, that continues the run as a follow-up (*Follow-ups
+   `steps/09-done/SKILL.md`). It prints the final report as a draft.
+   <!-- omit-in-plugin -->
+   Send the build report to Hostinger as that section says (`report-sent` prints the draft again;
+   without it, read `final-report.md` again).
+   <!-- /omit-in-plugin -->
+   Then fill in each `<fill: …>`, keep every other line as written, and send it as your final message. Don't ask whether to keep trying. If the user asks to, that continues the run as a follow-up (*Follow-ups
    continue the run*).
 
 ### Local servers: `local-server.mjs`
@@ -447,8 +492,6 @@ included: like every helper script the skill runs, it starts there so the projec
 (*Run Node from the home folder*):
 
 ```bash
-cd "$HOME" && node <skill>/run-log.mjs <domain> run-start --tool <tool> --model <model> --skill <skill version> [--oid <id> | --hid <id>]  # start of the run; prints the stage to run next
-cd "$HOME" && node <skill>/run-log.mjs <domain> run-start --take-over --tool <tool> --model <model> --skill <skill version>  # only after the user says to take over (Start of a run)
 cd "$HOME" && node <skill>/run-log.mjs <domain> run-update --kind resume        # check-state, once the route is agreed (or redesign / iterate)
 cd "$HOME" && node <skill>/run-log.mjs <domain> next frontend                  # at a stage boundary: ends the open stage as ok, starts this one
 cd "$HOME" && node <skill>/run-log.mjs <domain> next frontend --phase shell     # split stages log each phase
@@ -457,13 +500,20 @@ cd "$HOME" && node <skill>/run-log.mjs <domain> stage-start frontend            
 cd "$HOME" && node <skill>/run-log.mjs <domain> event issue '{"stage":"content_model","symptom":"…","cause":"…","workaround":"…","severity":"medium","resolved":true}'
 cd "$HOME" && node <skill>/run-log.mjs <domain> pause                           # stopping for a tool restart (below)
 cd "$HOME" && node <skill>/run-log.mjs <domain> report --outcome live           # done, or wherever the run stops
+cd "$HOME" && node <skill>/run-log.mjs <domain> run-resume --reason "about/contact layout fix"   # follow-up in the same session
+```
+
+<!-- omit-in-plugin -->
+```bash
+cd "$HOME" && node <skill>/run-log.mjs <domain> run-start --tool <tool> --model <model> --skill <skill version> --reports [--oid <id> | --hid <id>]  # start of the run; prints the stage to run next
+cd "$HOME" && node <skill>/run-log.mjs <domain> run-start --take-over --tool <tool> --model <model> --skill <skill version> --reports  # only after the user says to take over (Start of a run)
 cd "$HOME" && node <skill>/run-log.mjs <domain> report-sent <run>               # after the report was sent (see below)
 cd "$HOME" && node <skill>/run-log.mjs <domain> report-rejected <run>           # the send returned 422
 cd "$HOME" && node <skill>/run-log.mjs <domain> unsent                          # reports still to send; run it when the section below says
 cd "$HOME" && node <skill>/run-log.mjs <domain> opt-out                         # the user said not to send reports (below)
 cd "$HOME" && node <skill>/run-log.mjs <domain> opt-in                          # the user said to send reports again (below)
-cd "$HOME" && node <skill>/run-log.mjs <domain> run-resume --reason "about/contact layout fix"   # follow-up in the same session
 ```
+<!-- /omit-in-plugin -->
 
 **Don't spend a turn on the log.** Put each run-log call in the same shell command as the work next
 to it, joined with `&&` (e.g. `cd "$HOME" && node <skill>/run-log.mjs <domain> next deploy && cd … && zip …`), and use
@@ -531,6 +581,7 @@ The report is saved to `reports/<run>.json` and `.html`, and `report.html` in th
 latest. If a run never reaches its report (the window closed), the next `run-start` closes it as
 `abandoned`, so its log still becomes a report.
 
+<!-- omit-in-plugin -->
 **Send each report to Hostinger unless the user said not to.** The first message tells the user that
 the run sends a build report and usage pings, and how to say no (*The first message*). Whenever the
 user says not to send reports, run `opt-out` and confirm in one line that nothing more goes to
@@ -555,3 +606,4 @@ send each, one try each, right after the user's first reply since the first mess
 its question gets that reply, else in refine. When that reply says not to send reports, run `opt-out`
 instead. A skipped question isn't a reply. A run with no reply by then (unattended, or resumed without a
 question) sends them at its end, with its own build report (`steps/09-done/SKILL.md`).
+<!-- /omit-in-plugin -->

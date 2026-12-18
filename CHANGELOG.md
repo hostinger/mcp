@@ -4,6 +4,14 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v12.1.0 — 2026-12-18
+
+### Also in this release
+
+- Dependencies: `package-lock.json`
+- Bundled agent skills: 12 files
+- Other files: `src/core/skills.js`, `src/core/skills.ts`
+
 ## v12.0.0 — 2026-12-17
 
 ### Operations

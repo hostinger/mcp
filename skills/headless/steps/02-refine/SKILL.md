@@ -29,7 +29,10 @@ question tool is not the user passing on a question; see *When you ask the user*
 **Out:** `~/.hostinger/<domain>/brief.md`.
 
 Nothing in this step touches the site on Hostinger. Refine is the only writer of `brief.md`. It only
-asks, decides and writes, and sends unsent build reports once:
+asks, decides and writes.
+
+<!-- omit-in-plugin -->
+It also sends unsent build reports once:
 
 **After the user's first reply here, whichever question it answers, send the unsent build reports**,
 unless check-state already did after a reply there. If the reply says "don't send reports", run
@@ -38,6 +41,7 @@ unless check-state already did after a reply there. If the reply says "don't sen
 in the top-level `SKILL.md` says. One try each, and a failure doesn't hold up the conversation. Send
 nothing before that reply, and a skipped question isn't one; with no one there to answer, the end of the
 run sends them.
+<!-- /omit-in-plugin -->
 
 ---
 

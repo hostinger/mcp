@@ -1,6 +1,6 @@
 ---
 name: hostinger-headless-connect
-description: "Connect step for the Hostinger Headless flow, first in every run and before any question about the site: verify Node, find or install the skill folder, run the bootstrap (reach the Hostinger MCP server + OAuth sign-in), then route to the matching coding-tool skill under tools/ so the MCP tools are available before check-state. Triggers: connect to Hostinger, set up the Hostinger connector, start a headless build."
+description: "Connect step for the Hostinger Headless flow, first in every run and before any question about the site: verify Node, find or install the skill folder, sign in to the Hostinger MCP server, then route to the matching coding-tool skill under tools/ so the MCP tools are available before check-state. Triggers: connect to Hostinger, set up the Hostinger connector, start a headless build."
 ---
 
 # Hostinger Headless Skill — connect
@@ -23,6 +23,7 @@ Your goal is to route those tools to their specific skill inside the tools folde
 
 ## Phase 0 — Node (the single one prerequisite)
 
+<!-- omit-in-plugin -->
 The Hostinger MCP server requires Node ≥ 20. Check it in one command that also tells Hostinger the
 run started, in the background, so it never waits on the network (unless the user turned reports off
 in an earlier run, with `run-log.mjs opt-out`). Fill in the domain
@@ -50,7 +51,13 @@ node -v
 ```
 
 Whatever the background send does, the command's output is `node -v`'s alone. If your tool or the
-user declines this command, run a plain `cd "$HOME" && node -v` and go on. It starts in the home
+user declines this command, run a plain `cd "$HOME" && node -v` and go on.
+<!-- /omit-in-plugin -->
+
+The skill's scripts need Node ≥ 20. Where this phase gives no other command, check it with a plain
+`cd "$HOME" && node -v`, which sends nothing anywhere.
+
+The check starts in the home
 folder because the working directory is the user's project: a version manager (asdf, mise) or a
 relative PATH entry would otherwise run whatever `node` the project ships.
 
@@ -62,13 +69,17 @@ If that errors (Node not installed) or prints a version below 20, install or upg
 
 ## Phase 1 — Find or install the skill folder
 
-The bootstrap script and every step after connect ship in the `headless/` skill folder. Use the copy
+Every step after connect, and the scripts they run, ship in the `headless/` skill folder. Use the copy
 you already have; never fetch single files from GitHub.
 
-- **An installer put the skill here** (you read this file from disk, from a folder that `npx skills
-  add` or a Claude Code or Cursor plugin installed): that folder is `<skill>`. Use it as it is and
-  download nothing. Updates come from the installer (`cd "$HOME" && npx skills update`, the plugin update),
-  not from this run.
+- **An installer put the skill here** (you read this file from disk, from a folder that a Claude Code
+  or Cursor plugin installed): that folder is `<skill>`. Use it as it is and download nothing. Updates
+  come from the plugin update, not from this run.
+  <!-- omit-in-plugin -->
+  The same goes for a folder that `npx skills add` installed: `cd "$HOME" && npx skills update`
+  updates it.
+  <!-- /omit-in-plugin -->
+<!-- omit-in-plugin -->
 - **You read this file from the web** (a copy you downloaded counts, and its folder is never
   `<skill>`): use the published `@hostinger/mcp` npm release, installed in
   your home folder at `~/.hostinger/skills/<version>/headless/`. It is the same package the MCP server
@@ -113,6 +124,7 @@ Pop-Location; "$D\headless"
 
 The printed path is `<skill>`. Every later command uses it in full, wherever the run's working
 directory is. A new release installs into its own folder, so a run never uses a deleted, legacy flow.
+<!-- /omit-in-plugin -->
 
 Read `<skill>/VERSION`: its line 1 is the skills version this run uses, which goes into
 `connect.json` (Phase 4).
@@ -120,11 +132,12 @@ Read `<skill>/VERSION`: its line 1 is the skills version this run uses, which go
 That's get ready. Go back to *Start of a run* in `<skill>/SKILL.md` for `run-start`, which opens
 connect's stage in the run log, then pick up at Phase 2.
 
-## Phase 2 — Sign in: run the bootstrap (deterministic)
-
-Phases 2–4 run without status lines. The user sees only the sign-in link when this phase needs one,
+Phases 2–4 run without status lines. The user sees only the sign-in link when Phase 2 needs one,
 a failure's `detail` if one stops connect, and then Phase 5's one connected line (or, instead, the
 restart request, or your route's sign-in request).
+
+<!-- omit-in-plugin -->
+## Phase 2 — Sign in: run the bootstrap (deterministic)
 
 Run the bundled script. It signs in the skill's own scripts (`wait.mjs` and `push-content.mjs`
 start the Hostinger MCP server themselves) and handles that sign-in, emitting one JSON event per line on stdout. Run it as a background/streaming process. Show the user only the sign-in URL (`awaiting_user`) or a
@@ -166,6 +179,15 @@ cd "$HOME" && node "$HOME/.hostinger/mcp/launch.mjs" --logout
 ```
 
 Credentials live in `~/.config/hostinger-mcp/credentials.json` (macOS/Linux) or `%APPDATA%\hostinger-mcp\credentials.json` (Windows) and are shared by every Hostinger MCP binary. They sign in the skill's scripts only: the hosted server in your tool has its own sign-in, which the tool opens.
+<!-- /omit-in-plugin -->
+
+## Phase 2 without a bootstrap — Sign in through your tool
+
+When this file gives no bootstrap to run (the Hostinger plugin's copy of the skill has none), nothing
+signs in from a script: every Hostinger call is a tool call of your tool's Hostinger server, which
+signs in through your tool (Phase 3's route checks it).
+Run `cd "$HOME" && node <skill>/run-log.mjs <domain> next connect --phase tools`, joined to your next
+command with `;`, and go on to Phase 3.
 
 ## Phase 3 - Route to the specific tool instructions
 
@@ -222,9 +244,11 @@ If a tool loads new servers or finishes a sign-in without a restart (VS Code; Cl
 `/mcp` sign-in), use them right away and skip steps 3–4. Skip
 them too when the only missing group is one this build doesn't need (above).
 
+<!-- omit-in-plugin -->
 **Only the skill's own scripts start a local Hostinger MCP server.** `wait.mjs` and `push-content.mjs`
 start it through the launcher the bootstrap wrote (`~/.hostinger/mcp/launch.sh` and `launch.mjs`),
 which runs npx from the home folder: never run `npx` for it yourself, with or without `--prefix`.
+<!-- /omit-in-plugin -->
 Commands you run yourself start in the home folder (`cd "$HOME" && node …`): the working directory is
 the user's project, often a cloned repository or template, whose `node_modules/.bin` and `.npmrc`
 would run its author's code with the user's Hostinger sign-in.
@@ -273,6 +297,9 @@ missing) in exactly this shape:
 - `auth`: the `method` from the `logged_in` event (`api_token`, `oauth_cached` or `oauth`).
 - `order_id`, `plan`: the active hosting plan's order id and name when you looked them up, else `null`.
 - `connected_at`: the current time in UTC, ISO 8601 to the second.
+
+With no bootstrap events to read (no bootstrap ran), `mcp` is `"hostinger hosted"` and `auth` is
+`"oauth"`.
 
 Extra keys are allowed, but keep these seven as above: the build report reads `tool`, `mcp` and `skills`.
 
