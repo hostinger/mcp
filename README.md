@@ -106,7 +106,7 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (554 total)
+- `hostinger-api-mcp` — unified server over every operation (555 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-ai-router-mcp` — 12 operations for ai-router
@@ -121,7 +121,7 @@ This package installs the following MCP server commands:
 - `hostinger-mail-mcp` — 41 operations for mail
 - `hostinger-managed-apps-mcp` — 46 operations for managed-apps
 - `hostinger-reach-mcp` — 75 operations for reach
-- `hostinger-vps-mcp` — 68 operations for vps
+- `hostinger-vps-mcp` — 69 operations for vps
 - `hostinger-wordpress-mcp` — 43 operations for wordpress
 
 Every binary exposes the same seven tools; a scoped binary only searches and executes its own group's operations. `hostinger-api-mcp` remains the backwards-compatible default.
@@ -6512,6 +6512,25 @@ Use this endpoint before starting a new action, or while waiting for one to fini
 
 - **Method**: `GET`
 - **Path**: `/api/vps/v1/virtual-machines/{virtualMachineId}/ongoing-action`
+
+#### vps_backups_delete
+
+Permanently delete a backup of a specified virtual machine.
+
+Only the selected backup is removed: the virtual machine keeps running and its other backups stay restorable.
+**A deleted backup cannot be restored or recovered.**
+
+The backup disappears from the backup list as soon as the request is accepted, and the returned action
+tracks the deletion. If the deletion fails, the action is marked as failed and the backup reappears.
+
+The request is refused while another action, such as a backup creation or restore, is running on the
+virtual machine, and while the virtual machine is suspended for abuse or a security reason.
+
+Use [Get backups](/#tag/vps-backups/GET/api/vps/v1/virtual-machines/{virtualMachineId}/backups) first to
+find the backup ID, and confirm the backup's date and size with the user before deleting it.
+
+- **Method**: `DELETE`
+- **Path**: `/api/vps/v1/virtual-machines/{virtualMachineId}/backups/{backupId}`
 
 #### vps_backups_list
 

@@ -1581,6 +1581,43 @@ const tools: OpenApiTool[] = [
     "group": "vps"
   },
   {
+    "name": "vps_backups_delete",
+    "title": "Delete backup",
+    "annotations": {
+      "title": "Delete backup",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "description": "Permanently delete a backup of a specified virtual machine.\n\nOnly the selected backup is removed: the virtual machine keeps running and its other backups stay restorable.\n**A deleted backup cannot be restored or recovered.**\n\nThe backup disappears from the backup list as soon as the request is accepted, and the returned action\ntracks the deletion. If the deletion fails, the action is marked as failed and the backup reappears.\n\nThe request is refused while another action, such as a backup creation or restore, is running on the\nvirtual machine, and while the virtual machine is suspended for abuse or a security reason.\n\nUse [Get backups](/#tag/vps-backups/GET/api/vps/v1/virtual-machines/{virtualMachineId}/backups) first to\nfind the backup ID, and confirm the backup's date and size with the user before deleting it.",
+    "method": "DELETE",
+    "path": "/api/vps/v1/virtual-machines/{virtualMachineId}/backups/{backupId}",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "integer",
+          "description": "Virtual Machine ID"
+        },
+        "backupId": {
+          "type": "integer",
+          "description": "Backup ID"
+        }
+      },
+      "required": [
+        "virtualMachineId",
+        "backupId"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "vps"
+  },
+  {
     "name": "vps_backups_list",
     "title": "Get backups",
     "annotations": {

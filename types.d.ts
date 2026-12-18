@@ -13751,6 +13751,35 @@ Use this endpoint before starting a new action, or while waiting for one to fini
   };
 
   /**
+   * Permanently delete a backup of a specified virtual machine.
+
+Only the selected backup is removed: the virtual machine keeps running and its other backups stay restorable.
+**A deleted backup cannot be restored or recovered.**
+
+The backup disappears from the backup list as soon as the request is accepted, and the returned action
+tracks the deletion. If the deletion fails, the action is marked as failed and the backup reappears.
+
+The request is refused while another action, such as a backup creation or restore, is running on the
+virtual machine, and while the virtual machine is suspended for abuse or a security reason.
+
+Use [Get backups](/#tag/vps-backups/GET/api/vps/v1/virtual-machines/{virtualMachineId}/backups) first to
+find the backup ID, and confirm the backup's date and size with the user before deleting it.
+   */
+  "vps_backups_delete": {
+    params: {
+      /**
+       * Virtual Machine ID
+       */
+      virtualMachineId: number;
+      /**
+       * Backup ID
+       */
+      backupId: number;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Retrieve backups for a specified virtual machine.
 
 Use this endpoint to view available backup points for VPS data recovery.

@@ -3,4 +3,4 @@
 import { startServer } from '../core/runtime.js';
 import tools from '../core/tools/ai-router.js';
 
-startServer({ name: 'hostinger-ai-router-mcp', version: '12.3.0', tools });
+startServer({ name: 'hostinger-ai-router-mcp', version: '12.3.1', tools });
