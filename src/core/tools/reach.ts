@@ -2380,7 +2380,7 @@ const tools: OpenApiTool[] = [
       "idempotentHint": true,
       "openWorldHint": false
     },
-    "description": "Get a single form with the URL of its hosted template and the tags it applies to the contacts\nit captures.\n\nThere is no ready-made embed snippet in the response - either serve the template HTML yourself\nor build your own embed around the form uuid.",
+    "description": "Get a single form with the URL of its hosted template, the code to embed it on a website, the custom\ncontact fields its published design submits and the tags it applies to the contacts it captures.\n\n`has_unpublished_changes` is true when saved design changes are not live yet. Take them live with the\npublish form operation, or drop them with the discard form changes operation.",
     "method": "GET",
     "path": "/api/reach/v1/profiles/{profileUuid}/forms/{formUuid}",
     "inputSchema": {
@@ -2454,7 +2454,7 @@ const tools: OpenApiTool[] = [
       "idempotentHint": true,
       "openWorldHint": true
     },
-    "description": "Rename a form and/or change its status.\n\nSetting a `draft` or `paused` form to `active` takes it live: its latest saved design is published\nand visitors can submit it. `paused` and `draft` stop the form from accepting submissions. A form is\nnot reachable by visitors until it is taken live. Design changes saved while the form is already\n`active` stay unpublished until the form is paused and set to `active` again. Renaming does not rename\nthe automatic `form:{name}` tag.",
+    "description": "Rename a form and/or change its status.\n\nSetting a `draft` or `paused` form to `active` takes it live: its latest saved design is published\nand visitors can submit it. `paused` and `draft` stop the form from accepting submissions. A form is\nnot reachable by visitors until it is taken live. Design changes saved while the form is already\n`active` stay unpublished until you call the publish form operation. Renaming does not rename the\nautomatic `form:{name}` tag.",
     "method": "PATCH",
     "path": "/api/reach/v1/profiles/{profileUuid}/forms/{formUuid}",
     "inputSchema": {
@@ -2499,6 +2499,43 @@ const tools: OpenApiTool[] = [
       "name",
       "status"
     ]
+  },
+  {
+    "name": "reach_forms_discard-changes",
+    "title": "Discard form changes",
+    "annotations": {
+      "title": "Discard form changes",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
+    },
+    "description": "Drop the saved design changes of an `active` form that are not published yet.\n\nVisitors keep getting the published design, and the form details report `has_unpublished_changes` as\nfalse afterwards. The dropped changes cannot be restored.\n\nFails with `409` (`FORM_NOT_ACTIVE`) for a `draft` or `paused` form and leaves its status unchanged, and\nwith `409` (`FORM_WAS_NEVER_PUBLISHED`) when the form has no published design to go back to.",
+    "method": "POST",
+    "path": "/api/reach/v1/profiles/{profileUuid}/forms/{formUuid}/discard",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "profileUuid": {
+          "type": "string",
+          "description": "Profile uuid parameter"
+        },
+        "formUuid": {
+          "type": "string",
+          "description": "Form uuid parameter"
+        }
+      },
+      "required": [
+        "profileUuid",
+        "formUuid"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "reach"
   },
   {
     "name": "reach_forms_duplicate",
@@ -2638,6 +2675,43 @@ const tools: OpenApiTool[] = [
     ]
   },
   {
+    "name": "reach_forms_publish",
+    "title": "Publish form",
+    "annotations": {
+      "title": "Publish form",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    },
+    "description": "Make the latest saved design of an `active` form the one visitors get.\n\nThe form stays `active` and keeps accepting submissions during the call. A form whose latest design is\nalready published is left as it is. Use it after saving a design with the update form template\noperation while the form is live, or when the form details report `has_unpublished_changes`.\n\nFails with `409` (`FORM_NOT_ACTIVE`) for a `draft` or `paused` form and leaves its status unchanged; to\ntake such a form live, set its status to `active` with the update form operation, which also publishes\nits latest design. Fails with `409` (`FORM_HAS_NO_LATEST_TEMPLATE`) when the form has no saved design,\nand with `422` when the design is incomplete or the popup settings are invalid.",
+    "method": "POST",
+    "path": "/api/reach/v1/profiles/{profileUuid}/forms/{formUuid}/publish",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "profileUuid": {
+          "type": "string",
+          "description": "Profile uuid parameter"
+        },
+        "formUuid": {
+          "type": "string",
+          "description": "Form uuid parameter"
+        }
+      },
+      "required": [
+        "profileUuid",
+        "formUuid"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "reach"
+  },
+  {
     "name": "reach_forms_add-submitter-tags",
     "title": "Add form submitter tags",
     "annotations": {
@@ -2742,7 +2816,7 @@ const tools: OpenApiTool[] = [
       "idempotentHint": true,
       "openWorldHint": true
     },
-    "description": "Save `content` as the latest design of a form and return the stored version.\n\nThe HTML is sanitized and, unless the plan allows removing it, the Reach signature is added. Visitors\nsubmit the form with an `email` field (required) and optional `name`, `surname` and `phone`. After\nsanitizing, the design must contain a form container (`data-reach-form`), an email input\n(`data-reach-field=\"email\"`) and a submit button (`data-reach-submit`); otherwise the request fails\nwith `422` and `errors.content` lists `missing_form_container`, `missing_email_field` and/or\n`missing_submit_button`.\n\nA `draft` or `paused` form stays unreachable until its status is set to `active`, which publishes this\ndesign. On a form that is already `active` the saved design is not public until the form is paused and\nset to `active` again. Saving a design does not consume AI credits.",
+    "description": "Save `content` as the latest design of a form and return the stored version.\n\nThe HTML is sanitized and, unless the plan allows removing it, the Reach signature is added. Visitors\nsubmit the form with an `email` field (required) and optional `name`, `surname` and `phone`. After\nsanitizing, the design must contain a form container (`data-reach-form`), an email input\n(`data-reach-field=\"email\"`) and a submit button (`data-reach-submit`); otherwise the request fails\nwith `422` and `errors.content` lists `missing_form_container`, `missing_email_field` and/or\n`missing_submit_button`.\n\nA `draft` or `paused` form stays unreachable until its status is set to `active`, which publishes this\ndesign. On a form that is already `active` the saved design is not public until you call the publish\nform operation. Saving a design does not consume AI credits.",
     "method": "PATCH",
     "path": "/api/reach/v1/profiles/{profileUuid}/forms/{formUuid}/template",
     "inputSchema": {

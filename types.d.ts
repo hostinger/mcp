@@ -12018,11 +12018,11 @@ was created now or already existed.
   };
 
   /**
-   * Get a single form with the URL of its hosted template and the tags it applies to the contacts
-it captures.
+   * Get a single form with the URL of its hosted template, the code to embed it on a website, the custom
+contact fields its published design submits and the tags it applies to the contacts it captures.
 
-There is no ready-made embed snippet in the response - either serve the template HTML yourself
-or build your own embed around the form uuid.
+`has_unpublished_changes` is true when saved design changes are not live yet. Take them live with the
+publish form operation, or drop them with the discard form changes operation.
    */
   "reach_forms_get": {
     params: {
@@ -12065,8 +12065,8 @@ do not block deletion.
 Setting a `draft` or `paused` form to `active` takes it live: its latest saved design is published
 and visitors can submit it. `paused` and `draft` stop the form from accepting submissions. A form is
 not reachable by visitors until it is taken live. Design changes saved while the form is already
-`active` stay unpublished until the form is paused and set to `active` again. Renaming does not rename
-the automatic `form:{name}` tag.
+`active` stay unpublished until you call the publish form operation. Renaming does not rename the
+automatic `form:{name}` tag.
    */
   "reach_forms_update": {
     params: {
@@ -12086,6 +12086,29 @@ the automatic `form:{name}` tag.
        * `active` takes the form live, `paused` and `draft` stop it accepting submissions.
        */
       status?: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Drop the saved design changes of an `active` form that are not published yet.
+
+Visitors keep getting the published design, and the form details report `has_unpublished_changes` as
+false afterwards. The dropped changes cannot be restored.
+
+Fails with `409` (`FORM_NOT_ACTIVE`) for a `draft` or `paused` form and leaves its status unchanged, and
+with `409` (`FORM_WAS_NEVER_PUBLISHED`) when the form has no published design to go back to.
+   */
+  "reach_forms_discard-changes": {
+    params: {
+      /**
+       * Profile uuid parameter
+       */
+      profileUuid: string;
+      /**
+       * Form uuid parameter
+       */
+      formUuid: string;
     };
     response: any; // Response structure will depend on the API
   };
@@ -12167,6 +12190,32 @@ the form live by setting its status to `active`. Creating a form does not consum
   };
 
   /**
+   * Make the latest saved design of an `active` form the one visitors get.
+
+The form stays `active` and keeps accepting submissions during the call. A form whose latest design is
+already published is left as it is. Use it after saving a design with the update form template
+operation while the form is live, or when the form details report `has_unpublished_changes`.
+
+Fails with `409` (`FORM_NOT_ACTIVE`) for a `draft` or `paused` form and leaves its status unchanged; to
+take such a form live, set its status to `active` with the update form operation, which also publishes
+its latest design. Fails with `409` (`FORM_HAS_NO_LATEST_TEMPLATE`) when the form has no saved design,
+and with `422` when the design is incomplete or the popup settings are invalid.
+   */
+  "reach_forms_publish": {
+    params: {
+      /**
+       * Profile uuid parameter
+       */
+      profileUuid: string;
+      /**
+       * Form uuid parameter
+       */
+      formUuid: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Add tags to a form so that every contact who submits it from now on receives them.
 
 A tag the form already has is skipped; an unknown tag is rejected. Contacts who submitted earlier are
@@ -12226,8 +12275,8 @@ with `422` and `errors.content` lists `missing_form_container`, `missing_email_f
 `missing_submit_button`.
 
 A `draft` or `paused` form stays unreachable until its status is set to `active`, which publishes this
-design. On a form that is already `active` the saved design is not public until the form is paused and
-set to `active` again. Saving a design does not consume AI credits.
+design. On a form that is already `active` the saved design is not public until you call the publish
+form operation. Saving a design does not consume AI credits.
    */
   "reach_forms_update-template": {
     params: {

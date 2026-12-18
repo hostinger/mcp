@@ -4,6 +4,22 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v12.3.0 — 2026-12-18
+
+### Operations
+
+- Added `reach_forms_discard-changes` — Discard form changes
+- Added `reach_forms_publish` — Publish form
+- Changed the description of `reach_forms_get`
+- Changed the description of `reach_forms_update`
+- Changed the description of `reach_forms_update-template`
+
+### Also in this release
+
+- Documentation: `README.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v12.2.0 — 2026-12-18
 
 ### Also in this release
