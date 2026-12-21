@@ -4,6 +4,16 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v12.4.8 — 2026-12-21
+
+### Operations
+
+- Changed the input schema of `agency-hosting_ssh_enable-website-password`
+
+### Also in this release
+
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+
 ## v12.4.7 — 2026-12-21
 
 ### Operations

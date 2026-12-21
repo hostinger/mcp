@@ -2905,7 +2905,8 @@ export default [
           "type": "string",
           "description": "Password for the website's SSH and SFTP user.",
           "format": "password",
-          "minLength": 8
+          "minLength": 8,
+          "maxLength": 50
         }
       },
       "required": [
