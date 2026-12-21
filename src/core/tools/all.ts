@@ -11273,7 +11273,7 @@ const tools: OpenApiTool[] = [
       "idempotentHint": true,
       "openWorldHint": true
     },
-    "description": "Changes the password for the specified database user.\n\nThe database name must be the full name returned by the list databases endpoint.\nThe password must also be updated in any website configuration that uses this database.",
+    "description": "Changes the password for the specified database user.\n\nThe database name must be the full name returned by the list databases endpoint.\nWordPress installations that use this database get the new password written to their wp-config.php\nin the background, shortly after this call returns.\nThis update is best effort and the response does not report its result,\nso check that each WordPress site still connects to the database.\nAny other website configuration that uses this database must be updated separately.",
     "method": "PATCH",
     "path": "/api/hosting/v1/accounts/{username}/databases/{name}/change-password",
     "inputSchema": {
