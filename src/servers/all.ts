@@ -5,4 +5,4 @@ import tools from '../core/tools/all.js';
 import instructions from '../core/instructions.js';
 import skills from '../core/skills.js';
 
-startServer({ name: 'hostinger-api-mcp', version: '12.4.6', tools, instructions, skills });
+startServer({ name: 'hostinger-api-mcp', version: '12.4.7', tools, instructions, skills });

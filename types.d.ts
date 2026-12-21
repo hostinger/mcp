@@ -1461,6 +1461,158 @@ Poll this endpoint after initiating async operations (SSL setup, backups, clonin
   };
 
   /**
+   * Turns off SSH and SFTP password login for the Agency Plan website, so only its SSH keys can
+connect. Remote access mode is not changed. Confirm with the user before calling it, because
+anyone connecting with the password, including the user, loses access that way.
+
+Whether password login is on is `remote_access.ssh.is_password_enabled` of `List Agency Plan websites`.
+
+Returns 403 when the website is suspended or locked.
+   */
+  "agency-hosting_ssh_disable-website-password": {
+    params: {
+      /**
+       * Agency Plan website UID
+       */
+      website_uid: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Turns on SSH and SFTP password login for the Agency Plan website and sets the password.
+SSH keys keep working alongside it. Confirm with the user before calling it: prefer SSH
+keys, and ask the user to type the password rather than making one up.
+
+Whether password login is on is `remote_access.ssh.is_password_enabled` of `List Agency Plan websites`.
+
+Returns 422 when the password is too weak or remote access mode is `off`. Returns 403 when
+the website is suspended or locked.
+   */
+  "agency-hosting_ssh_enable-website-password": {
+    params: {
+      /**
+       * Agency Plan website UID
+       */
+      website_uid: string;
+      /**
+       * Password for the website's SSH and SFTP user.
+       */
+      password: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Lists the SSH public keys that can connect to the Agency Plan website over SSH and SFTP,
+with the name, SHA256 fingerprint and `uuid` each key is deleted by. The public key itself
+is never returned.
+
+Connecting with a key also needs remote access to be on: `remote_access.mode` of
+`List Agency Plan websites` must not be `off`.
+   */
+  "agency-hosting_ssh_list-website-keys": {
+    params: {
+      /**
+       * Agency Plan website UID
+       */
+      website_uid: string;
+      /**
+       * Page number
+       */
+      page?: number;
+      /**
+       * Number of items per page
+       */
+      per_page?: number;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Authorizes an SSH public key to connect to the Agency Plan website over SSH and SFTP without
+a password, and returns the stored key. Confirm with the user before calling it, because
+whoever holds the matching private key gets shell access to the website and its files.
+
+Send only the public key (one line, as in a `.pub` file). Never ask the user for, send or
+show a private key. Only ssh-ed25519, ecdsa-sha2-nistp256 and ssh-rsa of at least 3072 bits
+are accepted. Connecting with the key also needs remote access to be on: check
+`remote_access.mode` of `List Agency Plan websites`.
+
+Returns 422 when the key is not a valid or strong enough public key, when the website
+already has the same key or a key with the same name, or already has 10 keys. Returns 403
+when the website is suspended or locked.
+   */
+  "agency-hosting_ssh_add-website-key": {
+    params: {
+      /**
+       * Agency Plan website UID
+       */
+      website_uid: string;
+      /**
+       * Name for the key, unique within the website.
+       */
+      name: string;
+      /**
+       * SSH public key in OpenSSH format on one line, as in a `.pub` file: ssh-ed25519, ecdsa-sha2-nistp256 or ssh-rsa of at least 3072 bits. Never send a private key.
+       */
+      public_key: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Removes an SSH public key from the Agency Plan website, so it can no longer connect over SSH
+and SFTP. The website's other keys keep working. Confirm with the user before calling it,
+because anyone using that key, including the user, loses access with it.
+
+Identify the key by its `uuid` from `List website SSH keys`. When the website has no key
+with that `uuid` the call succeeds and changes nothing.
+
+Returns 403 when the website is suspended or locked.
+   */
+  "agency-hosting_ssh_delete-website-key": {
+    params: {
+      /**
+       * Agency Plan website UID
+       */
+      website_uid: string;
+      /**
+       * UUID of the SSH key, as returned by `List website SSH keys`.
+       */
+      key_uuid: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Sets how the Agency Plan website can be reached remotely: `off` closes SSH and SFTP,
+`sftp_only` allows file transfer only, and `ssh_and_sftp` allows shell and file transfer.
+Use `off` to close remote access once a deployment is done.
+
+The current mode is `remote_access.mode` of `List Agency Plan websites`, so you can find
+websites left open and close them one by one. Setting the mode a website already has
+succeeds. Confirm with the user before turning access off, because their own SSH and SFTP
+connections stop working too. The SSH password setting is kept, so turning remote access
+back on restores it.
+
+Returns 403 when the website is suspended or locked.
+   */
+  "agency-hosting_ssh_set-website-remote-access": {
+    params: {
+      /**
+       * Agency Plan website UID
+       */
+      website_uid: string;
+      /**
+       * `off` closes SSH and SFTP, `sftp_only` allows file transfer only, `ssh_and_sftp` allows shell and file transfer.
+       */
+      mode: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Changes the installed WordPress core version on an Agency Plan website to one of the versions available for installation.
    */
   "agency-hosting_wordpress_change-version": {

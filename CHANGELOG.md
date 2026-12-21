@@ -4,6 +4,23 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v12.4.7 — 2026-12-21
+
+### Operations
+
+- Added `agency-hosting_ssh_disable-website-password` — Disable website SSH password
+- Added `agency-hosting_ssh_enable-website-password` — Enable website SSH password
+- Added `agency-hosting_ssh_list-website-keys` — List website SSH keys
+- Added `agency-hosting_ssh_add-website-key` — Add website SSH key
+- Added `agency-hosting_ssh_delete-website-key` — Delete website SSH key
+- Added `agency-hosting_ssh_set-website-remote-access` — Set website remote access mode
+
+### Also in this release
+
+- Documentation: `README.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v12.4.6 — 2026-12-21
 
 ### Also in this release
