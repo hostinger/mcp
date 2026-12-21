@@ -5702,10 +5702,13 @@ form operation. Saving a design does not consume AI credits.
 
 #### reach_profiles_list
 
-This endpoint returns all profiles available to the client, including their basic information.
+This endpoint returns the client's Reach plans (subscriptions), not profiles. Each plan lists its
+profiles, from zero up to `limits.profiles_limit`, in its `profiles` array. The plan's `status`
+(`active`, `suspended` or `deleted`) applies to every profile in that plan; profiles have no status
+of their own. To count profiles, add up the lengths of the `profiles` arrays across all plans.
 
-Profiles are grouped by plan. To add a profile to a plan, use the create profile endpoint with
-the plan's `resource_id`; to rename one, use the rename profile endpoint.
+To add a profile to a plan, use the create profile endpoint with the plan's `resource_id`; to
+rename one, use the rename profile endpoint.
 
 - **Method**: `GET`
 - **Path**: `/api/reach/v1/profiles`
