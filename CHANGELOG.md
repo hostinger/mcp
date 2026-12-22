@@ -4,6 +4,15 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v12.6.1 — 2026-12-22
+
+### Also in this release
+
+- Dependencies: `package-lock.json`
+- Bundled agent skills: 4 files
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Other files: `src/core/skills.js`, `src/core/skills.ts`
+
 ## v12.6.0 — 2026-12-22
 
 ### Operations

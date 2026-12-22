@@ -1239,6 +1239,9 @@ class MCPServer {
         const message = error instanceof Error ? error.message : String(error);
         throw new Error(detectionError ? message + ' (automatic detection failed: ' + detectionError + ')' : message);
       }
+      // Later builds (a redeploy from hPanel, saving environment variables) use the stored settings,
+      // not this request's: store what this build uses, as a Git deploy does.
+      await this.callOperation('hosting_nodejs_update-build-settings', { username, domain, ...settings });
       const deployMessage = typeof params.message === 'string' ? params.message.trim() : '';
       const build = await this.callOperation('hosting_nodejs_start-build', {
         username, domain, ...settings, source_type: 'archive',
