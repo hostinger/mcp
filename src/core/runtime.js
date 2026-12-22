@@ -1024,6 +1024,9 @@ class MCPServer {
       if (git.installationUuid !== undefined && (typeof git.installationUuid !== 'string' || git.installationUuid === '')) {
         throw new Error('git.installationUuid must be a non-empty string when provided');
       }
+      if (git.overwrite !== undefined && typeof git.overwrite !== 'boolean') {
+        throw new Error('git.overwrite must be true or false');
+      }
     }
   }
 
@@ -1352,6 +1355,15 @@ class MCPServer {
     return latest && typeof latest.uuid === 'string' ? latest.uuid : null;
   }
 
+  // The API refuses a Git deploy onto files until overwrite is sent. Its message names the API's field,
+  // so the refusal is said again for this tool: what happened, and that the user decides.
+  hosting_deploy_askBeforeOverwriting(error, domain, git) {
+    if (git.overwrite === true || !(error instanceof ApiExecutionError) || error.status !== 422 || !this.formatToolError(error).includes('overwrite: true')) {
+      return error;
+    }
+    return new Error(domain + ' already has files where this deploy goes, and the deploy deletes them, so it did not run and no files were deleted. Ask the user whether to replace them. Only if they agree, call hosting_deploy again with git.overwrite true.');
+  }
+
   async hosting_deploy_fromGit(website, domain, git, params) {
     const username = website.username;
     const type = this.hosting_deploy_gitType(website, params);
@@ -1378,7 +1390,8 @@ class MCPServer {
       const result = await this.callOperation('hosting_git_update-auto-deployment-settings', {
         username, domain, installation_uuid: repo.installationUuid, owner: repo.owner, repository: repo.repository, branch: git.branch, is_enabled: true,
         ...(directory !== '' ? { directory } : {}),
-      });
+        ...(git.overwrite === true ? { overwrite: true } : {}),
+      }).catch((error) => { throw this.hosting_deploy_askBeforeOverwriting(error, domain, git); });
       return this.hosting_deploy_gitQueued(domain, result?.message, afterGitDeploymentUuid);
     }
 
@@ -1421,7 +1434,8 @@ class MCPServer {
     const build = await this.callOperation('hosting_nodejs_start-build', {
       username, domain, ...settings, source_type: 'git',
       source_options: { owner: repo.owner, repository: repo.repository, branch: git.branch, installation_uuid: repo.installationUuid },
-    });
+      ...(git.overwrite === true ? { overwrite: true } : {}),
+    }).catch((error) => { throw this.hosting_deploy_askBeforeOverwriting(error, domain, git); });
     return this.hosting_deploy_buildStarted(type, domain, 'git', build);
   }
 
