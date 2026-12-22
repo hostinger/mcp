@@ -4,6 +4,21 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v12.7.0 — 2026-12-22
+
+### Operations
+
+- Added `gpu_instances_create-llm` — Create LLM instance
+- Added `gpu_catalog_llm-model` — Get LLM model list
+- Added `gpu_catalog_llm-model-variant` — Get LLM model variant list
+
+### Also in this release
+
+- Documentation: `README.md`
+- Bundled agent skills: `skills/headless/VERSION`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v12.6.1 — 2026-12-22
 
 ### Also in this release

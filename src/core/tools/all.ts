@@ -10127,6 +10127,135 @@ const tools: OpenApiTool[] = [
     "group": "gpu"
   },
   {
+    "name": "gpu_instances_create-llm",
+    "title": "Create LLM instance",
+    "annotations": {
+      "title": "Create LLM instance",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    },
+    "description": "Create a new GPU instance with a preinstalled LLM.\n\nPick `llm_model_variant_id` from the LLM model variant list and `pool_group_id` from the `pool_groups` of\nthat variant. The instance runs on the cheapest available instance type in the group. Your account must\nhave enough credits to run the instance for its first hour.\n\nThe instance is created asynchronously: a successful request returns immediately, and the instance\nappears in the instance list while its `status` moves from `created` through `creating` to `running`.\n\nThe model is installed after the instance reaches `running`; the instance is ready once its `action_lock`\nis `unlocked`. The services of the model are exposed automatically on randomly assigned public ports, so\nget their `hostname` and `external_port` from the exposed services list. If the service is Open WebUI,\nsign up right away: the first account created on it becomes the administrator.\n\nUse this endpoint to deploy a ready-to-use LLM on a GPU.",
+    "method": "POST",
+    "path": "/api/gpu/v1/llm-instances",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "llm_model_variant_id": {
+          "type": "integer",
+          "description": "LLM model variant ID from the LLM model variant list"
+        },
+        "pool_group_id": {
+          "type": "integer",
+          "description": "GPU pool group ID from the `pool_groups` of the selected variant"
+        },
+        "name": {
+          "type": "string",
+          "description": "Instance name, unique among your instances. Letters, numbers, dashes and underscores only",
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "minLength": 3,
+          "maxLength": 128
+        },
+        "public_keys": {
+          "type": "array",
+          "description": "SSH public keys to add to the instance",
+          "maxItems": 10,
+          "items": {
+            "type": "string",
+            "description": "public_keys parameter",
+            "maxLength": 2048
+          }
+        }
+      },
+      "required": [
+        "llm_model_variant_id",
+        "pool_group_id",
+        "name"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "gpu",
+    "bodyParameters": [
+      "llm_model_variant_id",
+      "pool_group_id",
+      "name",
+      "public_keys"
+    ]
+  },
+  {
+    "name": "gpu_catalog_llm-model",
+    "title": "Get LLM model list",
+    "annotations": {
+      "title": "Get LLM model list",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "description": "Retrieve the LLM models that can be run on a GPU instance, popular models first.\n\nEach model carries the lowest hourly price among its variants, in credit cents (100 = 1 credit).\n\nUse this endpoint to choose a model before listing its variants.",
+    "method": "GET",
+    "path": "/api/gpu/v1/llm-models",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "locale": {
+          "type": "string",
+          "description": "Language of the returned `description` fields, as language_COUNTRY. A description without a translation is returned in English.",
+          "pattern": "^[a-z]{2}_[A-Z]{2}$"
+        }
+      },
+      "required": []
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "gpu"
+  },
+  {
+    "name": "gpu_catalog_llm-model-variant",
+    "title": "Get LLM model variant list",
+    "annotations": {
+      "title": "Get LLM model variant list",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "description": "Retrieve the variants of a specified LLM model, ordered by parameter count.\n\nEach variant lists the GPU groups it is sold on, cheapest first, with whether it can be booked there\nright now and the lowest hourly price in credit cents (100 = 1 credit).\n\nUse this endpoint to pick a model size and the GPU to run it on.",
+    "method": "GET",
+    "path": "/api/gpu/v1/llm-models/{llmModelId}/variants",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "llmModelId": {
+          "type": "integer",
+          "description": "LLM model ID"
+        },
+        "locale": {
+          "type": "string",
+          "description": "Language of the returned `description` fields, as language_COUNTRY. A description without a translation is returned in English.",
+          "pattern": "^[a-z]{2}_[A-Z]{2}$"
+        }
+      },
+      "required": [
+        "llmModelId"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "gpu"
+  },
+  {
     "name": "gpu_catalog_pool-instance-types",
     "title": "Get pool instance types",
     "annotations": {

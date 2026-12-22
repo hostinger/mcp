@@ -5264,6 +5264,84 @@ Use this endpoint to monitor GPU instance load.
   };
 
   /**
+   * Create a new GPU instance with a preinstalled LLM.
+
+Pick `llm_model_variant_id` from the LLM model variant list and `pool_group_id` from the `pool_groups` of
+that variant. The instance runs on the cheapest available instance type in the group. Your account must
+have enough credits to run the instance for its first hour.
+
+The instance is created asynchronously: a successful request returns immediately, and the instance
+appears in the instance list while its `status` moves from `created` through `creating` to `running`.
+
+The model is installed after the instance reaches `running`; the instance is ready once its `action_lock`
+is `unlocked`. The services of the model are exposed automatically on randomly assigned public ports, so
+get their `hostname` and `external_port` from the exposed services list. If the service is Open WebUI,
+sign up right away: the first account created on it becomes the administrator.
+
+Use this endpoint to deploy a ready-to-use LLM on a GPU.
+   */
+  "gpu_instances_create-llm": {
+    params: {
+      /**
+       * LLM model variant ID from the LLM model variant list
+       */
+      llm_model_variant_id: number;
+      /**
+       * GPU pool group ID from the `pool_groups` of the selected variant
+       */
+      pool_group_id: number;
+      /**
+       * Instance name, unique among your instances. Letters, numbers, dashes and underscores only
+       */
+      name: string;
+      /**
+       * SSH public keys to add to the instance
+       */
+      public_keys?: array;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Retrieve the LLM models that can be run on a GPU instance, popular models first.
+
+Each model carries the lowest hourly price among its variants, in credit cents (100 = 1 credit).
+
+Use this endpoint to choose a model before listing its variants.
+   */
+  "gpu_catalog_llm-model": {
+    params: {
+      /**
+       * Language of the returned `description` fields, as language_COUNTRY. A description without a translation is returned in English.
+       */
+      locale?: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Retrieve the variants of a specified LLM model, ordered by parameter count.
+
+Each variant lists the GPU groups it is sold on, cheapest first, with whether it can be booked there
+right now and the lowest hourly price in credit cents (100 = 1 credit).
+
+Use this endpoint to pick a model size and the GPU to run it on.
+   */
+  "gpu_catalog_llm-model-variant": {
+    params: {
+      /**
+       * LLM model ID
+       */
+      llmModelId: number;
+      /**
+       * Language of the returned `description` fields, as language_COUNTRY. A description without a translation is returned in English.
+       */
+      locale?: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Retrieve the instance types offered by a specified GPU pool, ordered by CPU core count.
 
 Each instance type describes its CPU, memory and storage, and its hourly price.

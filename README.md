@@ -106,7 +106,7 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (561 total)
+- `hostinger-api-mcp` — unified server over every operation (564 total)
 - `hostinger-agency-hosting-mcp` — 49 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-ai-router-mcp` — 12 operations for ai-router
@@ -115,7 +115,7 @@ This package installs the following MCP server commands:
 - `hostinger-domains-mcp` — 48 operations for domains
 - `hostinger-ecommerce-mcp` — 67 operations for ecommerce
 - `hostinger-feedback-mcp` — 2 operations for feedback
-- `hostinger-gpu-mcp` — 12 operations for gpu
+- `hostinger-gpu-mcp` — 15 operations for gpu
 - `hostinger-horizons-mcp` — 11 operations for horizons
 - `hostinger-hosting-mcp` — 79 operations for hosting
 - `hostinger-mail-mcp` — 41 operations for mail
@@ -2831,6 +2831,50 @@ Use this endpoint to monitor GPU instance load.
 
 - **Method**: `GET`
 - **Path**: `/api/gpu/v1/instances/{instanceId}/metrics`
+
+#### gpu_instances_create-llm
+
+Create a new GPU instance with a preinstalled LLM.
+
+Pick `llm_model_variant_id` from the LLM model variant list and `pool_group_id` from the `pool_groups` of
+that variant. The instance runs on the cheapest available instance type in the group. Your account must
+have enough credits to run the instance for its first hour.
+
+The instance is created asynchronously: a successful request returns immediately, and the instance
+appears in the instance list while its `status` moves from `created` through `creating` to `running`.
+
+The model is installed after the instance reaches `running`; the instance is ready once its `action_lock`
+is `unlocked`. The services of the model are exposed automatically on randomly assigned public ports, so
+get their `hostname` and `external_port` from the exposed services list. If the service is Open WebUI,
+sign up right away: the first account created on it becomes the administrator.
+
+Use this endpoint to deploy a ready-to-use LLM on a GPU.
+
+- **Method**: `POST`
+- **Path**: `/api/gpu/v1/llm-instances`
+
+#### gpu_catalog_llm-model
+
+Retrieve the LLM models that can be run on a GPU instance, popular models first.
+
+Each model carries the lowest hourly price among its variants, in credit cents (100 = 1 credit).
+
+Use this endpoint to choose a model before listing its variants.
+
+- **Method**: `GET`
+- **Path**: `/api/gpu/v1/llm-models`
+
+#### gpu_catalog_llm-model-variant
+
+Retrieve the variants of a specified LLM model, ordered by parameter count.
+
+Each variant lists the GPU groups it is sold on, cheapest first, with whether it can be booked there
+right now and the lowest hourly price in credit cents (100 = 1 credit).
+
+Use this endpoint to pick a model size and the GPU to run it on.
+
+- **Method**: `GET`
+- **Path**: `/api/gpu/v1/llm-models/{llmModelId}/variants`
 
 #### gpu_catalog_pool-instance-types
 
