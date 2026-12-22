@@ -6902,6 +6902,11 @@ every later push to that branch deploys again. Follow each deployment with
 anything. On a Node.js website start the first deploy with
 `Start Node.js build` using `source_type` `git`; pushes then trigger new builds with the build
 settings stored for the website.
+
+WARNING: a PHP or static deploy deletes the files already in the target folder and cannot be
+undone. Ask the user before connecting a repository to a website or folder that has content.
+Such a save is also rejected with 422 until `overwrite` is true: send it only after the user
+agreed.
    */
   "hosting_git_update-auto-deployment-settings": {
     params: {
@@ -6947,6 +6952,16 @@ settings). Not used for Node.js websites.
        * Whether pushes to the branch deploy automatically
        */
       is_enabled?: boolean;
+      /**
+       * Whether the files already in the target folder may be deleted; this cannot be undone. A PHP
+or static deploy deletes everything in the target folder except `.env`, subdomain folders
+and paths matched by the `.gitignore` of the repository. When false (default), a save with
+`is_enabled` true is rejected with 422 when the target folder has files, unless the same
+repository and folder are already saved with `is_enabled` true; a folder with only
+`default.php` or hidden files counts as empty. Send true only after the user agreed to
+replace those files.
+       */
+      overwrite?: boolean;
     };
     response: any; // Response structure will depend on the API
   };
@@ -7360,7 +7375,9 @@ Use the `uuid` from a build to poll its output via the `Get Node.js Build Logs` 
    * Start a Node.js build process using files already present on the website's file storage.
 
 WARNING: on success this overwrites the website's existing contents and cannot be
-undone — verify this is intended before calling this endpoint.
+undone — verify this is intended before calling this endpoint. A `git` build on a website
+that has files and no completed Node.js build yet is also rejected with 422 until
+`overwrite` is true: send it only after the user agreed.
 
 With `source_type` `archive`, `source_options.archive_path` must point to an existing
 archive file on the server (relative to the website document root). Use the
@@ -7446,6 +7463,14 @@ Omit it to keep the runtime stored in the build settings (node when none are sto
 Use bun for a TypeScript entry file.
        */
       runtime?: string;
+      /**
+       * Whether the files already on the website may be deleted; this cannot be undone. The first
+Node.js build of a website replaces everything in its document root. When false (default),
+a `git` build on a website that has files and no completed Node.js build yet is rejected
+with 422; a website with only `default.php` or hidden files counts as empty. Send true
+only after the user agreed to replace those files. Not needed for `archive` builds.
+       */
+      overwrite?: boolean;
       /**
        * Where the files come from: `archive` (an uploaded archive on the website) or `git`
 (a branch of a repository reachable through a Git installation).
