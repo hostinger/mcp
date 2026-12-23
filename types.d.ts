@@ -11795,7 +11795,8 @@ The contact is removed together with its custom field values and tag assignments
    * Update a contact's attributes and custom field values.
 
 Only the properties present in the request body are changed, so a partial body is enough
-to change a single attribute. Sending a property as `null` clears it.
+to change a single attribute. Sending a property as `null` clears it, except `email`, which
+cannot be removed.
 
 The response carries the contact's core attributes. Read back its tags, custom field
 values, source and note with `reach_contacts_get`.
@@ -11811,7 +11812,7 @@ values, source and note with `reach_contacts_get`.
        */
       contactUuid: string;
       /**
-       * email parameter
+       * An email cannot be removed: `null` keeps the current email.
        */
       email?: string;
       /**
@@ -11823,7 +11824,8 @@ values, source and note with `reach_contacts_get`.
        */
       surname?: string;
       /**
-       * Phone number in E.164 format (leading "+" then 7-15 digits)
+       * Phone number in E.164 format (leading "+" then 7-15 digits). Send `null` to remove it.
+A contact without an email must keep its phone.
        */
       phone?: string;
       /**
@@ -11846,10 +11848,11 @@ values, source and note with `reach_contacts_get`.
    * Create many contacts in a profile in a single call.
 
 The contacts are imported in the background, so a success response means the import was
-accepted rather than finished. Contacts whose email already exists in the profile keep
-their current values; only the ones that are still empty, custom fields included, are
-filled in. If double opt-in is enabled, new contacts start off pending and are sent a
-confirmation email.
+accepted rather than finished. Each contact needs an email, a phone or both. Contacts whose
+email already exists in the profile keep their current values; only the ones that are still
+empty, custom fields included, are filled in. A contact without an email is skipped when its
+phone already belongs to a contact. If double opt-in is enabled, new contacts with an email
+start off pending and are sent a confirmation email.
    */
   "reach_contacts_create-in-bulk": {
     params: {
@@ -11914,8 +11917,9 @@ so calling this endpoint without filters gives the profile's total contact count
    * Create a new contact in the email marketing system.
 
 This endpoint allows you to create a new contact with basic information like name, email, and surname.
+A contact needs an email, a phone or both.
 
-If double opt-in is enabled, the contact will be created with a pending status
+If double opt-in is enabled, a contact with an email will be created with a pending status
 and a confirmation email will be sent.
    */
   "reach_contacts_create-bulk": {
@@ -11925,9 +11929,10 @@ and a confirmation email will be sent.
        */
       profileUuid: string;
       /**
-       * email parameter
+       * Required when phone is not set. A new contact with an email is subscribed to emails, or is
+sent a confirmation email when double opt-in is enabled.
        */
-      email: string;
+      email?: string;
       /**
        * name parameter
        */
@@ -11937,7 +11942,9 @@ and a confirmation email will be sent.
        */
       surname?: string;
       /**
-       * Phone number in E.164 format (leading "+" then 7-15 digits)
+       * Phone number in E.164 format (leading "+" then 7-15 digits). Required when email is not set.
+A new contact without an email is subscribed to WhatsApp, and is skipped when its phone
+already belongs to a contact.
        */
       phone?: string;
       /**
@@ -12234,16 +12241,18 @@ the client's default profile and cannot read segments of any other profile. Use
    * Create a new contact in the email marketing system.
 
 This endpoint allows you to create a new contact with basic information like name, email, and surname.
+A contact needs an email, a phone or both.
 
 If double opt-in is enabled,
-the contact will be created with a pending status and a confirmation email will be sent.
+a contact with an email will be created with a pending status and a confirmation email will be sent.
    */
   "reach_contacts_create": {
     params: {
       /**
-       * email parameter
+       * Required when phone is not set. A new contact with an email is subscribed to emails, or is
+sent a confirmation email when double opt-in is enabled.
        */
-      email: string;
+      email?: string;
       /**
        * name parameter
        */
@@ -12253,7 +12262,9 @@ the contact will be created with a pending status and a confirmation email will 
        */
       surname?: string;
       /**
-       * Phone number in E.164 format (leading "+" then 7-15 digits)
+       * Phone number in E.164 format (leading "+" then 7-15 digits). Required when email is not set.
+A new contact without an email is subscribed to WhatsApp, and is skipped when its phone
+already belongs to a contact.
        */
       phone?: string;
       /**

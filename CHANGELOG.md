@@ -4,6 +4,21 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v13.1.0 — 2026-12-23
+
+### Operations
+
+- Changed the description and input schema of `reach_contacts_update`
+- Changed the description and input schema of `reach_contacts_create-in-bulk`
+- Changed the description and input schema of `reach_contacts_create-bulk`
+- Changed the description and input schema of `reach_contacts_create`
+
+### Also in this release
+
+- Documentation: `README.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v13.0.1 — 2026-12-23
 
 ### Operations

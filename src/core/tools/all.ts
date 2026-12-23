@@ -20895,7 +20895,7 @@ const tools: OpenApiTool[] = [
       "idempotentHint": true,
       "openWorldHint": true
     },
-    "description": "Update a contact's attributes and custom field values.\n\nOnly the properties present in the request body are changed, so a partial body is enough\nto change a single attribute. Sending a property as `null` clears it.\n\nThe response carries the contact's core attributes. Read back its tags, custom field\nvalues, source and note with `reach_contacts_get`.",
+    "description": "Update a contact's attributes and custom field values.\n\nOnly the properties present in the request body are changed, so a partial body is enough\nto change a single attribute. Sending a property as `null` clears it, except `email`, which\ncannot be removed.\n\nThe response carries the contact's core attributes. Read back its tags, custom field\nvalues, source and note with `reach_contacts_get`.",
     "method": "PATCH",
     "path": "/api/reach/v1/profiles/{profileUuid}/contacts/{contactUuid}",
     "inputSchema": {
@@ -20912,7 +20912,7 @@ const tools: OpenApiTool[] = [
         },
         "email": {
           "type": "string",
-          "description": "email parameter"
+          "description": "An email cannot be removed: `null` keeps the current email."
         },
         "name": {
           "type": "string",
@@ -20924,7 +20924,7 @@ const tools: OpenApiTool[] = [
         },
         "phone": {
           "type": "string",
-          "description": "Phone number in E.164 format (leading \"+\" then 7-15 digits)",
+          "description": "Phone number in E.164 format (leading \"+\" then 7-15 digits). Send `null` to remove it.\nA contact without an email must keep its phone.",
           "maxLength": 20
         },
         "subscription_status": {
@@ -21003,7 +21003,7 @@ const tools: OpenApiTool[] = [
       "idempotentHint": false,
       "openWorldHint": true
     },
-    "description": "Create many contacts in a profile in a single call.\n\nThe contacts are imported in the background, so a success response means the import was\naccepted rather than finished. Contacts whose email already exists in the profile keep\ntheir current values; only the ones that are still empty, custom fields included, are\nfilled in. If double opt-in is enabled, new contacts start off pending and are sent a\nconfirmation email.",
+    "description": "Create many contacts in a profile in a single call.\n\nThe contacts are imported in the background, so a success response means the import was\naccepted rather than finished. Each contact needs an email, a phone or both. Contacts whose\nemail already exists in the profile keep their current values; only the ones that are still\nempty, custom fields included, are filled in. A contact without an email is skipped when its\nphone already belongs to a contact. If double opt-in is enabled, new contacts with an email\nstart off pending and are sent a confirmation email.",
     "method": "POST",
     "path": "/api/reach/v1/profiles/{profileUuid}/contacts/bulk",
     "inputSchema": {
@@ -21024,7 +21024,7 @@ const tools: OpenApiTool[] = [
             "properties": {
               "email": {
                 "type": "string",
-                "description": "email parameter"
+                "description": "Required when phone is not set. A new contact with an email is subscribed to emails, or is\nsent a confirmation email when double opt-in is enabled."
               },
               "name": {
                 "type": "string",
@@ -21036,7 +21036,7 @@ const tools: OpenApiTool[] = [
               },
               "phone": {
                 "type": "string",
-                "description": "Phone number in E.164 format (leading \"+\" then 7-15 digits)",
+                "description": "Phone number in E.164 format (leading \"+\" then 7-15 digits). Required when email is not set.\nA new contact without an email is subscribed to WhatsApp, and is skipped when its phone\nalready belongs to a contact.",
                 "maxLength": 20
               },
               "fields": {
@@ -21068,10 +21068,7 @@ const tools: OpenApiTool[] = [
                   ]
                 }
               }
-            },
-            "required": [
-              "email"
-            ]
+            }
           }
         },
         "tag_uuids": {
@@ -21176,7 +21173,7 @@ const tools: OpenApiTool[] = [
       "idempotentHint": false,
       "openWorldHint": true
     },
-    "description": "Create a new contact in the email marketing system.\n\nThis endpoint allows you to create a new contact with basic information like name, email, and surname.\n\nIf double opt-in is enabled, the contact will be created with a pending status\nand a confirmation email will be sent.",
+    "description": "Create a new contact in the email marketing system.\n\nThis endpoint allows you to create a new contact with basic information like name, email, and surname.\nA contact needs an email, a phone or both.\n\nIf double opt-in is enabled, a contact with an email will be created with a pending status\nand a confirmation email will be sent.",
     "method": "POST",
     "path": "/api/reach/v1/profiles/{profileUuid}/contacts",
     "inputSchema": {
@@ -21188,7 +21185,7 @@ const tools: OpenApiTool[] = [
         },
         "email": {
           "type": "string",
-          "description": "email parameter"
+          "description": "Required when phone is not set. A new contact with an email is subscribed to emails, or is\nsent a confirmation email when double opt-in is enabled."
         },
         "name": {
           "type": "string",
@@ -21200,7 +21197,7 @@ const tools: OpenApiTool[] = [
         },
         "phone": {
           "type": "string",
-          "description": "Phone number in E.164 format (leading \"+\" then 7-15 digits)",
+          "description": "Phone number in E.164 format (leading \"+\" then 7-15 digits). Required when email is not set.\nA new contact without an email is subscribed to WhatsApp, and is skipped when its phone\nalready belongs to a contact.",
           "maxLength": 20
         },
         "note": {
@@ -21247,8 +21244,7 @@ const tools: OpenApiTool[] = [
         }
       },
       "required": [
-        "profileUuid",
-        "email"
+        "profileUuid"
       ]
     },
     "security": [
@@ -21920,7 +21916,7 @@ const tools: OpenApiTool[] = [
       "idempotentHint": false,
       "openWorldHint": true
     },
-    "description": "Create a new contact in the email marketing system.\n\nThis endpoint allows you to create a new contact with basic information like name, email, and surname.\n\nIf double opt-in is enabled,\nthe contact will be created with a pending status and a confirmation email will be sent.",
+    "description": "Create a new contact in the email marketing system.\n\nThis endpoint allows you to create a new contact with basic information like name, email, and surname.\nA contact needs an email, a phone or both.\n\nIf double opt-in is enabled,\na contact with an email will be created with a pending status and a confirmation email will be sent.",
     "method": "POST",
     "path": "/api/reach/v1/contacts",
     "inputSchema": {
@@ -21928,7 +21924,7 @@ const tools: OpenApiTool[] = [
       "properties": {
         "email": {
           "type": "string",
-          "description": "email parameter"
+          "description": "Required when phone is not set. A new contact with an email is subscribed to emails, or is\nsent a confirmation email when double opt-in is enabled."
         },
         "name": {
           "type": "string",
@@ -21940,7 +21936,7 @@ const tools: OpenApiTool[] = [
         },
         "phone": {
           "type": "string",
-          "description": "Phone number in E.164 format (leading \"+\" then 7-15 digits)",
+          "description": "Phone number in E.164 format (leading \"+\" then 7-15 digits). Required when email is not set.\nA new contact without an email is subscribed to WhatsApp, and is skipped when its phone\nalready belongs to a contact.",
           "maxLength": 20
         },
         "note": {
@@ -21986,9 +21982,7 @@ const tools: OpenApiTool[] = [
           }
         }
       },
-      "required": [
-        "email"
-      ]
+      "required": []
     },
     "security": [
       {
