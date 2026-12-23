@@ -1029,39 +1029,32 @@ Use this endpoint to view available services and pricing before placing orders.
 - **Method**: `GET`
 - **Path**: `/api/billing/v1/catalog`
 
-#### billing_orders_create-purchase
+#### billing_orders_create-purchase-payment-link
 
-Create a purchase order for any Hostinger product.
+Create an unpaid order for one or more catalog items and get a link where the user pays for it.
 
-This unified endpoint places an order for one or more catalog items and
-works across all Hostinger products, leveraging the existing billing
-infrastructure. Use the [catalog endpoint](#tag/billing-catalog) to look
-up the `item_id` values available for purchase.
+This endpoint charges nothing. It creates a regular order awaiting payment and returns its
+`payment_url`, its price and its `order_id`. Prices are in cents, in `currency`: `total` is the price
+before credits, and `amount_due` is `total` minus applied credits, the amount the user pays.
+Tell the user the `amount_due` (and the `total` when credits lower it) and give them the `payment_url`:
+they open it, sign in to Hostinger if asked, and pay there. The order completes only after they pay.
+Unpaid orders are cancelled after 7 days.
 
-Domain registration items need the domain name in `metadata.domain`. Once the order
-completes, register the domain with `Complete domain setup`.
+Use the [catalog endpoint](#tag/billing-catalog) to look up `item_id` values. Domain registration
+items need the domain name in `metadata.domain`.
 
-Ordering a Managed apps plan (catalog category `MANAGED_APPS`) creates a virtual machine that
-waits for setup. The order response does not include the virtual machine ID: find the new virtual
-machine with Managed apps `List virtual machines`, which lists newest first, as the first one in the
-`initial` state, and use its `id` (not the subscription ID) as `virtualMachineId`. Finish with
-`Setup virtual machine`: `data_center_id` is required; leave out `catalog_application_id` for an
-empty Debian 13 virtual machine with Docker.
+An order with nothing to pay, for example one a coupon or account credits fully cover, is rejected
+with `422`: the user completes it in [hPanel](https://hpanel.hostinger.com/).
 
-If no payment method is provided, your default payment method will be used automatically.
-
-If the response is `202 Accepted`, the payment is still being processed and the order will
-complete asynchronously once the payment is confirmed.
-
-This endpoint only places the order. Product-specific provisioning
-(e.g. VPS setup or domain registration) is not performed here — once the
-order completes, use the relevant product endpoints or
-[hPanel](https://hpanel.hostinger.com/) to finalize setup.
-
-Use this endpoint to purchase any product available in the catalog.
+After the user has paid:
+- For a domain, register it with `Complete domain setup`.
+- For a Managed apps plan (catalog category `MANAGED_APPS`), find the new virtual machine with
+  Managed apps `List virtual machines` (newest first, the first one in the `initial` state) and finish
+  with `Setup virtual machine`.
+- Other products appear in `Get subscription list` once paid.
 
 - **Method**: `POST`
-- **Path**: `/api/billing/v1/orders`
+- **Path**: `/api/billing/v1/orders/payment-link`
 
 #### billing_payment-methods_set-default
 
@@ -1150,24 +1143,25 @@ Use this endpoint when enable auto-renewal for a subscription.
 - **Method**: `PATCH`
 - **Path**: `/api/billing/v1/subscriptions/{subscriptionId}/auto-renewal/enable`
 
-#### billing_subscriptions_renew
+#### billing_subscriptions_create-renewal-payment-link
 
-Create a renewal order for an existing Hostinger subscription.
+Create an unpaid renewal order for one subscription and get a link where the user pays for it.
 
-This endpoint places a renewal order for a single subscription, leveraging
-the existing billing infrastructure. Use the
-[subscriptions endpoint](#tag/billing-subscriptions) to look up the
-`subscriptionId` values available for renewal.
+This endpoint charges nothing. It creates a regular order awaiting payment and returns its
+`payment_url`, its price and its `order_id`. Prices are in cents, in `currency`: `total` is the price
+before credits, and `amount_due` is `total` minus applied credits, the amount the user pays.
+Tell the user the `amount_due` (and the `total` when credits lower it) and give them the `payment_url`:
+they open it, sign in to Hostinger if asked, and pay there. The order completes only after they pay.
+Unpaid orders are cancelled after 7 days.
 
-If no payment method is provided, your default payment method will be used automatically.
+Use the [subscriptions endpoint](#tag/billing-subscriptions) to find the `subscriptionId`. Coupons are
+not accepted for renewals.
 
-If the response is `202 Accepted`, the payment is still being processed and the renewal will
-complete asynchronously once the payment is confirmed.
-
-Use this endpoint to renew any subscription available in your account.
+An order with nothing to pay, for example one account credits fully cover, is rejected with `422`:
+the user completes it in [hPanel](https://hpanel.hostinger.com/).
 
 - **Method**: `POST`
-- **Path**: `/api/billing/v1/subscriptions/{subscriptionId}/renew`
+- **Path**: `/api/billing/v1/subscriptions/{subscriptionId}/renew/payment-link`
 
 #### billing_subscriptions_estimate-upgrade
 
@@ -1177,8 +1171,8 @@ Use an `item_price_id` from the subscription's `upgrade_prices` in the
 [subscription list endpoint](#tag/billing-subscriptions). The estimate
 includes discounts, the coupon and tax. The credit for the unused time of
 the current plan is in `credits_applied` for most plans and in `discount`
-for others; `amount_due` already accounts for it and is what the
-[upgrade endpoint](#tag/billing-subscriptions) charges for the same request.
+for others; `amount_due` already accounts for it and is what an upgrade
+with the same request costs.
 
 The estimate uses the plan's standard upgrade price. Personal offers shown
 in hPanel do not apply to upgrades made through the API.
@@ -1191,32 +1185,28 @@ Use this endpoint to show the customer the price before upgrading.
 - **Method**: `POST`
 - **Path**: `/api/billing/v1/subscriptions/{subscriptionId}/upgrade/estimate`
 
-#### billing_subscriptions_upgrade
+#### billing_subscriptions_create-upgrade-payment-link
 
-Upgrade a subscription to another plan and charge the difference.
-This places a real order and charges the payment method. First call the
-[upgrade estimate endpoint](#tag/billing-subscriptions) with the same
-request, show the customer its `amount_due`, and get their confirmation
-before calling.
+Create an unpaid order that upgrades a subscription to another plan and get a link where the user
+pays for it.
+
+This endpoint charges nothing. It creates a regular order awaiting payment and returns its
+`payment_url`, its price and its `order_id`. Prices are in cents, in `currency`: `total` is the price
+before credits, and `amount_due` is `total` minus applied credits, the amount the user pays.
+Tell the user the `amount_due` (and the `total` when credits lower it) and give them the `payment_url`:
+they open it, sign in to Hostinger if asked, and pay there. The order completes only after they pay.
+Unpaid orders are cancelled after 7 days.
 
 Use an `item_price_id` from the subscription's `upgrade_prices` in the
-[subscription list endpoint](#tag/billing-subscriptions).
+[subscription list endpoint](#tag/billing-subscriptions). The order uses the plan's standard upgrade
+price; personal offers shown in hPanel do not apply.
 
-If no payment method is provided, your default payment method will be used automatically.
-
-The order uses the plan's standard upgrade price. Personal offers shown
-in hPanel do not apply to upgrades made through the API.
-
-A target plan outside `upgrade_prices`, a cancelled subscription, one with
-unpaid invoices, or an invalid coupon is rejected with `422`.
-
-If the response is `202 Accepted`, the payment is still being processed and the upgrade will
-complete asynchronously once the payment is confirmed.
-
-Use this endpoint to move a subscription to a higher plan.
+A target plan outside `upgrade_prices`, a cancelled subscription, one with unpaid invoices, or an
+invalid coupon is rejected with `422`. So is an order with nothing to pay, for example one a coupon
+or account credits fully cover: the user completes it in [hPanel](https://hpanel.hostinger.com/).
 
 - **Method**: `POST`
-- **Path**: `/api/billing/v1/subscriptions/{subscriptionId}/upgrade`
+- **Path**: `/api/billing/v1/subscriptions/{subscriptionId}/upgrade/payment-link`
 
 ### `hostinger-dns-mcp`
 

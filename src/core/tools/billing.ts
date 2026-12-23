@@ -115,25 +115,21 @@ const tools: OpenApiTool[] = [
     "group": "billing"
   },
   {
-    "name": "billing_orders_create-purchase",
-    "title": "Create purchase order",
+    "name": "billing_orders_create-purchase-payment-link",
+    "title": "Create purchase payment link",
     "annotations": {
-      "title": "Create purchase order",
+      "title": "Create purchase payment link",
       "readOnlyHint": false,
       "destructiveHint": true,
       "idempotentHint": false,
       "openWorldHint": true
     },
-    "description": "Create a purchase order for any Hostinger product.\n\nThis unified endpoint places an order for one or more catalog items and\nworks across all Hostinger products, leveraging the existing billing\ninfrastructure. Use the [catalog endpoint](#tag/billing-catalog) to look\nup the `item_id` values available for purchase.\n\nDomain registration items need the domain name in `metadata.domain`. Once the order\ncompletes, register the domain with `Complete domain setup`.\n\nOrdering a Managed apps plan (catalog category `MANAGED_APPS`) creates a virtual machine that\nwaits for setup. The order response does not include the virtual machine ID: find the new virtual\nmachine with Managed apps `List virtual machines`, which lists newest first, as the first one in the\n`initial` state, and use its `id` (not the subscription ID) as `virtualMachineId`. Finish with\n`Setup virtual machine`: `data_center_id` is required; leave out `catalog_application_id` for an\nempty Debian 13 virtual machine with Docker.\n\nIf no payment method is provided, your default payment method will be used automatically.\n\nIf the response is `202 Accepted`, the payment is still being processed and the order will\ncomplete asynchronously once the payment is confirmed.\n\nThis endpoint only places the order. Product-specific provisioning\n(e.g. VPS setup or domain registration) is not performed here — once the\norder completes, use the relevant product endpoints or\n[hPanel](https://hpanel.hostinger.com/) to finalize setup.\n\nUse this endpoint to purchase any product available in the catalog.",
+    "description": "Create an unpaid order for one or more catalog items and get a link where the user pays for it.\n\nThis endpoint charges nothing. It creates a regular order awaiting payment and returns its\n`payment_url`, its price and its `order_id`. Prices are in cents, in `currency`: `total` is the price\nbefore credits, and `amount_due` is `total` minus applied credits, the amount the user pays.\nTell the user the `amount_due` (and the `total` when credits lower it) and give them the `payment_url`:\nthey open it, sign in to Hostinger if asked, and pay there. The order completes only after they pay.\nUnpaid orders are cancelled after 7 days.\n\nUse the [catalog endpoint](#tag/billing-catalog) to look up `item_id` values. Domain registration\nitems need the domain name in `metadata.domain`.\n\nAn order with nothing to pay, for example one a coupon or account credits fully cover, is rejected\nwith `422`: the user completes it in [hPanel](https://hpanel.hostinger.com/).\n\nAfter the user has paid:\n- For a domain, register it with `Complete domain setup`.\n- For a Managed apps plan (catalog category `MANAGED_APPS`), find the new virtual machine with\n  Managed apps `List virtual machines` (newest first, the first one in the `initial` state) and finish\n  with `Setup virtual machine`.\n- Other products appear in `Get subscription list` once paid.",
     "method": "POST",
-    "path": "/api/billing/v1/orders",
+    "path": "/api/billing/v1/orders/payment-link",
     "inputSchema": {
       "type": "object",
       "properties": {
-        "payment_method_id": {
-          "type": "integer",
-          "description": "Payment method ID, default will be used if not provided"
-        },
         "items": {
           "type": "array",
           "description": "Catalog price items to purchase",
@@ -185,7 +181,6 @@ const tools: OpenApiTool[] = [
     ],
     "group": "billing",
     "bodyParameters": [
-      "payment_method_id",
       "items",
       "coupons"
     ]
@@ -426,36 +421,24 @@ const tools: OpenApiTool[] = [
     "group": "billing"
   },
   {
-    "name": "billing_subscriptions_renew",
-    "title": "Renew subscription",
+    "name": "billing_subscriptions_create-renewal-payment-link",
+    "title": "Create renewal payment link",
     "annotations": {
-      "title": "Renew subscription",
+      "title": "Create renewal payment link",
       "readOnlyHint": false,
-      "destructiveHint": true,
+      "destructiveHint": false,
       "idempotentHint": false,
       "openWorldHint": true
     },
-    "description": "Create a renewal order for an existing Hostinger subscription.\n\nThis endpoint places a renewal order for a single subscription, leveraging\nthe existing billing infrastructure. Use the\n[subscriptions endpoint](#tag/billing-subscriptions) to look up the\n`subscriptionId` values available for renewal.\n\nIf no payment method is provided, your default payment method will be used automatically.\n\nIf the response is `202 Accepted`, the payment is still being processed and the renewal will\ncomplete asynchronously once the payment is confirmed.\n\nUse this endpoint to renew any subscription available in your account.",
+    "description": "Create an unpaid renewal order for one subscription and get a link where the user pays for it.\n\nThis endpoint charges nothing. It creates a regular order awaiting payment and returns its\n`payment_url`, its price and its `order_id`. Prices are in cents, in `currency`: `total` is the price\nbefore credits, and `amount_due` is `total` minus applied credits, the amount the user pays.\nTell the user the `amount_due` (and the `total` when credits lower it) and give them the `payment_url`:\nthey open it, sign in to Hostinger if asked, and pay there. The order completes only after they pay.\nUnpaid orders are cancelled after 7 days.\n\nUse the [subscriptions endpoint](#tag/billing-subscriptions) to find the `subscriptionId`. Coupons are\nnot accepted for renewals.\n\nAn order with nothing to pay, for example one account credits fully cover, is rejected with `422`:\nthe user completes it in [hPanel](https://hpanel.hostinger.com/).",
     "method": "POST",
-    "path": "/api/billing/v1/subscriptions/{subscriptionId}/renew",
+    "path": "/api/billing/v1/subscriptions/{subscriptionId}/renew/payment-link",
     "inputSchema": {
       "type": "object",
       "properties": {
         "subscriptionId": {
           "type": "string",
           "description": "Subscription ID"
-        },
-        "payment_method_id": {
-          "type": "integer",
-          "description": "Payment method ID, default will be used if not provided"
-        },
-        "coupons": {
-          "type": "array",
-          "description": "Discount coupon codes",
-          "items": {
-            "type": "string",
-            "description": "coupons parameter"
-          }
         }
       },
       "required": [
@@ -467,11 +450,7 @@ const tools: OpenApiTool[] = [
         "apiToken": []
       }
     ],
-    "group": "billing",
-    "bodyParameters": [
-      "payment_method_id",
-      "coupons"
-    ]
+    "group": "billing"
   },
   {
     "name": "billing_subscriptions_estimate-upgrade",
@@ -483,7 +462,7 @@ const tools: OpenApiTool[] = [
       "idempotentHint": false,
       "openWorldHint": true
     },
-    "description": "Estimate the price of upgrading a subscription to another plan.\n\nUse an `item_price_id` from the subscription's `upgrade_prices` in the\n[subscription list endpoint](#tag/billing-subscriptions). The estimate\nincludes discounts, the coupon and tax. The credit for the unused time of\nthe current plan is in `credits_applied` for most plans and in `discount`\nfor others; `amount_due` already accounts for it and is what the\n[upgrade endpoint](#tag/billing-subscriptions) charges for the same request.\n\nThe estimate uses the plan's standard upgrade price. Personal offers shown\nin hPanel do not apply to upgrades made through the API.\n\nA target plan outside `upgrade_prices`, a cancelled subscription, one with\nunpaid invoices, or an invalid coupon is rejected with `422`.\n\nUse this endpoint to show the customer the price before upgrading.",
+    "description": "Estimate the price of upgrading a subscription to another plan.\n\nUse an `item_price_id` from the subscription's `upgrade_prices` in the\n[subscription list endpoint](#tag/billing-subscriptions). The estimate\nincludes discounts, the coupon and tax. The credit for the unused time of\nthe current plan is in `credits_applied` for most plans and in `discount`\nfor others; `amount_due` already accounts for it and is what an upgrade\nwith the same request costs.\n\nThe estimate uses the plan's standard upgrade price. Personal offers shown\nin hPanel do not apply to upgrades made through the API.\n\nA target plan outside `upgrade_prices`, a cancelled subscription, one with\nunpaid invoices, or an invalid coupon is rejected with `422`.\n\nUse this endpoint to show the customer the price before upgrading.",
     "method": "POST",
     "path": "/api/billing/v1/subscriptions/{subscriptionId}/upgrade/estimate",
     "inputSchema": {
@@ -528,18 +507,18 @@ const tools: OpenApiTool[] = [
     ]
   },
   {
-    "name": "billing_subscriptions_upgrade",
-    "title": "Upgrade subscription",
+    "name": "billing_subscriptions_create-upgrade-payment-link",
+    "title": "Create upgrade payment link",
     "annotations": {
-      "title": "Upgrade subscription",
+      "title": "Create upgrade payment link",
       "readOnlyHint": false,
-      "destructiveHint": true,
+      "destructiveHint": false,
       "idempotentHint": false,
       "openWorldHint": true
     },
-    "description": "Upgrade a subscription to another plan and charge the difference.\nThis places a real order and charges the payment method. First call the\n[upgrade estimate endpoint](#tag/billing-subscriptions) with the same\nrequest, show the customer its `amount_due`, and get their confirmation\nbefore calling.\n\nUse an `item_price_id` from the subscription's `upgrade_prices` in the\n[subscription list endpoint](#tag/billing-subscriptions).\n\nIf no payment method is provided, your default payment method will be used automatically.\n\nThe order uses the plan's standard upgrade price. Personal offers shown\nin hPanel do not apply to upgrades made through the API.\n\nA target plan outside `upgrade_prices`, a cancelled subscription, one with\nunpaid invoices, or an invalid coupon is rejected with `422`.\n\nIf the response is `202 Accepted`, the payment is still being processed and the upgrade will\ncomplete asynchronously once the payment is confirmed.\n\nUse this endpoint to move a subscription to a higher plan.",
+    "description": "Create an unpaid order that upgrades a subscription to another plan and get a link where the user\npays for it.\n\nThis endpoint charges nothing. It creates a regular order awaiting payment and returns its\n`payment_url`, its price and its `order_id`. Prices are in cents, in `currency`: `total` is the price\nbefore credits, and `amount_due` is `total` minus applied credits, the amount the user pays.\nTell the user the `amount_due` (and the `total` when credits lower it) and give them the `payment_url`:\nthey open it, sign in to Hostinger if asked, and pay there. The order completes only after they pay.\nUnpaid orders are cancelled after 7 days.\n\nUse an `item_price_id` from the subscription's `upgrade_prices` in the\n[subscription list endpoint](#tag/billing-subscriptions). The order uses the plan's standard upgrade\nprice; personal offers shown in hPanel do not apply.\n\nA target plan outside `upgrade_prices`, a cancelled subscription, one with unpaid invoices, or an\ninvalid coupon is rejected with `422`. So is an order with nothing to pay, for example one a coupon\nor account credits fully cover: the user completes it in [hPanel](https://hpanel.hostinger.com/).",
     "method": "POST",
-    "path": "/api/billing/v1/subscriptions/{subscriptionId}/upgrade",
+    "path": "/api/billing/v1/subscriptions/{subscriptionId}/upgrade/payment-link",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -554,10 +533,6 @@ const tools: OpenApiTool[] = [
         "quantity": {
           "type": "integer",
           "description": "Quantity of the target plan. Defaults to 1; it cannot be lower than the current quantity"
-        },
-        "payment_method_id": {
-          "type": "integer",
-          "description": "Payment method ID, default will be used if not provided"
         },
         "coupons": {
           "type": "array",
@@ -582,7 +557,6 @@ const tools: OpenApiTool[] = [
     "bodyParameters": [
       "item_price_id",
       "quantity",
-      "payment_method_id",
       "coupons"
     ]
   }

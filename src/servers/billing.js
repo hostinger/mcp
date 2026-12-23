@@ -3,4 +3,4 @@
 import { startServer } from '../core/runtime.js';
 import tools from '../core/tools/billing.js';
 
-startServer({ name: 'hostinger-billing-mcp', version: '12.8.1', tools });
+startServer({ name: 'hostinger-billing-mcp', version: '13.0.0', tools });

@@ -4,6 +4,24 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v13.0.0 — 2026-12-23
+
+### Operations
+
+- Added `billing_orders_create-purchase-payment-link` — Create purchase payment link
+- Added `billing_subscriptions_create-renewal-payment-link` — Create renewal payment link
+- Added `billing_subscriptions_create-upgrade-payment-link` — Create upgrade payment link
+- Removed `billing_orders_create-purchase`
+- Removed `billing_subscriptions_renew`
+- Removed `billing_subscriptions_upgrade`
+- Changed the description of `billing_subscriptions_estimate-upgrade`
+
+### Also in this release
+
+- Documentation: `README.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v12.8.1 — 2026-12-23
 
 ### Operations
