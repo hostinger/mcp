@@ -11165,7 +11165,8 @@ Returns the start action. Follow it with its ID until it reaches `success` or `e
    * Get a single automation with the counts of contacts that entered it, are moving through it,
 finished it or failed on the way.
 
-This describes the automation itself. To see the workflow it runs, use the steps endpoint.
+This describes the automation itself. To see the workflow it runs, use the steps endpoint. To turn
+it on or pause it, use the change automation status operation.
    */
   "reach_automations_get": {
     params: {
@@ -11219,11 +11220,119 @@ reports `active`.
   };
 
   /**
+   * Create an automation in a profile. It is saved as a `draft`, so it sends nothing.
+
+Every `type` other than `custom` comes with its whole workflow built from a template (for example
+`welcome` is a new-contact trigger followed by one email): list its steps, set each email step's
+sender, template and subject with the update automation step operation, then turn it on with the
+change automation status operation. A `custom` automation starts with no steps: add them with the add
+automation step operation, the trigger first. `ecommerce_*` types return 404 when the profile has no
+connected store.
+   */
+  "reach_automations_create": {
+    params: {
+      /**
+       * Profile uuid parameter
+       */
+      profileUuid: string;
+      /**
+       * name parameter
+       */
+      name: string;
+      /**
+       * What kind of workflow this is. Use `custom` to build one from scratch.
+       */
+      type: string;
+      /**
+       * Purchase segment the automation starts from. Only accepted for `ecommerce_second_purchase_nudge`,
+`ecommerce_vip_reward` and `ecommerce_win_back_lapsed`.
+       */
+      segment_uuid?: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Permanently delete one step from the workflow of an automation. This cannot be undone, so confirm with
+the user first.
+
+Deleting a `decision` step also deletes every step in both of its branches, and the step that followed
+the deleted one is attached to its parent. Steps can only be deleted while the automation is not
+`active`, otherwise the request is refused with 409: pause it first with the change automation status
+operation, make the changes, then set it back to `active`. The trigger step cannot be deleted (422):
+change it with the update automation step operation instead.
+   */
+  "reach_automations_delete-step": {
+    params: {
+      /**
+       * Profile uuid parameter
+       */
+      profileUuid: string;
+      /**
+       * Automation uuid parameter
+       */
+      automationUuid: string;
+      /**
+       * Automation step uuid parameter. List the automation steps to find it.
+       */
+      stepUuid: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Change the value or configuration of one step and get the updated step back.
+
+`step_config` is merged into the current configuration, so send only the keys to change. A `decision`
+step keeps `yes_uuid` and `no_uuid` unless sent; a new `condition_type`, or a `preset`, replaces its
+conditions, `campaign_uuid` and `step_uuid` replace each other, and `email_engagement` resets `logic`
+to `and` unless sent. Changing `value` must keep
+the step type (a trigger stays a trigger, otherwise 422) and replaces the whole configuration; a step
+cannot become a `send_email` step this way (422), so delete it and add a new one. For a `send_email`
+step you usually set `step_config.params.sender_email`, `template_uuid`, `subject` and `sender_name`;
+the step always edits its own email, so a `campaign_uuid` is ignored. Steps can only be edited while
+the automation is not `active`, otherwise the request is refused with 409: pause it first with the
+change automation status operation, make the changes, then set it back to `active`. The step stays
+where it is in the workflow: to move it, delete it and add it again.
+   */
+  "reach_automations_update-step": {
+    params: {
+      /**
+       * Profile uuid parameter
+       */
+      profileUuid: string;
+      /**
+       * Automation uuid parameter
+       */
+      automationUuid: string;
+      /**
+       * Automation step uuid parameter. List the automation steps to find it.
+       */
+      stepUuid: string;
+      /**
+       * The concrete trigger, action, decision or delay this step performs. It must keep the step type: a
+trigger stays a trigger.
+       */
+      value?: string;
+      /**
+       * Configuration keys to change, returned as `config` when you list the steps. It is merged into the
+current configuration (see the operation for the `decision` keys that replace each other), unless
+`value` changes too, which replaces the whole configuration. The shape
+depends on the step value: see the add automation step operation for examples, and list the automation
+steps to see the current configuration.
+       */
+      step_config?: object;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Get the workflow of an automation as a flat list of steps.
 
 The steps form a tree rather than a straight line: follow `parent_uuid` to reconstruct the
 branches, and use `step_order` to order the steps that share a parent. An automation with no
-steps yet returns an empty list.
+steps yet returns an empty list. Change the workflow with the add, update and delete automation
+step operations.
    */
   "reach_automations_list-steps": {
     params: {
@@ -11235,6 +11344,103 @@ steps yet returns an empty list.
        * Automation uuid parameter
        */
       automationUuid: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Add a step to the workflow of an automation and get the new step back.
+
+Start an empty workflow with its `trigger` step, sent without `parent_uuid`; an automation has one
+trigger, so a second one is refused with 422 (change it with the update automation step operation).
+Attach each following step to the step it follows with `parent_uuid`, the `uuid` returned for that
+step; after a `decision` step also send `branch`, otherwise 422. Steps can only be added while the
+automation is not `active`, otherwise the request is refused with 409: pause it first with the change
+automation status operation, make the changes, then set it back to `active`. A `type` and
+`value` that do not belong together are refused with 422.
+   */
+  "reach_automations_add-step": {
+    params: {
+      /**
+       * Profile uuid parameter
+       */
+      profileUuid: string;
+      /**
+       * Automation uuid parameter
+       */
+      automationUuid: string;
+      /**
+       * Role of the step. A workflow has one `trigger` as its entry point, followed by `action` steps
+that send email or wait and `conditional` steps that branch. `type` and `value` must belong
+together: `trigger` takes `new_contact`, `new_segment_contact`, `contact_entered_segment`,
+`form_submitted`, `webhook` or `send_campaign`, `action` takes `send_welcome_email`,
+`send_email` or `delay`, and `conditional` takes `decision`.
+       */
+      type: string;
+      /**
+       * The concrete trigger, action, decision or delay this step performs.
+       */
+      value: string;
+      /**
+       * The step this one follows. Required for every step except the trigger; a trigger is the first step and
+takes no parent. For a step after a `decision` step, send the decision step's UUID together with
+`branch`.
+       */
+      parent_uuid?: string;
+      /**
+       * Required when `parent_uuid` is a `decision` step: `yes` for contacts that meet its conditions, `no` for
+the rest.
+       */
+      branch?: string;
+      /**
+       * Step configuration, returned as `config` when you list the steps; the shape depends on `value`:
+- `send_email`: `params` with `sender_email`, `sender_name`, `subject`, `template_uuid` and
+  optionally `preheader`. The step's own email is created for you, so never send `campaign_uuid`.
+- `delay`: `{"unit": "days", "value": 2}`; `unit` is `minutes`, `hours`, `days`, `weeks` or
+  `timestamp`, which takes an ISO date as `value`.
+- `decision`: `condition_type` (`email_engagement` or `segment_membership`), `logic` (`and`: all
+  conditions must hold, `or`: at least one) and `conditions`, each with the same `type` as
+  `condition_type`; a `segment_membership` condition is `{"type": "segment_membership", "match":
+  "equals", "segment_uuid": "..."}`, up to 10 distinct segments.
+- `new_segment_contact` and `contact_entered_segment`: `{"segment_uuids": ["..."]}`.
+- `form_submitted`: `form_uuid` and optionally `new_contacts_only`.
+- `webhook`: `{"webhooks": ["cart.abandoned"]}`.
+- `new_contact` needs none.
+List the steps of an existing automation to see complete configurations.
+       */
+      step_config?: object;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Turn an automation on, pause it, or move it back to draft.
+
+Setting `active` starts sending real email to every contact who hits the trigger from then on, counted
+against the plan's email limits, and email already sent cannot be taken back. Confirm with the user
+before turning an automation on. Contacts who matched before activation are not added. Activation needs
+a connected sending domain, a trigger step and a sender email and template on every `send_email` step,
+otherwise it is refused with 422 naming what is missing. Pausing is undone by setting `active` again.
+Steps can only be added, edited or deleted while the automation is not `active`: pause it, change the
+steps, then set `active` again.
+Plans without automation activation get 402 for every status, pausing included. Get the automation
+afterwards to read its new status.
+   */
+  "reach_automations_change-status": {
+    params: {
+      /**
+       * Profile uuid parameter
+       */
+      profileUuid: string;
+      /**
+       * Automation uuid parameter
+       */
+      automationUuid: string;
+      /**
+       * `active` starts sending email to contacts who meet the trigger. `paused` stops it; contacts already
+in the workflow wait until it is resumed. `draft` takes it back to editing.
+       */
+      status: string;
     };
     response: any; // Response structure will depend on the API
   };

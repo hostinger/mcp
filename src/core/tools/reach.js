@@ -63,7 +63,7 @@ export default [
       "idempotentHint": true,
       "openWorldHint": false
     },
-    "description": "Get a single automation with the counts of contacts that entered it, are moving through it,\nfinished it or failed on the way.\n\nThis describes the automation itself. To see the workflow it runs, use the steps endpoint.",
+    "description": "Get a single automation with the counts of contacts that entered it, are moving through it,\nfinished it or failed on the way.\n\nThis describes the automation itself. To see the workflow it runs, use the steps endpoint. To turn\nit on or pause it, use the change automation status operation.",
     "method": "GET",
     "path": "/api/reach/v1/profiles/{profileUuid}/automations/{automationUuid}",
     "inputSchema": {
@@ -149,6 +149,187 @@ export default [
     "group": "reach"
   },
   {
+    "name": "reach_automations_create",
+    "title": "Create automation",
+    "annotations": {
+      "title": "Create automation",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    },
+    "description": "Create an automation in a profile. It is saved as a `draft`, so it sends nothing.\n\nEvery `type` other than `custom` comes with its whole workflow built from a template (for example\n`welcome` is a new-contact trigger followed by one email): list its steps, set each email step's\nsender, template and subject with the update automation step operation, then turn it on with the\nchange automation status operation. A `custom` automation starts with no steps: add them with the add\nautomation step operation, the trigger first. `ecommerce_*` types return 404 when the profile has no\nconnected store.",
+    "method": "POST",
+    "path": "/api/reach/v1/profiles/{profileUuid}/automations",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "profileUuid": {
+          "type": "string",
+          "description": "Profile uuid parameter"
+        },
+        "name": {
+          "type": "string",
+          "description": "name parameter",
+          "maxLength": 255
+        },
+        "type": {
+          "type": "string",
+          "description": "What kind of workflow this is. Use `custom` to build one from scratch.",
+          "enum": [
+            "welcome",
+            "welcome_series",
+            "promotional_series",
+            "trust_building_series",
+            "ecommerce_abandoned_cart",
+            "ecommerce_recommend_after_purchase",
+            "ecommerce_post_purchase",
+            "ecommerce_discount_after_purchase",
+            "ecommerce_second_purchase_nudge",
+            "ecommerce_vip_reward",
+            "ecommerce_win_back_lapsed",
+            "re_engagement_non_openers",
+            "re_engagement_non_clickers",
+            "inactivity_win_back",
+            "anniversary_reward",
+            "feedback_request",
+            "form_submitted",
+            "custom"
+          ]
+        },
+        "segment_uuid": {
+          "type": "string",
+          "description": "Purchase segment the automation starts from. Only accepted for `ecommerce_second_purchase_nudge`,\n`ecommerce_vip_reward` and `ecommerce_win_back_lapsed`."
+        }
+      },
+      "required": [
+        "profileUuid",
+        "name",
+        "type"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "reach",
+    "bodyParameters": [
+      "name",
+      "type",
+      "segment_uuid"
+    ]
+  },
+  {
+    "name": "reach_automations_delete-step",
+    "title": "Delete automation step",
+    "annotations": {
+      "title": "Delete automation step",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "description": "Permanently delete one step from the workflow of an automation. This cannot be undone, so confirm with\nthe user first.\n\nDeleting a `decision` step also deletes every step in both of its branches, and the step that followed\nthe deleted one is attached to its parent. Steps can only be deleted while the automation is not\n`active`, otherwise the request is refused with 409: pause it first with the change automation status\noperation, make the changes, then set it back to `active`. The trigger step cannot be deleted (422):\nchange it with the update automation step operation instead.",
+    "method": "DELETE",
+    "path": "/api/reach/v1/profiles/{profileUuid}/automations/{automationUuid}/steps/{stepUuid}",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "profileUuid": {
+          "type": "string",
+          "description": "Profile uuid parameter"
+        },
+        "automationUuid": {
+          "type": "string",
+          "description": "Automation uuid parameter"
+        },
+        "stepUuid": {
+          "type": "string",
+          "description": "Automation step uuid parameter. List the automation steps to find it."
+        }
+      },
+      "required": [
+        "profileUuid",
+        "automationUuid",
+        "stepUuid"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "reach"
+  },
+  {
+    "name": "reach_automations_update-step",
+    "title": "Update automation step",
+    "annotations": {
+      "title": "Update automation step",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "description": "Change the value or configuration of one step and get the updated step back.\n\n`step_config` is merged into the current configuration, so send only the keys to change. A `decision`\nstep keeps `yes_uuid` and `no_uuid` unless sent; a new `condition_type`, or a `preset`, replaces its\nconditions, `campaign_uuid` and `step_uuid` replace each other, and `email_engagement` resets `logic`\nto `and` unless sent. Changing `value` must keep\nthe step type (a trigger stays a trigger, otherwise 422) and replaces the whole configuration; a step\ncannot become a `send_email` step this way (422), so delete it and add a new one. For a `send_email`\nstep you usually set `step_config.params.sender_email`, `template_uuid`, `subject` and `sender_name`;\nthe step always edits its own email, so a `campaign_uuid` is ignored. Steps can only be edited while\nthe automation is not `active`, otherwise the request is refused with 409: pause it first with the\nchange automation status operation, make the changes, then set it back to `active`. The step stays\nwhere it is in the workflow: to move it, delete it and add it again.",
+    "method": "PATCH",
+    "path": "/api/reach/v1/profiles/{profileUuid}/automations/{automationUuid}/steps/{stepUuid}",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "profileUuid": {
+          "type": "string",
+          "description": "Profile uuid parameter"
+        },
+        "automationUuid": {
+          "type": "string",
+          "description": "Automation uuid parameter"
+        },
+        "stepUuid": {
+          "type": "string",
+          "description": "Automation step uuid parameter. List the automation steps to find it."
+        },
+        "value": {
+          "type": "string",
+          "description": "The concrete trigger, action, decision or delay this step performs. It must keep the step type: a\ntrigger stays a trigger.",
+          "enum": [
+            "new_contact",
+            "new_segment_contact",
+            "contact_entered_segment",
+            "form_submitted",
+            "webhook",
+            "send_welcome_email",
+            "send_email",
+            "send_campaign",
+            "decision",
+            "delay"
+          ]
+        },
+        "step_config": {
+          "type": "object",
+          "description": "Configuration keys to change, returned as `config` when you list the steps. It is merged into the\ncurrent configuration (see the operation for the `decision` keys that replace each other), unless\n`value` changes too, which replaces the whole configuration. The shape\ndepends on the step value: see the add automation step operation for examples, and list the automation\nsteps to see the current configuration.",
+          "properties": {}
+        }
+      },
+      "required": [
+        "profileUuid",
+        "automationUuid",
+        "stepUuid"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "reach",
+    "bodyParameters": [
+      "value",
+      "step_config"
+    ]
+  },
+  {
     "name": "reach_automations_list-steps",
     "title": "List automation steps",
     "annotations": {
@@ -158,7 +339,7 @@ export default [
       "idempotentHint": true,
       "openWorldHint": false
     },
-    "description": "Get the workflow of an automation as a flat list of steps.\n\nThe steps form a tree rather than a straight line: follow `parent_uuid` to reconstruct the\nbranches, and use `step_order` to order the steps that share a parent. An automation with no\nsteps yet returns an empty list.",
+    "description": "Get the workflow of an automation as a flat list of steps.\n\nThe steps form a tree rather than a straight line: follow `parent_uuid` to reconstruct the\nbranches, and use `step_order` to order the steps that share a parent. An automation with no\nsteps yet returns an empty list. Change the workflow with the add, update and delete automation\nstep operations.",
     "method": "GET",
     "path": "/api/reach/v1/profiles/{profileUuid}/automations/{automationUuid}/steps",
     "inputSchema": {
@@ -184,6 +365,144 @@ export default [
       }
     ],
     "group": "reach"
+  },
+  {
+    "name": "reach_automations_add-step",
+    "title": "Add automation step",
+    "annotations": {
+      "title": "Add automation step",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    },
+    "description": "Add a step to the workflow of an automation and get the new step back.\n\nStart an empty workflow with its `trigger` step, sent without `parent_uuid`; an automation has one\ntrigger, so a second one is refused with 422 (change it with the update automation step operation).\nAttach each following step to the step it follows with `parent_uuid`, the `uuid` returned for that\nstep; after a `decision` step also send `branch`, otherwise 422. Steps can only be added while the\nautomation is not `active`, otherwise the request is refused with 409: pause it first with the change\nautomation status operation, make the changes, then set it back to `active`. A `type` and\n`value` that do not belong together are refused with 422.",
+    "method": "POST",
+    "path": "/api/reach/v1/profiles/{profileUuid}/automations/{automationUuid}/steps",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "profileUuid": {
+          "type": "string",
+          "description": "Profile uuid parameter"
+        },
+        "automationUuid": {
+          "type": "string",
+          "description": "Automation uuid parameter"
+        },
+        "type": {
+          "type": "string",
+          "description": "Role of the step. A workflow has one `trigger` as its entry point, followed by `action` steps\nthat send email or wait and `conditional` steps that branch. `type` and `value` must belong\ntogether: `trigger` takes `new_contact`, `new_segment_contact`, `contact_entered_segment`,\n`form_submitted`, `webhook` or `send_campaign`, `action` takes `send_welcome_email`,\n`send_email` or `delay`, and `conditional` takes `decision`.",
+          "enum": [
+            "trigger",
+            "action",
+            "conditional"
+          ]
+        },
+        "value": {
+          "type": "string",
+          "description": "The concrete trigger, action, decision or delay this step performs.",
+          "enum": [
+            "new_contact",
+            "new_segment_contact",
+            "contact_entered_segment",
+            "form_submitted",
+            "webhook",
+            "send_welcome_email",
+            "send_email",
+            "send_campaign",
+            "decision",
+            "delay"
+          ]
+        },
+        "parent_uuid": {
+          "type": "string",
+          "description": "The step this one follows. Required for every step except the trigger; a trigger is the first step and\ntakes no parent. For a step after a `decision` step, send the decision step's UUID together with\n`branch`."
+        },
+        "branch": {
+          "type": "string",
+          "description": "Required when `parent_uuid` is a `decision` step: `yes` for contacts that meet its conditions, `no` for\nthe rest.",
+          "enum": [
+            "yes",
+            "no"
+          ]
+        },
+        "step_config": {
+          "type": "object",
+          "description": "Step configuration, returned as `config` when you list the steps; the shape depends on `value`:\n- `send_email`: `params` with `sender_email`, `sender_name`, `subject`, `template_uuid` and\n  optionally `preheader`. The step's own email is created for you, so never send `campaign_uuid`.\n- `delay`: `{\"unit\": \"days\", \"value\": 2}`; `unit` is `minutes`, `hours`, `days`, `weeks` or\n  `timestamp`, which takes an ISO date as `value`.\n- `decision`: `condition_type` (`email_engagement` or `segment_membership`), `logic` (`and`: all\n  conditions must hold, `or`: at least one) and `conditions`, each with the same `type` as\n  `condition_type`; a `segment_membership` condition is `{\"type\": \"segment_membership\", \"match\":\n  \"equals\", \"segment_uuid\": \"...\"}`, up to 10 distinct segments.\n- `new_segment_contact` and `contact_entered_segment`: `{\"segment_uuids\": [\"...\"]}`.\n- `form_submitted`: `form_uuid` and optionally `new_contacts_only`.\n- `webhook`: `{\"webhooks\": [\"cart.abandoned\"]}`.\n- `new_contact` needs none.\nList the steps of an existing automation to see complete configurations.",
+          "properties": {}
+        }
+      },
+      "required": [
+        "profileUuid",
+        "automationUuid",
+        "type",
+        "value"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "reach",
+    "bodyParameters": [
+      "type",
+      "value",
+      "parent_uuid",
+      "branch",
+      "step_config"
+    ]
+  },
+  {
+    "name": "reach_automations_change-status",
+    "title": "Change automation status",
+    "annotations": {
+      "title": "Change automation status",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "description": "Turn an automation on, pause it, or move it back to draft.\n\nSetting `active` starts sending real email to every contact who hits the trigger from then on, counted\nagainst the plan's email limits, and email already sent cannot be taken back. Confirm with the user\nbefore turning an automation on. Contacts who matched before activation are not added. Activation needs\na connected sending domain, a trigger step and a sender email and template on every `send_email` step,\notherwise it is refused with 422 naming what is missing. Pausing is undone by setting `active` again.\nSteps can only be added, edited or deleted while the automation is not `active`: pause it, change the\nsteps, then set `active` again.\nPlans without automation activation get 402 for every status, pausing included. Get the automation\nafterwards to read its new status.",
+    "method": "PATCH",
+    "path": "/api/reach/v1/profiles/{profileUuid}/automations/{automationUuid}/status",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "profileUuid": {
+          "type": "string",
+          "description": "Profile uuid parameter"
+        },
+        "automationUuid": {
+          "type": "string",
+          "description": "Automation uuid parameter"
+        },
+        "status": {
+          "type": "string",
+          "description": "`active` starts sending email to contacts who meet the trigger. `paused` stops it; contacts already\nin the workflow wait until it is resumed. `draft` takes it back to editing.",
+          "enum": [
+            "active",
+            "paused",
+            "draft"
+          ]
+        }
+      },
+      "required": [
+        "profileUuid",
+        "automationUuid",
+        "status"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "reach",
+    "bodyParameters": [
+      "status"
+    ]
   },
   {
     "name": "reach_campaigns_get",

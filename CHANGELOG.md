@@ -4,6 +4,24 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v12.8.0 — 2026-12-23
+
+### Operations
+
+- Added `reach_automations_create` — Create automation
+- Added `reach_automations_delete-step` — Delete automation step
+- Added `reach_automations_update-step` — Update automation step
+- Added `reach_automations_add-step` — Add automation step
+- Added `reach_automations_change-status` — Change automation status
+- Changed the description of `reach_automations_get`
+- Changed the description of `reach_automations_list-steps`
+
+### Also in this release
+
+- Documentation: `README.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v12.7.2 — 2026-12-23
 
 ### Also in this release
