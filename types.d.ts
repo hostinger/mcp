@@ -1709,9 +1709,13 @@ Returns 404 when the domain has never been scanned; use the `Run agent readiness
    * Retrieve catalog items available for order.
 
 Prices in catalog items is displayed as cents (without floating point),
-e.g: float `17.99` is displayed as integer `1799`.
+e.g: float `17.99` is displayed as integer `1799`. Prices exclude VAT: an order's `total` adds it.
+`first_period_price` is the price of the first billing period, often discounted, and `price` is
+what each renewal costs.
 
-Use this endpoint to view available services and pricing before placing orders.
+Use this endpoint to view available services and pricing before placing orders. Once the user has
+chosen a plan and period, order it with that price's `id` as `item_id` in the
+[orders endpoints](#tag/billing-orders).
    */
   "billing_catalog_list": {
     params: {
@@ -1728,7 +1732,9 @@ Use this endpoint to view available services and pricing before placing orders.
   };
 
   /**
-   * Create an unpaid order for one or more catalog items and get a link where the user pays for it.
+   * Buy hosting, domains, email, VPS or any other Hostinger plan: create an unpaid order for one or more
+catalog items and get a link where the user pays for it. Use it when the user wants to buy, order,
+purchase or check out.
 
 This endpoint charges nothing. It creates a regular order awaiting payment and returns its
 `payment_url`, its price and its `order_id`. Prices are in cents, in `currency`: `total` is the price

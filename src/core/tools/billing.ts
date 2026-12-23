@@ -83,7 +83,7 @@ const tools: OpenApiTool[] = [
       "idempotentHint": true,
       "openWorldHint": false
     },
-    "description": "Retrieve catalog items available for order.\n\nPrices in catalog items is displayed as cents (without floating point),\ne.g: float `17.99` is displayed as integer `1799`.\n\nUse this endpoint to view available services and pricing before placing orders.",
+    "description": "Retrieve catalog items available for order.\n\nPrices in catalog items is displayed as cents (without floating point),\ne.g: float `17.99` is displayed as integer `1799`. Prices exclude VAT: an order's `total` adds it.\n`first_period_price` is the price of the first billing period, often discounted, and `price` is\nwhat each renewal costs.\n\nUse this endpoint to view available services and pricing before placing orders. Once the user has\nchosen a plan and period, order it with that price's `id` as `item_id` in the\n[orders endpoints](#tag/billing-orders).",
     "method": "GET",
     "path": "/api/billing/v1/catalog",
     "inputSchema": {
@@ -120,11 +120,11 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Create purchase payment link",
       "readOnlyHint": false,
-      "destructiveHint": true,
+      "destructiveHint": false,
       "idempotentHint": false,
       "openWorldHint": true
     },
-    "description": "Create an unpaid order for one or more catalog items and get a link where the user pays for it.\n\nThis endpoint charges nothing. It creates a regular order awaiting payment and returns its\n`payment_url`, its price and its `order_id`. Prices are in cents, in `currency`: `total` is the price\nbefore credits, and `amount_due` is `total` minus applied credits, the amount the user pays.\nTell the user the `amount_due` (and the `total` when credits lower it) and give them the `payment_url`:\nthey open it, sign in to Hostinger if asked, and pay there. The order completes only after they pay.\nUnpaid orders are cancelled after 7 days.\n\nUse the [catalog endpoint](#tag/billing-catalog) to look up `item_id` values. Domain registration\nitems need the domain name in `metadata.domain`.\n\nAn order with nothing to pay, for example one a coupon or account credits fully cover, is rejected\nwith `422`: the user completes it in [hPanel](https://hpanel.hostinger.com/).\n\nAfter the user has paid:\n- For a domain, register it with `Complete domain setup`.\n- For a Managed apps plan (catalog category `MANAGED_APPS`), find the new virtual machine with\n  Managed apps `List virtual machines` (newest first, the first one in the `initial` state) and finish\n  with `Setup virtual machine`.\n- Other products appear in `Get subscription list` once paid.",
+    "description": "Buy hosting, domains, email, VPS or any other Hostinger plan: create an unpaid order for one or more\ncatalog items and get a link where the user pays for it. Use it when the user wants to buy, order,\npurchase or check out.\n\nThis endpoint charges nothing. It creates a regular order awaiting payment and returns its\n`payment_url`, its price and its `order_id`. Prices are in cents, in `currency`: `total` is the price\nbefore credits, and `amount_due` is `total` minus applied credits, the amount the user pays.\nTell the user the `amount_due` (and the `total` when credits lower it) and give them the `payment_url`:\nthey open it, sign in to Hostinger if asked, and pay there. The order completes only after they pay.\nUnpaid orders are cancelled after 7 days.\n\nUse the [catalog endpoint](#tag/billing-catalog) to look up `item_id` values. Domain registration\nitems need the domain name in `metadata.domain`.\n\nAn order with nothing to pay, for example one a coupon or account credits fully cover, is rejected\nwith `422`: the user completes it in [hPanel](https://hpanel.hostinger.com/).\n\nAfter the user has paid:\n- For a domain, register it with `Complete domain setup`.\n- For a Managed apps plan (catalog category `MANAGED_APPS`), find the new virtual machine with\n  Managed apps `List virtual machines` (newest first, the first one in the `initial` state) and finish\n  with `Setup virtual machine`.\n- Other products appear in `Get subscription list` once paid.",
     "method": "POST",
     "path": "/api/billing/v1/orders/payment-link",
     "inputSchema": {
