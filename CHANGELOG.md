@@ -4,6 +4,17 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v12.8.1 — 2026-12-23
+
+### Operations
+
+- Changed the description of `hosting_websites_deploy-static-site-archive`
+
+### Also in this release
+
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v12.8.0 — 2026-12-23
 
 ### Operations
